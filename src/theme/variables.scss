@@ -1,2 +1,274 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+/*
+ * ManageNexa A-to-Z Design System Variables & Tokens (Light + Dark)
+ * Covers: Colors, Gradients, Typography (Font Family, Size, Weight, Line Height,
+ * Letter Spacing), Spacing (Margin & Padding), Widths & Heights, Borders & Radius,
+ * Shadows, Z-Index, Opacity, Blur, Transitions, and SCSS Breakpoints.
+ * ============================================================================
+ */
+
+/* ── SCSS Breakpoints ── */
+$mn-bp-xs: 480px;
+$mn-bp-sm: 640px;
+$mn-bp-md: 768px;
+$mn-bp-lg: 1024px;
+$mn-bp-xl: 1200px;
+$mn-bp-2xl: 1400px;
+
+:root {
+  color-scheme: light dark;
+
+  /* ── 1. Brand & Accent Colors ── */
+  --mn-navy: #0F1B4C;
+  --mn-navy-light: #1A2D6D;
+  --mn-navy-dark: #0B1437;
+  --mn-blue: #2563EB;
+  --mn-blue-light: #3B82F6;
+  --mn-blue-dark: #1D4ED8;
+  --mn-royal: #4F46E5;
+  --mn-indigo: #6366F1;
+
+  --mn-green: #10B981;
+  --mn-emerald: #059669;
+  --mn-orange: #F59E0B;
+  --mn-red: #EF4444;
+  --mn-purple: #8B5CF6;
+  --mn-cyan: #06B6D4;
+  --mn-pink: #EC4899;
+
+  /* ── 2. Static Neutral Scale ── */
+  --mn-white: #FFFFFF;
+  --mn-black: #000000;
+  --mn-gray-50: #F8FAFC;
+  --mn-gray-100: #F1F5F9;
+  --mn-gray-200: #E2E8F0;
+  --mn-gray-300: #CBD5E1;
+  --mn-gray-400: #94A3B8;
+  --mn-gray-500: #64748B;
+  --mn-gray-600: #475569;
+  --mn-gray-700: #334155;
+  --mn-gray-800: #1E293B;
+  --mn-gray-900: #0F172A;
+
+  /* ── 3. Semantic Theme Tokens (Light Mode Default) ── */
+  --mn-bg: #FFFFFF;
+  --mn-bg-subtle: #F8FAFC;
+  --mn-surface: #FFFFFF;
+  --mn-surface-elevated: #FFFFFF;
+  --mn-surface-muted: #F1F5F9;
+  --mn-text-heading: #0F1B4C;
+  --mn-text-body: #1E293B;
+  --mn-text-secondary: #475569;
+  --mn-text-muted: #64748B;
+  --mn-border-color: #E2E8F0;
+  --mn-border-strong-color: #CBD5E1;
+  --mn-header-bg: rgba(255, 255, 255, 0.88);
+  --mn-header-bg-scrolled: rgba(255, 255, 255, 0.96);
+
+  /* ── 4. Gradients ── */
+  --mn-gradient-primary: linear-gradient(135deg, #0F1B4C 0%, #2563EB 100%);
+  --mn-gradient-blue: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+  --mn-gradient-hero: linear-gradient(155deg, #FFFFFF 0%, #F8FAFC 45%, #EEF2FF 100%);
+  --mn-gradient-cta: linear-gradient(135deg, #0F1B4C 0%, #1D4ED8 50%, #4F46E5 100%);
+  --mn-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(37, 99, 235, 0.03) 100%);
+
+  /* ── 5. Typography: Font Family, Size, Weight, Line Height, Letter Spacing ── */
+  --mn-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mn-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+
+  --mn-text-2xs: 11px;
+  --mn-text-xs: 12px;
+  --mn-text-sm: 13px;
+  --mn-text-md: 14px;
+  --mn-text-base: 15px;
+  --mn-text-lg: 16px;
+  --mn-text-xl: 18px;
+  --mn-text-2xl: 20px;
+  --mn-text-3xl: 24px;
+  --mn-text-4xl: 32px;
+  --mn-text-5xl: 40px;
+  --mn-text-6xl: 56px;
+
+  --mn-fw-light: 300;
+  --mn-fw-regular: 400;
+  --mn-fw-medium: 500;
+  --mn-fw-semibold: 600;
+  --mn-fw-bold: 700;
+  --mn-fw-extrabold: 800;
+  --mn-fw-black: 900;
+
+  --mn-lh-none: 1;
+  --mn-lh-tight: 1.15;
+  --mn-lh-snug: 1.3;
+  --mn-lh-normal: 1.5;
+  --mn-lh-relaxed: 1.65;
+  --mn-lh-loose: 1.8;
+
+  --mn-ls-tighter: -0.035em;
+  --mn-ls-tight: -0.025em;
+  --mn-ls-normal: 0em;
+  --mn-ls-wide: 0.02em;
+  --mn-ls-wider: 0.06em;
+
+  /* ── 6. Spacing Scale (Used for Margin, Padding & Gap) ── */
+  --mn-space-0: 0px;
+  --mn-space-1: 4px;
+  --mn-space-2: 8px;
+  --mn-space-3: 12px;
+  --mn-space-4: 16px;
+  --mn-space-5: 20px;
+  --mn-space-6: 24px;
+  --mn-space-7: 28px;
+  --mn-space-8: 32px;
+  --mn-space-9: 36px;
+  --mn-space-10: 40px;
+  --mn-space-12: 48px;
+  --mn-space-14: 56px;
+  --mn-space-16: 64px;
+  --mn-space-20: 80px;
+  --mn-space-24: 96px;
+  --mn-space-28: 112px;
+  --mn-space-32: 128px;
+
+  /* Semantic Margin & Padding Tokens */
+  --mn-p-card: var(--mn-space-6);
+  --mn-p-card-lg: var(--mn-space-8);
+  --mn-p-section: clamp(64px, 8vw, 100px);
+  --mn-p-section-sm: clamp(48px, 6vw, 64px);
+  --mn-p-container: var(--mn-space-6);
+  --mn-p-container-mobile: var(--mn-space-4);
+  --mn-m-section-header: var(--mn-space-16);
+  --mn-m-section-header-mobile: var(--mn-space-10);
+  --mn-gap-grid: var(--mn-space-7);
+  --mn-gap-sm: var(--mn-space-3);
+  --mn-gap-md: var(--mn-space-5);
+
+  /* ── 7. Widths & Heights ── */
+  --mn-w-full: 100%;
+  --mn-w-auto: auto;
+  --mn-w-icon-xs: 14px;
+  --mn-w-icon-sm: 16px;
+  --mn-w-icon-md: 20px;
+  --mn-w-icon-lg: 24px;
+  --mn-w-icon-xl: 36px;
+  --mn-w-avatar-sm: 36px;
+  --mn-w-avatar-md: 48px;
+  --mn-w-avatar-lg: 64px;
+  --mn-w-form-max: 520px;
+  --mn-w-prose: 640px;
+  --mn-w-faq: 800px;
+  --mn-container: 1200px;
+  --mn-container-wide: 1400px;
+
+  --mn-h-full: 100%;
+  --mn-h-screen: 100vh;
+  --mn-h-header: 72px;
+  --mn-h-header-mobile: 64px;
+  --mn-h-btn-sm: 36px;
+  --mn-h-btn-md: 44px;
+  --mn-h-btn-lg: 52px;
+  --mn-h-input: 46px;
+  --mn-h-hero-min: 90vh;
+  /* Legacy aliases kept for backwards compatibility */
+  --mn-header-height: var(--mn-h-header);
+  --mn-header-height-mobile: var(--mn-h-header-mobile);
+
+  /* ── 8. Borders & Border Radius ── */
+  --mn-bw-0: 0px;
+  --mn-bw-1: 1px;
+  --mn-bw-2: 2px;
+  --mn-bw-3: 3px;
+  --mn-bw-4: 4px;
+
+  --mn-border: var(--mn-bw-1) solid var(--mn-border-color);
+  --mn-border-strong: var(--mn-bw-1) solid var(--mn-border-strong-color);
+  --mn-border-accent: var(--mn-bw-2) solid var(--mn-blue);
+
+  --mn-radius-none: 0px;
+  --mn-radius-xs: 4px;
+  --mn-radius-sm: 6px;
+  --mn-radius: 8px;
+  --mn-radius-md: 12px;
+  --mn-radius-lg: 16px;
+  --mn-radius-xl: 24px;
+  --mn-radius-2xl: 32px;
+  --mn-radius-full: 9999px;
+
+  /* ── 9. Shadows ── */
+  --mn-shadow-none: none;
+  --mn-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --mn-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --mn-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --mn-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --mn-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --mn-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --mn-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --mn-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 24px rgba(0, 0, 0, 0.05);
+  --mn-shadow-btn: 0 4px 14px rgba(37, 99, 235, 0.28);
+  --mn-shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.16);
+
+  /* ── 10. Z-Index Layers ── */
+  --mn-z-base: 1;
+  --mn-z-elevated: 10;
+  --mn-z-dropdown: 100;
+  --mn-z-sticky: 500;
+  --mn-z-header: 1000;
+  --mn-z-overlay: 1100;
+  --mn-z-modal: 1200;
+  --mn-z-toast: 1300;
+
+  /* ── 11. Opacity & Backdrop Blur ── */
+  --mn-opacity-subtle: 0.08;
+  --mn-opacity-muted: 0.6;
+  --mn-opacity-soft: 0.85;
+  --mn-opacity-full: 1;
+
+  --mn-blur-sm: 8px;
+  --mn-blur-md: 14px;
+  --mn-blur-lg: 24px;
+  --mn-blur-orb: 70px;
+
+  /* ── 12. Transitions & Easing ── */
+  --mn-duration-fast: 0.15s;
+  --mn-duration-base: 0.2s;
+  --mn-duration-slow: 0.3s;
+  --mn-duration-slower: 0.4s;
+
+  --mn-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --mn-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --mn-transition: all var(--mn-duration-base) ease;
+  --mn-transition-slow: all var(--mn-duration-slow) ease;
+  --mn-transition-spring: all var(--mn-duration-slower) var(--mn-ease-spring);
+}
+
+/* ── Dark Mode Semantic Token Overrides ── */
+@mixin dark-tokens {
+  --mn-bg: #0B1120;
+  --mn-bg-subtle: #0F172A;
+  --mn-surface: #131C31;
+  --mn-surface-elevated: #19243D;
+  --mn-surface-muted: #1E293B;
+  --mn-text-heading: #F8FAFC;
+  --mn-text-body: #E2E8F0;
+  --mn-text-secondary: #CBD5E1;
+  --mn-text-muted: #94A3B8;
+  --mn-border-color: #1E293B;
+  --mn-border-strong-color: #334155;
+  --mn-border: var(--mn-bw-1) solid var(--mn-border-color);
+  --mn-border-strong: var(--mn-bw-1) solid var(--mn-border-strong-color);
+  --mn-header-bg: rgba(11, 17, 32, 0.86);
+  --mn-header-bg-scrolled: rgba(11, 17, 32, 0.96);
+  --mn-gradient-hero: linear-gradient(155deg, #0B1120 0%, #0F172A 50%, #131E3A 100%);
+  --mn-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 32px rgba(0, 0, 0, 0.3);
+  --mn-shadow-btn: 0 4px 16px rgba(37, 99, 235, 0.36);
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-tokens;
+  }
+}

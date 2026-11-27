@@ -1,0 +1,147 @@
+/*
+ * ManageNexa Base, Reset, Layout & Utility Styles
+ * Uses A-to-Z tokens from variables.scss
+ * ============================================================================
+ */
+
+/* ── Reset & Base ── */
+*, *::before, *::after {
+  margin: var(--mn-space-0);
+  padding: var(--mn-space-0);
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--mn-font-sans);
+  font-size: var(--mn-text-base);
+  font-weight: var(--mn-fw-regular);
+  color: var(--mn-text-body);
+  background: var(--mn-bg);
+  line-height: var(--mn-lh-relaxed);
+  overflow-x: hidden;
+  transition: background-color var(--mn-duration-base) ease, color var(--mn-duration-base) ease;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+img {
+  max-width: var(--mn-w-full);
+  height: auto;
+  display: block;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-family: inherit;
+}
+
+input, textarea, select {
+  font-family: inherit;
+}
+
+/* ── Layout Shell ── */
+.mn-page-main {
+  min-height: calc(var(--mn-h-screen) - var(--mn-h-header));
+  background: var(--mn-bg);
+}
+
+/* ── Utility Classes ── */
+.mn-container {
+  max-width: var(--mn-container);
+  margin: var(--mn-space-0) auto;
+  padding: var(--mn-space-0) var(--mn-p-container);
+}
+
+.mn-container-wide {
+  max-width: var(--mn-container-wide);
+  margin: var(--mn-space-0) auto;
+  padding: var(--mn-space-0) var(--mn-p-container);
+}
+
+.mn-section {
+  padding: var(--mn-p-section) var(--mn-space-0);
+}
+
+.mn-section-sm {
+  padding: var(--mn-p-section-sm) var(--mn-space-0);
+}
+
+/* ── Section Headers ── */
+.mn-section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+  padding: 6px var(--mn-space-4);
+  background: rgba(37, 99, 235, 0.1);
+  border: var(--mn-bw-1) solid rgba(37, 99, 235, 0.2);
+  border-radius: var(--mn-radius-full);
+  font-size: var(--mn-text-sm);
+  font-weight: var(--mn-fw-semibold);
+  color: var(--mn-blue-light);
+  margin-bottom: var(--mn-space-5);
+  letter-spacing: var(--mn-ls-wide);
+}
+
+.mn-section-title {
+  font-size: var(--mn-text-5xl);
+  font-weight: var(--mn-fw-extrabold);
+  color: var(--mn-text-heading);
+  line-height: var(--mn-lh-tight);
+  letter-spacing: var(--mn-ls-tight);
+  margin-bottom: var(--mn-space-4);
+}
+
+.mn-section-subtitle {
+  font-size: var(--mn-text-xl);
+  color: var(--mn-text-muted);
+  line-height: var(--mn-lh-loose);
+  max-width: var(--mn-w-prose);
+}
+
+.mn-section-header {
+  text-align: center;
+  margin-bottom: var(--mn-m-section-header);
+
+  .mn-section-subtitle {
+    margin: var(--mn-space-0) auto;
+  }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: var(--mn-space-2);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mn-bg-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mn-border-strong-color);
+  border-radius: var(--mn-radius-xs);
+
+  &:hover {
+    background: var(--mn-text-muted);
+  }
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(37, 99, 235, 0.2);
+  color: var(--mn-text-heading);
+}

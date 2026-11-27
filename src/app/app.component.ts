@@ -1,11 +1,27 @@
+import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { RouterOutlet } from '@angular/router';
+
+import { AuthService } from './auth/services/auth.service';
+import { FooterComponent } from './sections/footer/footer.component';
+import { HeaderComponent } from './sections/header/header.component';
 
 @Component({
   selector: 'app-root',
-  templateUrl: 'app.component.html',
-  imports: [IonApp, IonRouterOutlet],
+  standalone: true,
+  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent],
+  template: `
+    @if (!authService.isAuthenticated()) {
+      <app-header />
+    }
+    <main [class.mn-page-main]="!authService.isAuthenticated()" [class.mn-software-main]="authService.isAuthenticated()">
+      <router-outlet />
+    </main>
+    @if (!authService.isAuthenticated()) {
+      <app-footer />
+    }
+  `,
 })
 export class AppComponent {
-  constructor() {}
+  constructor(readonly authService: AuthService) {}
 }
