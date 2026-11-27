@@ -1,0 +1,7 @@
+{
+  "name": "managenexa",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
