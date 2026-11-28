@@ -1,0 +1,78 @@
+/*
+ * ManageNexa Dark Mode Overrides
+ * Most components already use semantic tokens (--mn-bg, --mn-surface, --mn-text-*,
+ * --mn-border-color, --mn-border-strong-color) from variables.scss.
+ * This file only applies subtle dark-mode polish where needed.
+ * ============================================================================
+ */
+
+@mixin dark-mode-styles {
+  app-header {
+    .mn-header.is-scrolled {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .mn-nav-link:hover,
+    .mn-nav-link.is-active {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .mn-theme-toggle:hover,
+    .mn-menu-toggle:hover {
+      background: #273449;
+    }
+
+    .mn-mobile-link:hover,
+    .mn-mobile-link.is-active {
+      background: rgba(59, 130, 246, 0.14);
+      color: #60a5fa;
+    }
+  }
+
+  app-hero {
+    .mn-hero-badge {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: #60a5fa;
+    }
+
+    .mn-btn-outline:hover {
+      color: #60a5fa;
+    }
+  }
+
+  app-industries,
+  app-features,
+  app-how-it-works,
+  app-why-choose,
+  app-testimonials,
+  app-pricing,
+  app-faq {
+    .section-badge,
+    .mn-section-badge,
+    .hiw-badge,
+    .wc-badge {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.25);
+      color: #60a5fa;
+    }
+  }
+
+  app-faq {
+    .faq-item.active {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-mode-styles;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-mode-styles;
+  }
+}

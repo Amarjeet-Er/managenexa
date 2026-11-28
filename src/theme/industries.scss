@@ -1,0 +1,242 @@
+app-industries {
+  display: block;
+  font-family: var(--mn-font-sans);
+
+  .industries-section {
+    background: var(--mn-bg);
+    padding: var(--mn-p-section) var(--mn-space-0);
+  }
+
+  .mn-container {
+    max-width: var(--mn-container);
+    margin: var(--mn-space-0) auto;
+    padding: var(--mn-space-0) var(--mn-p-container);
+  }
+
+  .mn-section-header {
+    text-align: center;
+    margin-bottom: clamp(var(--mn-m-section-header-mobile), 5vw, var(--mn-m-section-header));
+  }
+
+  .mn-section-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px var(--mn-space-4);
+    background: rgba(37, 99, 235, 0.08);
+    border: var(--mn-bw-1) solid rgba(37, 99, 235, 0.15);
+    border-radius: var(--mn-radius-full);
+    font-size: var(--mn-text-sm);
+    font-weight: var(--mn-fw-semibold);
+    color: var(--mn-blue);
+    margin-bottom: var(--mn-space-4);
+    letter-spacing: var(--mn-ls-wide);
+  }
+
+  .mn-section-title {
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: var(--mn-fw-extrabold);
+    color: var(--mn-text-heading);
+    line-height: var(--mn-lh-tight);
+    letter-spacing: var(--mn-ls-tight);
+    margin-bottom: var(--mn-space-4);
+  }
+
+  .mn-section-subtitle {
+    font-size: clamp(15px, 1.5vw, 18px);
+    color: var(--mn-text-muted);
+    line-height: var(--mn-lh-relaxed);
+    max-width: var(--mn-w-prose);
+    margin: var(--mn-space-0) auto;
+  }
+
+  .industries-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--mn-space-6);
+  }
+
+  .industry-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--mn-surface);
+    border: var(--mn-border);
+    border-radius: var(--mn-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--mn-shadow-card);
+    transition:
+      transform var(--mn-duration-slow) var(--mn-ease-spring),
+      box-shadow var(--mn-duration-slow) var(--mn-ease-spring),
+      border-color var(--mn-duration-base) ease;
+  }
+
+  .industry-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--mn-border-strong-color);
+    box-shadow: var(--mn-shadow-lg);
+  }
+
+  .card-media {
+    position: relative;
+    width: var(--mn-w-full);
+    height: 156px;
+    overflow: hidden;
+    padding: var(--mn-space-4);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-media-grid {
+    position: absolute;
+    inset: var(--mn-space-0);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 16px 16px;
+    pointer-events: none;
+  }
+
+  .card-media-pill {
+    position: relative;
+    z-index: var(--mn-z-base);
+    align-self: flex-end;
+    padding: 3px var(--mn-space-3);
+    border-radius: var(--mn-radius-full);
+    background: rgba(255, 255, 255, 0.16);
+    border: var(--mn-bw-1) solid rgba(255, 255, 255, 0.24);
+    color: var(--mn-white);
+    font-size: var(--mn-text-2xs);
+    font-weight: var(--mn-fw-bold);
+    letter-spacing: var(--mn-ls-wide);
+    text-transform: uppercase;
+  }
+
+  .card-media-preview {
+    position: relative;
+    z-index: var(--mn-z-base);
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    border: var(--mn-bw-1) solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--mn-radius-md);
+    padding: var(--mn-space-3);
+    color: var(--mn-white);
+    transition: transform var(--mn-duration-slow) var(--mn-ease-spring);
+  }
+
+  .industry-card:hover .card-media-preview {
+    transform: translateY(-2px);
+  }
+
+  .preview-stat-val {
+    font-size: var(--mn-text-md);
+    font-weight: var(--mn-fw-bold);
+    line-height: var(--mn-lh-tight);
+  }
+
+  .preview-stat-lbl {
+    font-size: var(--mn-text-2xs);
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: var(--mn-space-2);
+  }
+
+  .preview-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    span {
+      display: block;
+      height: 4px;
+      border-radius: var(--mn-radius-full);
+      background: rgba(255, 255, 255, 0.55);
+    }
+  }
+
+  .card-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: var(--mn-space-0) var(--mn-space-5) 22px;
+  }
+
+  .card-icon {
+    position: relative;
+    z-index: var(--mn-z-base);
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    margin-bottom: 14px;
+    border-radius: var(--mn-radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mn-white);
+    border: var(--mn-bw-3) solid var(--mn-surface);
+    box-shadow: 0 4px 10px rgba(15, 27, 76, 0.14);
+    flex-shrink: 0;
+  }
+
+  .card-icon svg {
+    width: var(--mn-w-icon-md);
+    height: var(--mn-w-icon-md);
+  }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: var(--mn-fw-bold);
+    color: var(--mn-text-heading);
+    line-height: var(--mn-lh-snug);
+    margin: var(--mn-space-0) var(--mn-space-0) var(--mn-space-2);
+  }
+
+  .card-description {
+    font-size: var(--mn-text-md);
+    color: var(--mn-text-muted);
+    line-height: var(--mn-lh-relaxed);
+    margin: var(--mn-space-0) var(--mn-space-0) 18px;
+    flex: 1;
+  }
+
+  .explore-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: var(--mn-text-md);
+    font-weight: var(--mn-fw-semibold);
+    color: var(--mn-blue);
+    text-decoration: none;
+    transition: color var(--mn-duration-base) ease;
+  }
+
+  .explore-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .explore-link .arrow {
+    display: inline-block;
+    transition: transform var(--mn-duration-base) ease;
+  }
+
+  .explore-link:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 1024px) {
+    .industries-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--mn-space-5);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .mn-container {
+      padding: var(--mn-space-0) var(--mn-p-container-mobile);
+    }
+
+    .industries-grid {
+      grid-template-columns: 1fr;
+      gap: var(--mn-space-4);
+    }
+  }
+}

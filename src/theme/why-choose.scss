@@ -1,0 +1,147 @@
+app-why-choose {
+  display: block;
+  font-family: var(--mn-font-sans);
+
+  .wc-section {
+    background: var(--mn-bg);
+    padding: clamp(var(--mn-space-16), 8vw, 108px) var(--mn-space-0);
+  }
+
+  .wc-container {
+    max-width: var(--mn-container);
+    margin: var(--mn-space-0) auto;
+    padding: var(--mn-space-0) var(--mn-p-container);
+  }
+
+  /* ── Header ── */
+  .wc-header {
+    text-align: center;
+    max-width: 650px;
+    margin: var(--mn-space-0) auto clamp(var(--mn-space-10), 6vw, var(--mn-space-16));
+  }
+
+  .wc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mn-space-2);
+    padding: 6px var(--mn-space-4);
+    background: rgba(37, 99, 235, 0.08);
+    border: var(--mn-bw-1) solid rgba(37, 99, 235, 0.16);
+    border-radius: var(--mn-radius-full);
+    font-size: var(--mn-text-sm);
+    font-weight: var(--mn-fw-semibold);
+    color: var(--mn-blue);
+    margin-bottom: 18px;
+    letter-spacing: var(--mn-ls-wide);
+  }
+
+  .wc-title {
+    font-size: clamp(28px, 4vw, var(--mn-text-5xl));
+    font-weight: var(--mn-fw-extrabold);
+    color: var(--mn-text-heading);
+    line-height: var(--mn-lh-tight);
+    letter-spacing: var(--mn-ls-tight);
+    margin: var(--mn-space-0) var(--mn-space-0) 14px;
+  }
+
+  .wc-subtitle {
+    font-size: clamp(var(--mn-text-base), 1.8vw, var(--mn-text-xl));
+    color: var(--mn-text-muted);
+    line-height: var(--mn-lh-relaxed);
+    margin: var(--mn-space-0);
+  }
+
+  /* ── 3x3 Benefits Grid ── */
+  .wc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mn-space-6);
+  }
+
+  .wc-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: var(--mn-surface);
+    padding: var(--mn-p-card);
+    border-radius: var(--mn-radius-lg);
+    border: var(--mn-border);
+    border-left: var(--mn-bw-4) solid var(--wc-accent, var(--mn-blue));
+    box-shadow: var(--mn-shadow-card);
+    transition:
+      transform 0.28s var(--mn-ease-spring),
+      box-shadow 0.28s var(--mn-ease-spring),
+      border-color 0.28s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: var(--mn-border-strong-color);
+      border-left-color: var(--wc-accent, var(--mn-blue));
+      box-shadow: var(--mn-shadow-lg);
+
+      .wc-icon-wrap {
+        transform: scale(1.06);
+        background: var(--wc-accent, var(--mn-blue));
+        color: var(--mn-white);
+      }
+    }
+  }
+
+  .wc-icon-wrap {
+    width: var(--mn-space-12);
+    height: var(--mn-space-12);
+    border-radius: var(--mn-radius-full);
+    background: var(--wc-soft-bg, rgba(37, 99, 235, 0.1));
+    color: var(--wc-accent, var(--mn-blue));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    flex-shrink: 0;
+    transition:
+      transform 0.25s ease,
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .wc-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mn-space-2);
+  }
+
+  .wc-card-title {
+    font-size: var(--mn-text-lg);
+    font-weight: var(--mn-fw-bold);
+    color: var(--mn-text-heading);
+    line-height: var(--mn-lh-snug);
+    margin: var(--mn-space-0);
+  }
+
+  .wc-card-desc {
+    font-size: var(--mn-text-md);
+    color: var(--mn-text-muted);
+    line-height: var(--mn-lh-relaxed);
+    margin: var(--mn-space-0);
+  }
+
+  /* ── Tablet (2 columns) ── */
+  @media (max-width: 1024px) {
+    .wc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--mn-space-5);
+    }
+  }
+
+  /* ── Mobile (1 column) ── */
+  @media (max-width: 767px) {
+    .wc-container {
+      padding: var(--mn-space-0) var(--mn-p-container-mobile);
+    }
+
+    .wc-grid {
+      grid-template-columns: 1fr;
+      gap: var(--mn-space-4);
+    }
+  }
+}

@@ -1,0 +1,137 @@
+app-social-proof {
+  display: block;
+  font-family: var(--mn-font-sans);
+
+  .mn-social-proof {
+    background: var(--mn-bg-subtle);
+    border-top: var(--mn-border);
+    border-bottom: var(--mn-border);
+    padding: var(--mn-space-14) var(--mn-space-0);
+  }
+
+  .mn-sp-container {
+    max-width: 1240px;
+    margin: var(--mn-space-0) auto;
+    padding: var(--mn-space-0) var(--mn-p-container);
+    text-align: center;
+  }
+
+  .mn-sp-heading {
+    font-size: clamp(20px, 2.4vw, 26px);
+    font-weight: var(--mn-fw-bold);
+    color: var(--mn-text-heading);
+    letter-spacing: -0.02em;
+    margin: var(--mn-space-0) var(--mn-space-0) var(--mn-space-8);
+  }
+
+  .mn-industries-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .mn-industry-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: var(--mn-space-3) var(--mn-space-5);
+    background: var(--mn-surface);
+    border: var(--mn-border);
+    border-radius: var(--mn-radius-full);
+    color: var(--mn-text-body);
+    font-size: var(--mn-text-md);
+    font-weight: var(--mn-fw-semibold);
+    box-shadow: var(--mn-shadow-xs);
+    transition:
+      border-color var(--mn-duration-base) ease,
+      transform var(--mn-duration-base) ease,
+      box-shadow var(--mn-duration-base) ease,
+      color var(--mn-duration-base) ease;
+    cursor: default;
+  }
+
+  .mn-industry-pill:hover {
+    border-color: var(--mn-blue);
+    color: var(--mn-text-heading);
+    transform: scale(1.03);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+  }
+
+  .mn-industry-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--mn-radius-full);
+    background: rgba(37, 99, 235, 0.08);
+    color: var(--mn-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition:
+      background-color var(--mn-duration-base) ease,
+      color var(--mn-duration-base) ease;
+  }
+
+  .mn-industry-pill:hover .mn-industry-icon {
+    background: var(--mn-blue);
+    color: var(--mn-white);
+  }
+
+  .mn-industry-icon svg {
+    width: var(--mn-w-icon-sm);
+    height: var(--mn-w-icon-sm);
+    display: block;
+  }
+
+  .mn-industry-name {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1024px) {
+    .mn-industries-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--mn-space-3);
+    }
+
+    .mn-industry-pill {
+      width: var(--mn-w-full);
+      justify-content: flex-start;
+      padding: var(--mn-space-3) var(--mn-space-4);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .mn-social-proof {
+      padding: 44px var(--mn-space-0);
+    }
+
+    .mn-sp-container {
+      padding: var(--mn-space-0) var(--mn-p-container-mobile);
+    }
+
+    .mn-sp-heading {
+      margin-bottom: var(--mn-space-6);
+    }
+
+    .mn-industries-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mn-industry-pill {
+      padding: 10px var(--mn-space-3);
+      gap: var(--mn-space-2);
+      font-size: var(--mn-text-sm);
+    }
+
+    .mn-industry-name {
+      white-space: normal;
+      text-align: left;
+      line-height: 1.25;
+    }
+  }
+}
