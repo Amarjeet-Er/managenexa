@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
-import { MOCK_USERS } from '../mock-data/mock-users.data';
-import { MockUser } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -15,11 +13,10 @@ import { AuthService } from '../services/auth.service';
     <section class="mn-auth-wrapper">
       <div class="mn-auth-bg" aria-hidden="true"></div>
 
-      <div class="mn-auth-layout">
-        <!-- Main Login Card -->
+      <div class="mn-auth-single">
         <div class="mn-auth-card">
           <div class="mn-auth-header">
-            <a routerLink="/home" class="mn-auth-brand" aria-label="ManageNexa Home">
+            <a routerLink="/" class="mn-auth-brand" aria-label="ManageNexa Home">
               <span class="mn-auth-logo" aria-hidden="true">
                 <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
@@ -43,11 +40,10 @@ import { AuthService } from '../services/auth.service';
             </a>
 
             <h1 class="mn-auth-title">Welcome back</h1>
-            <p class="mn-auth-subtitle">Sign in to access your role-based ManageNexa workspace.</p>
+            <p class="mn-auth-subtitle">One common login for Super Admin, Owners, Admins, and all Organization Users.</p>
           </div>
 
           <form class="mn-auth-form" (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
-            <!-- Email Address -->
             <div class="mn-auth-field">
               <label for="login-email">Email Address</label>
               <div class="mn-auth-input-wrap">
@@ -65,7 +61,7 @@ import { AuthService } from '../services/auth.service';
                   email
                   [(ngModel)]="email"
                   #emailModel="ngModel"
-                  placeholder="name@managenexa.com"
+                  placeholder="Enter your email address"
                   autocomplete="email"
                 />
               </div>
@@ -74,7 +70,6 @@ import { AuthService } from '../services/auth.service';
               }
             </div>
 
-            <!-- Password -->
             <div class="mn-auth-field">
               <div class="mn-auth-label-row">
                 <label for="login-password">Password</label>
@@ -104,18 +99,7 @@ import { AuthService } from '../services/auth.service';
                   (click)="showPassword = !showPassword"
                   [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
                 >
-                  @if (showPassword) {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </svg>
-                  } @else {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  }
+                  {{ showPassword ? 'Hide' : 'Show' }}
                 </button>
               </div>
               @if (passModel.invalid && (passModel.touched || submitted)) {
@@ -123,7 +107,6 @@ import { AuthService } from '../services/auth.service';
               }
             </div>
 
-            <!-- Remember Me -->
             <div class="mn-auth-options">
               <label class="mn-auth-remember">
                 <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe" />
@@ -131,80 +114,16 @@ import { AuthService } from '../services/auth.service';
               </label>
             </div>
 
-            <!-- Feedback Messages -->
-            @if (errorMessage) {
-              <div class="mn-auth-alert is-error" role="alert">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                <span>{{ errorMessage }}</span>
-              </div>
-            }
-
-            @if (successMessage) {
-              <div class="mn-auth-alert is-success" role="status">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                  <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-                <span>{{ successMessage }}</span>
-              </div>
-            }
-
-            <button type="submit" class="mn-auth-submit" [disabled]="isRedirecting">
-              {{ isRedirecting ? 'Signing in...' : 'Login' }}
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+            <button type="submit" class="mn-auth-submit" [disabled]="isRedirecting() || !rememberMe">
+              {{ isRedirecting() ? 'Signing in...' : 'Login' }}
             </button>
           </form>
 
           <div class="mn-auth-footer">
-            <span>New to ManageNexa?</span>
-            <a routerLink="/signup">Create Account</a>
+            <span>Organization Owner?</span>
+            <a routerLink="/signup">Register Organization</a>
           </div>
         </div>
-
-        <!-- Quick Demo Credentials Panel (24 Roles) -->
-        <aside class="mn-demo-panel" aria-label="Demo login credentials">
-          <div class="mn-demo-header">
-            <div>
-              <span class="mn-demo-badge">10 Roles &bull; 8 Organizations</span>
-              <h2 class="mn-demo-title">Dummy Credentials</h2>
-              <p class="mn-demo-subtitle">
-                Notice how School Admin, College Admin, Hospital Admin &amp; Company Admin all share <code>/admin/dashboard</code> with dynamic content.
-              </p>
-            </div>
-            <input
-              type="search"
-              class="mn-demo-search"
-              [(ngModel)]="roleSearch"
-              name="roleSearch"
-              placeholder="Filter role or email..."
-              aria-label="Filter demo roles"
-            />
-          </div>
-
-          <div class="mn-demo-list">
-            @for (user of filteredUsers; track user.id) {
-              <button type="button" class="mn-demo-item" (click)="fillCredentials(user)">
-                <div class="mn-demo-item-top">
-                  <span class="mn-demo-role">{{ user.roleLabel }}</span>
-                  <span class="mn-demo-fill">Use</span>
-                </div>
-                <div class="mn-demo-creds">
-                  <span>{{ user.email }}</span>
-                  <code>{{ user.password }}</code>
-                </div>
-              </button>
-            }
-            @if (filteredUsers.length === 0) {
-              <p class="mn-demo-empty">No matching roles found.</p>
-            }
-          </div>
-        </aside>
       </div>
     </section>
   `,
@@ -215,12 +134,9 @@ export class LoginPage implements OnInit {
   rememberMe = false;
   showPassword = false;
   submitted = false;
-  isRedirecting = false;
-  errorMessage = '';
-  successMessage = '';
-  roleSearch = '';
-
-  readonly demoUsers = MOCK_USERS;
+  readonly isRedirecting = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   constructor(
     private readonly authService: AuthService,
@@ -235,49 +151,45 @@ export class LoginPage implements OnInit {
     }
   }
 
-  get filteredUsers(): readonly MockUser[] {
-    const q = this.roleSearch.trim().toLowerCase();
-    if (!q) {
-      return this.demoUsers;
-    }
-    return this.demoUsers.filter(
-      (u) =>
-        u.roleLabel.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) ||
-        u.organizationName.toLowerCase().includes(q),
-    );
-  }
-
-  fillCredentials(user: MockUser): void {
-    this.email = user.email;
-    this.password = user.password;
-    this.errorMessage = '';
-    this.successMessage = '';
-  }
-
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.submitted = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     if (!this.email.trim() || !this.password) {
-      this.errorMessage = 'Please enter both your email address and password.';
+      this.errorMessage.set('Please enter both your email address and password.');
       return;
     }
 
-    const result = this.authService.login(this.email, this.password, this.rememberMe);
-    if (!result.success || !result.user) {
-      this.errorMessage = result.message;
-      return;
+    this.isRedirecting.set(true);
+    try {
+      const result = await this.authService.loginAsync(this.email, this.password, this.rememberMe);
+
+      if (!result.success) {
+        this.isRedirecting.set(false);
+        this.errorMessage.set(result.message);
+        if (result.blockedReason === 'pending') {
+          setTimeout(() => void this.router.navigate(['/pending-approval']), 650);
+        } else if (result.blockedReason === 'rejected') {
+          setTimeout(() => void this.router.navigate(['/rejected']), 900);
+        } else if (result.blockedReason === 'suspended' || result.blockedReason === 'inactive') {
+          setTimeout(() => void this.router.navigate(['/suspended']), 750);
+        }
+        return;
+      }
+
+      if (!result.user) {
+        this.isRedirecting.set(false);
+        return;
+      }
+
+      this.successMessage.set(result.message);
+      const targetRoute = result.user.dashboardRoute;
+      setTimeout(() => {
+        void this.router.navigate([targetRoute]);
+      }, 350);
+    } catch {
+      this.isRedirecting.set(false);
     }
-
-    this.successMessage = result.message;
-    this.isRedirecting = true;
-
-    const targetRoute = result.user.dashboardRoute;
-    setTimeout(() => {
-      void this.router.navigate([targetRoute]);
-    }, 350);
   }
 }
-

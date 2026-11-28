@@ -12,6 +12,11 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
     return router.createUrlTree(['/login']);
   }
 
+  const blockRoute = auth.getAccessBlockRoute();
+  if (blockRoute) {
+    return router.createUrlTree([blockRoute]);
+  }
+
   const expectedRole = route.data['role'] as UserRole | undefined;
   const currentRole = auth.getUserRole();
 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 import { AuthUser, OrgDashboardConfig } from '../../models/auth.model';
@@ -35,7 +35,7 @@ import { AuthService } from '../../services/auth.service';
               </span>
               <div>
                 <div class="mn-app-brand-name">Manage<span>Nexa</span></div>
-                <div class="mn-app-brand-sub">{{ orgConfig.label }}</div>
+                <div class="mn-app-brand-sub">{{ u.role === 'super-admin' ? 'Platform Control' : orgConfig.label }}</div>
               </div>
             </div>
 
@@ -45,30 +45,45 @@ import { AuthService } from '../../services/auth.service';
                 {{ orgConfig.logoInitials }}
               </span>
               <div class="mn-app-org-info">
-                <strong>{{ u.organizationName }}</strong>
-                <span>{{ u.branchName }}</span>
+                <strong>{{ u.role === 'super-admin' ? 'ManageNexa HQ' : u.organizationName }}</strong>
+                <span>{{ u.role === 'super-admin' ? 'Global Administration' : u.branchName }}</span>
               </div>
             </div>
 
             <!-- Dynamic Organization-Specific Sidebar Navigation -->
             <nav class="mn-app-nav" aria-label="Dynamic role navigation">
-              @for (item of orgConfig.navItems; track item; let i = $index) {
-                <button
-                  type="button"
-                  class="mn-app-nav-item"
-                  [class.is-active]="activeNav === item"
-                  (click)="activeNav = item; mobileSidebarOpen = false"
-                >
-                  <span class="mn-app-nav-dot" [style.background]="activeNav === item ? '#FFFFFF' : orgConfig.accentColor"></span>
-                  <span>{{ item }}</span>
-                </button>
+              @if (sidebarLinks?.length) {
+                @for (link of sidebarLinks; track link.route) {
+                  <a
+                    class="mn-app-nav-item"
+                    [routerLink]="link.route"
+                    routerLinkActive="is-active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    (click)="mobileSidebarOpen = false"
+                  >
+                    <span class="mn-app-nav-dot" [style.background]="orgConfig.accentColor"></span>
+                    <span>{{ link.label }}</span>
+                  </a>
+                }
+              } @else {
+                @for (item of navItems; track item) {
+                  <button
+                    type="button"
+                    class="mn-app-nav-item"
+                    [class.is-active]="activeNav === item"
+                    (click)="selectNav(item)"
+                  >
+                    <span class="mn-app-nav-dot" [style.background]="activeNav === item ? '#FFFFFF' : orgConfig.accentColor"></span>
+                    <span>{{ item }}</span>
+                  </button>
+                }
               }
             </nav>
           </div>
 
           <div class="mn-app-sidebar-foot">
             <div class="mn-app-mock-note">
-              Mock Auth Demo &bull; {{ u.role }}
+              Live Workspace &bull; {{ u.roleLabel }}
             </div>
             <button type="button" class="mn-app-sidebar-logout" (click)="authService.logout()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -98,7 +113,9 @@ import { AuthService } from '../../services/auth.service';
               </button>
 
               <span class="mn-role-pill" [style.background]="orgConfig.accentColor">{{ u.roleLabel }}</span>
-              <span class="mn-app-topbar-org">{{ u.organizationName }} &bull; {{ u.branchName }}</span>
+              <span class="mn-app-topbar-org">
+                {{ u.role === 'super-admin' ? 'ManageNexa • Global Control Plane' : u.organizationName + ' • ' + u.branchName }}
+              </span>
             </div>
 
             <div class="mn-app-topbar-right">
@@ -148,12 +165,17 @@ import { AuthService } from '../../services/auth.service';
                   <div class="mn-app-dropdown" role="menu">
                     <div class="mn-app-dropdown-head">
                       <strong>Notifications</strong>
-                      <span>{{ orgConfig.label }}</span>
+                      <span>{{ u.role === 'super-admin' ? 'Platform' : orgConfig.label }}</span>
                     </div>
                     @for (act of orgConfig.activities; track act.title) {
                       <div class="mn-app-notif-item">
                         <p>{{ act.title }}</p>
                         <span>{{ act.actor }} &bull; {{ act.time }}</span>
+                      </div>
+                    } @empty {
+                      <div class="mn-app-notif-item">
+                        <p>No new notifications</p>
+                        <span>You are all caught up</span>
                       </div>
                     }
                   </div>
@@ -183,8 +205,12 @@ import { AuthService } from '../../services/auth.service';
                     </div>
                     <div class="mn-app-profile-meta">
                       <div><span>Role:</span> <strong>{{ u.roleLabel }}</strong></div>
-                      <div><span>Org Type:</span> <strong>{{ orgConfig.label }}</strong></div>
-                      <div><span>Branch:</span> <strong>{{ u.branchName }}</strong></div>
+                      @if (u.role === 'super-admin') {
+                        <div><span>Scope:</span> <strong>Global Platform</strong></div>
+                      } @else {
+                        <div><span>Org Type:</span> <strong>{{ orgConfig.label }}</strong></div>
+                        <div><span>Branch:</span> <strong>{{ u.branchName }}</strong></div>
+                      }
                     </div>
                     <button type="button" class="mn-app-dropdown-logout" (click)="authService.logout()">
                       Logout
@@ -192,123 +218,115 @@ import { AuthService } from '../../services/auth.service';
                   </div>
                 }
               </div>
-
-              <button type="button" class="mn-role-logout" (click)="authService.logout()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                <span>Logout</span>
-              </button>
             </div>
           </header>
 
           <!-- Workspace Content -->
           <div class="mn-app-content">
-            <!-- Welcome Banner -->
-            <div class="mn-role-welcome-card">
-              <div class="mn-role-welcome-icon" [style.background]="orgConfig.accentColor" aria-hidden="true">
-                {{ orgConfig.logoInitials }}
-              </div>
-              <div class="mn-role-welcome-body">
-                <div class="mn-role-welcome-top">
-                  <span class="mn-org-type-tag">{{ orgConfig.label }} Workspace</span>
-                  <span class="mn-route-tag">Route: {{ u.dashboardRoute }}</span>
+            @if (!hideDefaultOrgPanels) {
+              <!-- Welcome Banner -->
+              <div class="mn-role-welcome-card">
+                <div class="mn-role-welcome-icon" [style.background]="orgConfig.accentColor" aria-hidden="true">
+                  {{ orgConfig.logoInitials }}
                 </div>
-                <h1>Welcome, {{ u.name }}</h1>
-                <p>
-                  You are signed in as <strong>{{ u.roleLabel }}</strong> for
-                  <strong>{{ u.organizationName }}</strong> ({{ u.branchName }}). Viewing: <strong>{{ activeNav }}</strong>.
-                </p>
-              </div>
-            </div>
-
-            <!-- User & Organization Info Grid -->
-            <div class="mn-role-details-grid">
-              <div class="mn-role-detail-card">
-                <span class="mn-role-detail-label">User Role</span>
-                <strong class="mn-role-detail-value">{{ u.roleLabel }}</strong>
-              </div>
-              <div class="mn-role-detail-card">
-                <span class="mn-role-detail-label">Organization Type</span>
-                <strong class="mn-role-detail-value">{{ orgConfig.label }}</strong>
-              </div>
-              <div class="mn-role-detail-card">
-                <span class="mn-role-detail-label">Organization &amp; Branch</span>
-                <strong class="mn-role-detail-value">{{ u.organizationName }} &bull; {{ u.branchName }}</strong>
-              </div>
-              <div class="mn-role-detail-card">
-                <span class="mn-role-detail-label">User Email</span>
-                <strong class="mn-role-detail-value">{{ u.email }}</strong>
-              </div>
-            </div>
-
-            <!-- Organization-Specific Statistics Cards -->
-            <div class="mn-org-stats-grid">
-              @for (stat of orgConfig.stats; track stat.label) {
-                <div class="mn-org-stat-card" [class]="'tone-' + stat.tone">
-                  <span class="mn-org-stat-label">{{ stat.label }}</span>
-                  <strong class="mn-org-stat-value">{{ stat.value }}</strong>
-                  <span class="mn-org-stat-change">{{ stat.change }}</span>
+                <div class="mn-role-welcome-body">
+                  <div class="mn-role-welcome-top">
+                    <span class="mn-org-type-tag">{{ orgConfig.label }} Workspace</span>
+                    <span class="mn-route-tag">Route: {{ u.dashboardRoute }}</span>
+                  </div>
+                  <h1>Welcome, {{ u.name }}</h1>
+                  <p>
+                    You are signed in as <strong>{{ u.roleLabel }}</strong> for
+                    <strong>{{ u.organizationName }}</strong> ({{ u.branchName }}). Viewing: <strong>{{ activeNav }}</strong>.
+                  </p>
                 </div>
-              }
-            </div>
+              </div>
 
-            <!-- Chart + Recent Activities -->
-            <div class="mn-org-panels-grid">
-              <!-- Dummy Data Bar Chart -->
-              <div class="mn-org-panel">
-                <div class="mn-org-panel-head">
-                  <h3>{{ orgConfig.chartTitle }}</h3>
-                  <span class="mn-demo-chip">Demo Data</span>
+              <!-- User & Organization Info Grid -->
+              <div class="mn-role-details-grid">
+                <div class="mn-role-detail-card">
+                  <span class="mn-role-detail-label">User Role</span>
+                  <strong class="mn-role-detail-value">{{ u.roleLabel }}</strong>
                 </div>
-                <div class="mn-org-chart">
-                  @for (bar of orgConfig.chartBars; track bar.label) {
-                    <div class="mn-org-bar-col">
-                      <div class="mn-org-bar-track">
-                        <div
-                          class="mn-org-bar-fill"
-                          [style.height.%]="bar.value"
-                          [style.background]="orgConfig.accentColor"
-                        >
-                          <span class="mn-org-bar-val">{{ bar.value }}%</span>
+                <div class="mn-role-detail-card">
+                  <span class="mn-role-detail-label">Organization &amp; Institution</span>
+                  <strong class="mn-role-detail-value">
+                    {{ orgConfig.label }}
+                  </strong>
+                </div>
+                <div class="mn-role-detail-card">
+                  <span class="mn-role-detail-label">Organization &amp; Branch</span>
+                  <strong class="mn-role-detail-value">{{ u.organizationName }} &bull; {{ u.branchName }}</strong>
+                </div>
+                <div class="mn-role-detail-card">
+                  <span class="mn-role-detail-label">User Email</span>
+                  <strong class="mn-role-detail-value">{{ u.email }}</strong>
+                </div>
+              </div>
+              <div class="mn-org-stats-grid">
+                @for (stat of orgConfig.stats; track stat.label) {
+                  <div class="mn-org-stat-card" [class]="'tone-' + stat.tone">
+                    <span class="mn-org-stat-label">{{ stat.label }}</span>
+                    <strong class="mn-org-stat-value">{{ stat.value }}</strong>
+                    <span class="mn-org-stat-change">{{ stat.change }}</span>
+                  </div>
+                }
+              </div>
+
+              <div class="mn-org-panels-grid">
+                <!-- Live Organization Bar Chart -->
+                <div class="mn-org-panel">
+                  <div class="mn-org-panel-head">
+                    <h3>{{ orgConfig.chartTitle }}</h3>
+                    <span class="mn-demo-chip">Live DB</span>
+                  </div>
+                  <div class="mn-org-chart">
+                    @for (bar of orgConfig.chartBars; track bar.label) {
+                      <div class="mn-org-bar-col">
+                        <div class="mn-org-bar-track">
+                          <div
+                            class="mn-org-bar-fill"
+                            [style.height.%]="bar.value"
+                            [style.background]="orgConfig.accentColor"
+                          >
+                            <span class="mn-org-bar-val">{{ bar.value }}%</span>
+                          </div>
                         </div>
+                        <span class="mn-org-bar-lbl">{{ bar.label }}</span>
                       </div>
-                      <span class="mn-org-bar-lbl">{{ bar.label }}</span>
-                    </div>
-                  }
-                </div>
-              </div>
-
-              <!-- Recent Activities & Permissions -->
-              <div class="mn-org-panel">
-                <div class="mn-org-panel-head">
-                  <h3>Recent {{ orgConfig.label }} Activities</h3>
-                  <span class="mn-demo-chip">Live Mock</span>
-                </div>
-                <div class="mn-org-activity-list">
-                  @for (act of orgConfig.activities; track act.title) {
-                    <div class="mn-org-activity-item">
-                      <span class="mn-org-activity-dot" [style.background]="orgConfig.accentColor"></span>
-                      <div>
-                        <p>{{ act.title }}</p>
-                        <span>{{ act.actor }} &bull; {{ act.time }}</span>
-                      </div>
-                    </div>
-                  }
-                </div>
-
-                <div class="mn-org-perms">
-                  <span class="mn-org-perms-label">Assigned Permissions:</span>
-                  <div class="mn-org-perms-list">
-                    @for (perm of u.permissions; track perm) {
-                      <code>{{ perm }}</code>
                     }
                   </div>
                 </div>
+
+                <!-- Recent Activities & Permissions -->
+                <div class="mn-org-panel">
+                  <div class="mn-org-panel-head">
+                    <h3>Recent {{ orgConfig.label }} Activities</h3>
+                    <span class="mn-demo-chip">Live DB</span>
+                  </div>
+                  <div class="mn-org-activity-list">
+                    @for (act of orgConfig.activities; track act.title) {
+                      <div class="mn-org-activity-item">
+                        <span class="mn-org-activity-dot" [style.background]="orgConfig.accentColor"></span>
+                        <div>
+                          <p>{{ act.title }}</p>
+                          <span>{{ act.actor }} &bull; {{ act.time }}</span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="mn-org-perms">
+                    <span class="mn-org-perms-label">Assigned Permissions:</span>
+                    <div class="mn-org-perms-list">
+                      @for (perm of u.permissions; track perm) {
+                        <code>{{ perm }}</code>
+                      }
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+            }
 
             <!-- Role-Specific Component Slot -->
             <div class="mn-role-custom-slot">
@@ -320,10 +338,14 @@ import { AuthService } from '../../services/auth.service';
     }
   `,
 })
-export class RoleDashboardShellComponent {
+export class RoleDashboardShellComponent implements OnInit {
   @Input() roleSubtitle = '';
+  @Input() sidebarLinks?: { label: string; route: string }[];
+  @Input() customNavItems: string[] | null = null;
+  @Input() activeNav = 'Overview';
+  @Input() hideDefaultOrgPanels = false;
+  @Output() activeNavChange = new EventEmitter<string>();
 
-  activeNav = 'Overview';
   mobileSidebarOpen = false;
   notificationsOpen = false;
   profileOpen = false;
@@ -333,6 +355,23 @@ export class RoleDashboardShellComponent {
     if (typeof document !== 'undefined') {
       this.isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     }
+  }
+
+  ngOnInit(): void {
+    const items = this.navItems;
+    if (items.length && !items.includes(this.activeNav)) {
+      this.activeNav = items[0];
+    }
+  }
+
+  get navItems(): string[] {
+    return this.customNavItems?.length ? this.customNavItems : this.orgConfig.navItems;
+  }
+
+  selectNav(item: string): void {
+    this.activeNav = item;
+    this.mobileSidebarOpen = false;
+    this.activeNavChange.emit(item);
   }
 
   get user(): AuthUser | null {

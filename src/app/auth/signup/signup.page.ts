@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
-import { OrganizationType, UserRole } from '../models/auth.model';
+import { InstitutionType, OrganizationType } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -40,139 +40,173 @@ import { AuthService } from '../services/auth.service';
               <span class="mn-auth-brand-name">Manage<span>Nexa</span></span>
             </a>
 
-            <h1 class="mn-auth-title">Create Your Account</h1>
+            <span class="mn-demo-badge">Organization Owner Registration</span>
+            <h1 class="mn-auth-title">Register Your Organization</h1>
             <p class="mn-auth-subtitle">
-              Set up your ManageNexa workspace for free. Choose your organization type and role to preview your dynamic dashboard.
+              Only Organization Owners can register publicly. New organizations require Super Admin approval before dashboard access.
             </p>
           </div>
 
           <form class="mn-auth-form" (ngSubmit)="onSubmit()" #signupForm="ngForm" novalidate>
+            <!-- Owner Details -->
             <div class="mn-auth-row">
-              <!-- Full Name -->
               <div class="mn-auth-field">
-                <label for="signup-name">Full Name</label>
-                <div class="mn-auth-input-wrap">
-                  <span class="mn-auth-input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
-                  </span>
-                  <input
-                    id="signup-name"
-                    name="name"
-                    type="text"
-                    required
-                    [(ngModel)]="name"
-                    #nameRef="ngModel"
-                    placeholder="e.g. Aarav Sharma"
-                  />
-                </div>
+                <label for="owner-name">Full Name</label>
+                <input
+                  id="owner-name"
+                  name="fullName"
+                  type="text"
+                  required
+                  [(ngModel)]="fullName"
+                  #nameRef="ngModel"
+                  class="mn-auth-plain-input"
+                  placeholder="Enter full name"
+                />
                 @if (nameRef.invalid && (nameRef.touched || submitted)) {
                   <span class="mn-auth-error">Full name is required.</span>
                 }
               </div>
 
-              <!-- Email -->
               <div class="mn-auth-field">
-                <label for="signup-email">Email Address</label>
-                <div class="mn-auth-input-wrap">
-                  <span class="mn-auth-input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect width="20" height="16" x="2" y="4" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                  </span>
-                  <input
-                    id="signup-email"
-                    name="email"
-                    type="email"
-                    required
-                    email
-                    [(ngModel)]="email"
-                    #emailRef="ngModel"
-                    placeholder="you@organization.com"
-                  />
-                </div>
+                <label for="owner-email">Email Address</label>
+                <input
+                  id="owner-email"
+                  name="email"
+                  type="email"
+                  required
+                  email
+                  [(ngModel)]="email"
+                  #emailRef="ngModel"
+                  class="mn-auth-plain-input"
+                  placeholder="Enter email address"
+                />
                 @if (emailRef.invalid && (emailRef.touched || submitted)) {
-                  <span class="mn-auth-error">Please enter a valid email address.</span>
+                  <span class="mn-auth-error">Valid email address is required.</span>
                 }
               </div>
             </div>
 
             <div class="mn-auth-row">
-              <!-- Organization Name -->
               <div class="mn-auth-field">
-                <label for="signup-org-name">Organization Name</label>
-                <div class="mn-auth-input-wrap">
-                  <span class="mn-auth-input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="4" y="2" width="16" height="20" rx="2" />
-                      <path d="M9 22v-4h6v4" />
-                    </svg>
-                  </span>
-                  <input
-                    id="signup-org-name"
-                    name="organizationName"
-                    type="text"
-                    required
-                    [(ngModel)]="organizationName"
-                    #orgNameRef="ngModel"
-                    placeholder="e.g. Horizon Public School"
-                  />
-                </div>
-                @if (orgNameRef.invalid && (orgNameRef.touched || submitted)) {
+                <label for="owner-mobile">Mobile Number</label>
+                <input
+                  id="owner-mobile"
+                  name="mobile"
+                  type="tel"
+                  required
+                  minlength="8"
+                  [(ngModel)]="mobile"
+                  #mobileRef="ngModel"
+                  class="mn-auth-plain-input"
+                  placeholder="Enter mobile number"
+                />
+                @if (mobileRef.invalid && (mobileRef.touched || submitted)) {
+                  <span class="mn-auth-error">Mobile number is required.</span>
+                }
+              </div>
+
+              <div class="mn-auth-field">
+                <label for="org-name">Organization Name</label>
+                <input
+                  id="org-name"
+                  name="organizationName"
+                  type="text"
+                  required
+                  [(ngModel)]="organizationName"
+                  #orgRef="ngModel"
+                  class="mn-auth-plain-input"
+                  placeholder="Enter organization name"
+                />
+                @if (orgRef.invalid && (orgRef.touched || submitted)) {
                   <span class="mn-auth-error">Organization name is required.</span>
                 }
               </div>
-
-              <!-- Branch Name -->
-              <div class="mn-auth-field">
-                <label for="signup-branch">Branch / Campus Name</label>
-                <div class="mn-auth-input-wrap">
-                  <span class="mn-auth-input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                  </span>
-                  <input
-                    id="signup-branch"
-                    name="branchName"
-                    type="text"
-                    [(ngModel)]="branchName"
-                    placeholder="Main Branch"
-                  />
-                </div>
-              </div>
             </div>
 
+            <!-- Organization Category & Education Subtype -->
             <div class="mn-auth-row">
-              <!-- Organization Type -->
-              <div class="mn-auth-field">
-                <label for="signup-org-type">Organization Type</label>
-                <select id="signup-org-type" name="organizationType" [(ngModel)]="organizationType" class="mn-auth-select">
+              <div class="mn-auth-field" [class.mn-auth-full]="organizationType !== 'education'">
+                <label for="org-type">Organization Type</label>
+                <select id="org-type" name="organizationType" [(ngModel)]="organizationType" class="mn-auth-select">
                   @for (opt of orgTypes; track opt.value) {
                     <option [value]="opt.value">{{ opt.label }}</option>
                   }
                 </select>
               </div>
 
-              <!-- Role -->
+              @if (organizationType === 'education') {
+                <div class="mn-auth-field">
+                  <label for="inst-type">Education Institution Type</label>
+                  <select id="inst-type" name="institutionType" [(ngModel)]="institutionType" class="mn-auth-select">
+                    @for (inst of institutionTypes; track inst.value) {
+                      <option [value]="inst.value">{{ inst.label }}</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+
+            <!-- Location Details -->
+            <div class="mn-auth-row-3">
               <div class="mn-auth-field">
-                <label for="signup-role">Your Role</label>
-                <select id="signup-role" name="role" [(ngModel)]="role" class="mn-auth-select">
-                  @for (r of roles; track r.value) {
-                    <option [value]="r.value">{{ r.label }}</option>
-                  }
-                </select>
+                <label for="org-country">Country</label>
+                <input
+                  id="org-country"
+                  name="country"
+                  type="text"
+                  required
+                  [(ngModel)]="country"
+                  class="mn-auth-plain-input"
+                  placeholder="India"
+                />
+              </div>
+              <div class="mn-auth-field">
+                <label for="org-state">State</label>
+                <input
+                  id="org-state"
+                  name="state"
+                  type="text"
+                  required
+                  [(ngModel)]="state"
+                  class="mn-auth-plain-input"
+                  placeholder="Maharashtra"
+                />
+              </div>
+              <div class="mn-auth-field">
+                <label for="org-city">City</label>
+                <input
+                  id="org-city"
+                  name="city"
+                  type="text"
+                  required
+                  [(ngModel)]="city"
+                  class="mn-auth-plain-input"
+                  placeholder="Pune"
+                />
               </div>
             </div>
 
+            <div class="mn-auth-field">
+              <label for="org-address">Full Address</label>
+              <input
+                id="org-address"
+                name="address"
+                type="text"
+                required
+                [(ngModel)]="address"
+                #addrRef="ngModel"
+                class="mn-auth-plain-input"
+                placeholder="Street, Area, Landmark, Postal Code"
+              />
+              @if (addrRef.invalid && (addrRef.touched || submitted)) {
+                <span class="mn-auth-error">Full address is required.</span>
+              }
+            </div>
+
+            <!-- Passwords -->
             <div class="mn-auth-row">
-              <!-- Password -->
               <div class="mn-auth-field">
-                <label for="signup-password">Password</label>
+                <label for="owner-pass">Password</label>
                 <div class="mn-auth-input-wrap">
                   <span class="mn-auth-input-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -181,7 +215,7 @@ import { AuthService } from '../services/auth.service';
                     </svg>
                   </span>
                   <input
-                    id="signup-password"
+                    id="owner-pass"
                     name="password"
                     [type]="showPassword ? 'text' : 'password'"
                     required
@@ -196,18 +230,7 @@ import { AuthService } from '../services/auth.service';
                     (click)="showPassword = !showPassword"
                     [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
                   >
-                    @if (showPassword) {
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                        <line x1="1" y1="1" x2="23" y2="23" />
-                      </svg>
-                    } @else {
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    }
+                    {{ showPassword ? 'Hide' : 'Show' }}
                   </button>
                 </div>
                 @if (passRef.invalid && (passRef.touched || submitted)) {
@@ -215,9 +238,8 @@ import { AuthService } from '../services/auth.service';
                 }
               </div>
 
-              <!-- Confirm Password -->
               <div class="mn-auth-field">
-                <label for="signup-confirm">Confirm Password</label>
+                <label for="owner-confirm">Confirm Password</label>
                 <div class="mn-auth-input-wrap">
                   <span class="mn-auth-input-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -226,7 +248,7 @@ import { AuthService } from '../services/auth.service';
                     </svg>
                   </span>
                   <input
-                    id="signup-confirm"
+                    id="owner-confirm"
                     name="confirmPassword"
                     [type]="showPassword ? 'text' : 'password'"
                     required
@@ -243,30 +265,18 @@ import { AuthService } from '../services/auth.service';
             <div class="mn-auth-options">
               <label class="mn-auth-remember">
                 <input type="checkbox" name="acceptTerms" [(ngModel)]="acceptTerms" />
-                <span>I agree to the demo Terms &amp; Privacy Policy (mock local session only)</span>
+                <span>I agree to the ManageNexa Terms &amp; Conditions</span>
               </label>
             </div>
 
-            @if (errorMessage) {
-              <div class="mn-auth-alert is-error" role="alert">
-                <span>{{ errorMessage }}</span>
-              </div>
-            }
-
-            @if (successMessage) {
-              <div class="mn-auth-alert is-success" role="status">
-                <span>{{ successMessage }}</span>
-              </div>
-            }
-
-            <button type="submit" class="mn-auth-submit" [disabled]="isRedirecting">
-              {{ isRedirecting ? 'Creating Workspace...' : 'Create Free Account' }}
+            <button type="submit" class="mn-auth-submit" [disabled]="isSubmitting() || !acceptTerms">
+              {{ isSubmitting() ? 'Registering...' : 'Register Organization (Owner)' }}
             </button>
           </form>
 
           <div class="mn-auth-footer">
-            <span>Already have an account?</span>
-            <a routerLink="/login">Login</a>
+            <span>Already registered?</span>
+            <a routerLink="/login">Login to Workspace</a>
           </div>
         </div>
       </div>
@@ -274,90 +284,103 @@ import { AuthService } from '../services/auth.service';
   `,
 })
 export class SignupPage {
-  name = '';
+  fullName = '';
   email = '';
+  mobile = '';
   organizationName = '';
-  branchName = 'Main Branch';
   organizationType: OrganizationType = 'company';
-  role: UserRole = 'admin';
+  institutionType: InstitutionType = 'school';
+  country = 'India';
+  state = '';
+  city = '';
+  address = '';
   password = '';
   confirmPassword = '';
-  acceptTerms = true;
+  acceptTerms = false;
   showPassword = false;
   submitted = false;
-  isRedirecting = false;
-  errorMessage = '';
-  successMessage = '';
+  readonly isSubmitting = signal(false);
+  readonly errorMessage = signal('');
 
   readonly orgTypes: { value: OrganizationType; label: string }[] = [
     { value: 'company', label: 'Company' },
-    { value: 'shop', label: 'Shop / Retail' },
+    { value: 'business', label: 'Business' },
+    { value: 'education', label: 'Education' },
+    { value: 'factory', label: 'Factory' },
+    { value: 'hospital', label: 'Hospital' },
+    { value: 'other', label: 'Other' },
+  ];
+
+  readonly institutionTypes: { value: InstitutionType; label: string }[] = [
     { value: 'school', label: 'School' },
     { value: 'college', label: 'College' },
     { value: 'coaching', label: 'Coaching Institute' },
-    { value: 'factory', label: 'Factory' },
-    { value: 'hospital', label: 'Hospital' },
-    { value: 'other', label: 'Other Organizations' },
-  ];
-
-  readonly roles: { value: UserRole; label: string }[] = [
-    { value: 'owner', label: 'Owner' },
-    { value: 'admin', label: 'Admin' },
-    { value: 'manager', label: 'Manager' },
-    { value: 'employee', label: 'Employee' },
-    { value: 'teacher', label: 'Teacher' },
-    { value: 'student', label: 'Student' },
-    { value: 'parent', label: 'Parent' },
-    { value: 'staff', label: 'Staff' },
-    { value: 'customer', label: 'Customer' },
   ];
 
   constructor(
     private readonly authService: AuthService,
     private readonly router: Router,
-  ) {}
+  ) { }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.submitted = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
 
-    if (!this.name.trim() || !this.email.trim() || !this.organizationName.trim() || this.password.length < 6) {
-      this.errorMessage = 'Please fill out all required fields properly.';
+    if (
+      !this.fullName.trim() ||
+      !this.email.trim() ||
+      !this.mobile.trim() ||
+      !this.organizationName.trim() ||
+      !this.country.trim() ||
+      !this.state.trim() ||
+      !this.city.trim() ||
+      !this.address.trim() ||
+      this.password.length < 6
+    ) {
+      this.errorMessage.set('Please complete all required Owner and Organization fields.');
       return;
     }
 
     if (this.password !== this.confirmPassword) {
-      this.errorMessage = 'Password and Confirm Password do not match.';
+      this.errorMessage.set('Password and Confirm Password do not match.');
       return;
     }
 
     if (!this.acceptTerms) {
-      this.errorMessage = 'Please accept the terms to continue.';
+      this.errorMessage.set('You must agree to the Terms and Conditions.');
       return;
     }
 
-    const res = this.authService.register({
-      name: this.name,
-      email: this.email,
-      password: this.password,
-      organizationType: this.organizationType,
-      organizationName: this.organizationName,
-      branchName: this.branchName,
-      role: this.role,
-    });
+    this.isSubmitting.set(true);
+    try {
+      const result = await this.authService.registerOwnerAsync({
+        fullName: this.fullName,
+        email: this.email,
+        mobile: this.mobile,
+        password: this.password,
+        organizationName: this.organizationName,
+        organizationType: this.organizationType,
+        ...(this.organizationType === 'education' ? { institutionType: this.institutionType } : {}),
+        country: this.country,
+        state: this.state,
+        city: this.city,
+        address: this.address,
+      });
 
-    if (!res.success || !res.user) {
-      this.errorMessage = res.message;
-      return;
+      if (!result.success) {
+        this.errorMessage.set(result.message);
+        return;
+      }
+
+      void this.router.navigate(['/registration-success'], {
+        state: {
+          organizationId: result.organizationId,
+          organizationName: result.organizationName,
+          ownerEmail: result.ownerEmail,
+        },
+      });
+    } finally {
+      this.isSubmitting.set(false);
     }
-
-    this.successMessage = res.message;
-    this.isRedirecting = true;
-    const targetRoute = res.user.dashboardRoute;
-    setTimeout(() => {
-      void this.router.navigate([targetRoute]);
-    }, 350);
   }
 }
-

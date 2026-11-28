@@ -1,26 +1,44 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
 import { AuthService } from '../../../auth/services/auth.service';
-import { StudentOverviewComponent } from '../../components/student-overview.component';
+import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
+import { IndustryRoleWorkspaceComponent } from '../../../shared/components/industry-role-workspace.component';
 
 @Component({
   selector: 'app-student-dashboard-page',
   standalone: true,
-  imports: [CommonModule, RoleDashboardShellComponent, StudentOverviewComponent],
+  imports: [
+    CommonModule,
+    RoleDashboardShellComponent,
+    EducationWorkspaceComponent,
+    IndustryRoleWorkspaceComponent,
+  ],
   template: `
     @if (authService.currentUser(); as user) {
-      <app-role-dashboard-shell>
-        <app-student-overview
-          [roleLabel]="user.roleLabel"
-          [orgName]="user.organizationName"
-          [orgType]="authService.getOrgConfig().label"
-        />
+      <app-role-dashboard-shell
+        [hideDefaultOrgPanels]="true"
+        [customNavItems]="user.organizationType === 'education' ? eduNavItems : null"
+        [activeNav]="activeSection()"
+        (activeNavChange)="activeSection.set($event)"
+      >
+        @if (user.organizationType === 'education') {
+          <app-education-workspace mode="student" [navSection]="activeSection()" />
+        } @else {
+          <app-industry-role-workspace
+            roleKey="student"
+            headline="Student Learning Portal"
+            description="View your courses, attendance records, timetables, fee status, and examination updates."
+          />
+        }
       </app-role-dashboard-shell>
     }
   `,
 })
 export class StudentDashboardPage {
+  readonly eduNavItems = ['My Classes', 'My Attendance', 'Exams & Results', 'My Fees'];
+  readonly activeSection = signal('My Classes');
+
   constructor(readonly authService: AuthService) {}
 }

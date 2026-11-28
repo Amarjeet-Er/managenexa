@@ -292,7 +292,7 @@ interface ContactFormModel {
                         name="fullName"
                         type="text"
                         class="mn-form-control"
-                        placeholder="e.g. Aarav Sharma"
+                        placeholder="Enter full name"
                         required
                         [(ngModel)]="formModel.fullName"
                         #fullNameCtrl="ngModel"
@@ -312,7 +312,7 @@ interface ContactFormModel {
                         name="workEmail"
                         type="email"
                         class="mn-form-control"
-                        placeholder="you@organization.com"
+                        placeholder="Enter work email"
                         required
                         email
                         [(ngModel)]="formModel.workEmail"
@@ -341,7 +341,7 @@ interface ContactFormModel {
                         name="organizationName"
                         type="text"
                         class="mn-form-control"
-                        placeholder="e.g. Horizon Public School"
+                        placeholder="Enter organization name"
                         required
                         [(ngModel)]="formModel.organizationName"
                         #orgNameCtrl="ngModel"
@@ -374,7 +374,7 @@ interface ContactFormModel {
                       name="subject"
                       type="text"
                       class="mn-form-control"
-                      placeholder="Branch setup, workflow question, or onboarding help"
+                      placeholder="Enter subject"
                       [(ngModel)]="formModel.subject"
                     />
                   </div>

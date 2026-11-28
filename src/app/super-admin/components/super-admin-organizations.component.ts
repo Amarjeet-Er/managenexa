@@ -1,0 +1,261 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+
+import { OrganizationRecord, OrganizationStatus, OrganizationType } from '../../auth/models/auth.model';
+import { PlatformDataService } from '../../auth/services/platform-data.service';
+
+@Component({
+  selector: 'app-super-admin-organizations',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
+  template: `
+    <div class="mn-sa-workspace">
+      <!-- 5 Organization Status KPIs -->
+      <div class="mn-sa-kpi-5">
+        <div class="mn-sa-kpi">
+          <span>Total Organizations</span>
+          <strong>{{ totalCount }}</strong>
+        </div>
+        <div class="mn-sa-kpi">
+          <span>Pending</span>
+          <strong class="is-orange">{{ pendingCount }}</strong>
+        </div>
+        <div class="mn-sa-kpi">
+          <span>Approved</span>
+          <strong class="is-green">{{ approvedCount }}</strong>
+        </div>
+        <div class="mn-sa-kpi">
+          <span>Rejected</span>
+          <strong class="is-red">{{ rejectedCount }}</strong>
+        </div>
+        <div class="mn-sa-kpi">
+          <span>Suspended</span>
+          <strong class="is-muted">{{ suspendedCount }}</strong>
+        </div>
+      </div>
+
+      <div class="mn-sa-card">
+        <div class="mn-sa-card-head">
+          <div>
+            <h3>Organization Registrations &amp; Approvals</h3>
+            <p>Approve, reject (with reason), suspend, or activate organizations across ManageNexa.</p>
+          </div>
+
+          <div class="mn-sa-controls">
+            <input
+              type="search"
+              class="mn-sa-input"
+              [(ngModel)]="searchTerm"
+              placeholder="Search org, owner, or email..."
+              aria-label="Search organizations"
+            />
+            <select class="mn-sa-select" [(ngModel)]="categoryFilter" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="company">Company</option>
+              <option value="business">Business</option>
+              <option value="education">Education</option>
+              <option value="factory">Factory</option>
+              <option value="hospital">Hospital</option>
+              <option value="other">Other</option>
+            </select>
+            <select class="mn-sa-select" [(ngModel)]="statusFilter" aria-label="Filter by status">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+
+        @if (feedbackMessage) {
+          <div class="mn-sa-toast" role="status">{{ feedbackMessage }}</div>
+        }
+
+        <div class="mn-sa-table-wrap">
+          <table class="mn-sa-table">
+            <thead>
+              <tr>
+                <th>Organization</th>
+                <th>Org Type</th>
+                <th>Institution Type</th>
+                <th>Owner</th>
+                <th>Registered</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (org of filteredOrganizations; track org.id) {
+                <tr>
+                  <td>
+                    <div class="mn-sa-org-cell">
+                      <strong>{{ org.name }}</strong>
+                      <span>{{ org.id }} &bull; {{ org.city }}, {{ org.country }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="mn-sa-cat-badge">{{ org.organizationType | titlecase }}</span>
+                  </td>
+                  <td>
+                    {{ org.institutionType ? (org.institutionType | titlecase) : '—' }}
+                  </td>
+                  <td>
+                    <div class="mn-sa-org-cell">
+                      <strong>{{ org.ownerName }}</strong>
+                      <span>{{ org.ownerEmail }}</span>
+                    </div>
+                  </td>
+                  <td>{{ org.registrationDate }}</td>
+                  <td>
+                    <span class="mn-sa-status" [class]="'is-' + org.status.toLowerCase()">
+                      {{ org.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="mn-sa-action-row">
+                      <a [routerLink]="['/super-admin/organizations', org.id]" class="mn-sa-btn-view">
+                        View Details
+                      </a>
+
+                      @if (org.status === 'Pending' || org.status === 'Rejected') {
+                        <button type="button" class="mn-sa-btn-approve" (click)="approve(org)">
+                          Approve
+                        </button>
+                      }
+                      @if (org.status === 'Pending') {
+                        <button type="button" class="mn-sa-btn-suspend" (click)="openRejectModal(org)">
+                          Reject
+                        </button>
+                      }
+                      @if (org.status === 'Approved') {
+                        <button type="button" class="mn-sa-btn-suspend" (click)="suspend(org)">
+                          Suspend
+                        </button>
+                      }
+                      @if (org.status === 'Suspended') {
+                        <button type="button" class="mn-sa-btn-approve" (click)="activate(org)">
+                          Activate
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (filteredOrganizations.length === 0) {
+                <tr>
+                  <td colspan="7" class="mn-sa-empty">No organizations match your filter criteria.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Rejection Reason Dialog -->
+      @if (rejectingOrg; as target) {
+        <div class="mn-sa-modal-backdrop" role="dialog" aria-modal="true" aria-label="Reject organization">
+          <div class="mn-sa-modal">
+            <h3>Reject Registration: {{ target.name }}</h3>
+            <p>Provide a clear reason so the Owner ({{ target.ownerEmail }}) sees why it was rejected on login.</p>
+            <textarea
+              [(ngModel)]="rejectionReasonInput"
+              rows="3"
+              class="mn-sa-textarea"
+              placeholder="e.g. Incomplete address or unverified organization details..."
+            ></textarea>
+            <div class="mn-sa-modal-actions">
+              <button type="button" class="mn-sa-btn-view" (click)="rejectingOrg = null">Cancel</button>
+              <button type="button" class="mn-sa-btn-suspend" (click)="confirmReject()">Confirm Rejection</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  `,
+})
+export class SuperAdminOrganizationsComponent implements OnInit {
+  searchTerm = '';
+  categoryFilter: 'all' | OrganizationType = 'all';
+  statusFilter: 'all' | OrganizationStatus = 'all';
+  rejectingOrg: OrganizationRecord | null = null;
+  rejectionReasonInput = '';
+  feedbackMessage = '';
+
+  constructor(readonly platformData: PlatformDataService) {}
+
+  ngOnInit(): void {
+    void this.platformData.loadOrganizationsFromApi();
+  }
+
+  get allOrgs(): OrganizationRecord[] {
+    return this.platformData.organizations();
+  }
+
+  get totalCount(): number {
+    return this.allOrgs.length;
+  }
+  get pendingCount(): number {
+    return this.allOrgs.filter((o) => o.status === 'Pending').length;
+  }
+  get approvedCount(): number {
+    return this.allOrgs.filter((o) => o.status === 'Approved').length;
+  }
+  get rejectedCount(): number {
+    return this.allOrgs.filter((o) => o.status === 'Rejected').length;
+  }
+  get suspendedCount(): number {
+    return this.allOrgs.filter((o) => o.status === 'Suspended').length;
+  }
+
+  get filteredOrganizations(): OrganizationRecord[] {
+    const q = this.searchTerm.trim().toLowerCase();
+    return this.allOrgs.filter((org) => {
+      const matchCat = this.categoryFilter === 'all' || org.organizationType === this.categoryFilter;
+      const matchStatus = this.statusFilter === 'all' || org.status === this.statusFilter;
+      const matchQuery =
+        !q ||
+        org.name.toLowerCase().includes(q) ||
+        org.ownerName.toLowerCase().includes(q) ||
+        org.ownerEmail.toLowerCase().includes(q);
+      return matchCat && matchStatus && matchQuery;
+    });
+  }
+
+  approve(org: OrganizationRecord): void {
+    this.platformData.approveOrganization(org.id);
+    this.showFeedback(`Approved "${org.name}". Owner (${org.ownerEmail}) is now Active.`);
+  }
+
+  openRejectModal(org: OrganizationRecord): void {
+    this.rejectingOrg = org;
+    this.rejectionReasonInput = '';
+  }
+
+  confirmReject(): void {
+    if (!this.rejectingOrg) return;
+    const org = this.rejectingOrg;
+    this.platformData.rejectOrganization(org.id, this.rejectionReasonInput);
+    this.rejectingOrg = null;
+    this.showFeedback(`Rejected "${org.name}".`);
+  }
+
+  suspend(org: OrganizationRecord): void {
+    this.platformData.suspendOrganization(org.id);
+    this.showFeedback(`Suspended "${org.name}". All organization users are now restricted.`);
+  }
+
+  activate(org: OrganizationRecord): void {
+    this.platformData.activateOrganization(org.id);
+    this.showFeedback(`Re-activated "${org.name}".`);
+  }
+
+  private showFeedback(msg: string): void {
+    this.feedbackMessage = msg;
+    setTimeout(() => {
+      this.feedbackMessage = '';
+    }, 3500);
+  }
+}

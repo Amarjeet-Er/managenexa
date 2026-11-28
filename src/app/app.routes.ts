@@ -68,6 +68,11 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/signup/signup.page').then((m) => m.SignupPage),
   },
   {
+    path: 'registration-success',
+    loadComponent: () =>
+      import('./auth/registration-success/registration-success.page').then((m) => m.RegistrationSuccessPage),
+  },
+  {
     path: 'forgot-password',
     canActivate: [guestGuard],
     loadComponent: () =>
@@ -136,7 +141,20 @@ export const routes: Routes = [
     loadChildren: () => import('./customer/customer.routes').then((m) => m.CUSTOMER_ROUTES),
   },
 
-  /* ── Common Error Pages ── */
+  /* ── Common Status & Error Pages ── */
+  {
+    path: 'pending-approval',
+    loadComponent: () =>
+      import('./auth/status/pending-approval.page').then((m) => m.PendingApprovalPage),
+  },
+  {
+    path: 'rejected',
+    loadComponent: () => import('./auth/status/rejected.page').then((m) => m.RejectedPage),
+  },
+  {
+    path: 'suspended',
+    loadComponent: () => import('./auth/status/suspended.page').then((m) => m.SuspendedPage),
+  },
   {
     path: 'unauthorized',
     loadComponent: () => import('./auth/unauthorized/unauthorized.page').then((m) => m.UnauthorizedPage),

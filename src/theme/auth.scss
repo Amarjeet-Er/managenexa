@@ -64,6 +64,43 @@ app-forgot-password-page {
     }
   }
 
+  .mn-auth-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mn-space-3);
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mn-auth-plain-input {
+    width: var(--mn-w-full);
+    height: var(--mn-h-input);
+    padding: var(--mn-space-0) var(--mn-space-3);
+    border-radius: var(--mn-radius);
+    border: var(--mn-border);
+    background: var(--mn-bg-subtle);
+    font-size: var(--mn-text-md);
+    color: var(--mn-text-body);
+    transition: var(--mn-transition);
+
+    &::placeholder {
+      color: var(--mn-text-muted);
+    }
+
+    &:focus {
+      outline: none;
+      background: var(--mn-surface);
+      border-color: var(--mn-blue);
+      box-shadow: var(--mn-shadow-focus);
+    }
+  }
+
+  .mn-auth-full {
+    grid-column: 1 / -1;
+  }
+
   .mn-auth-select {
     width: var(--mn-w-full);
     height: var(--mn-h-input);
@@ -502,9 +539,13 @@ app-forgot-password-page {
   }
 }
 
-/* ── Unauthorized & 404 Pages ── */
+/* ── Unauthorized, Status & 404 Pages ── */
 app-unauthorized-page,
-app-not-found-page {
+app-not-found-page,
+app-registration-success-page,
+app-pending-approval-page,
+app-rejected-page,
+app-suspended-page {
   display: block;
   font-family: var(--mn-font-sans);
 
@@ -544,6 +585,11 @@ app-not-found-page {
       color: var(--mn-blue-light);
     }
 
+    &.is-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--mn-orange);
+    }
+
     svg {
       width: 30px;
       height: 30px;
@@ -563,6 +609,11 @@ app-not-found-page {
     &.is-blue {
       background: rgba(37, 99, 235, 0.12);
       color: var(--mn-blue-light);
+    }
+
+    &.is-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--mn-orange);
     }
   }
 
@@ -609,6 +660,39 @@ app-not-found-page {
     color: var(--mn-text-heading);
     font-size: var(--mn-text-md);
     font-weight: var(--mn-fw-semibold);
+  }
+
+  .mn-status-meta-box {
+    text-align: left;
+    padding: var(--mn-space-4);
+    border-radius: var(--mn-radius-md);
+    background: var(--mn-bg-subtle);
+    border: var(--mn-border);
+    margin-bottom: var(--mn-space-6);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--mn-text-sm);
+    color: var(--mn-text-secondary);
+
+    strong {
+      color: var(--mn-text-heading);
+    }
+
+    code {
+      font-family: var(--mn-font-mono);
+      color: var(--mn-blue-light);
+      font-weight: var(--mn-fw-bold);
+    }
+
+    &.is-danger {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.25);
+
+      strong {
+        color: var(--mn-red);
+      }
+    }
   }
 }
 
