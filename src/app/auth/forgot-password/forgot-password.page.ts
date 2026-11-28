@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
@@ -41,7 +41,7 @@ import { AuthService } from '../services/auth.service';
 
             <h1 class="mn-auth-title">Reset Password</h1>
             <p class="mn-auth-subtitle">
-              Enter your ManageNexa email address to verify your account in this dummy authentication demo.
+              Enter your ManageNexa email address to request password reset instructions.
             </p>
           </div>
 
@@ -63,7 +63,7 @@ import { AuthService } from '../services/auth.service';
                   email
                   [(ngModel)]="email"
                   #emailRef="ngModel"
-                  placeholder="superadmin@managenexa.com"
+                  placeholder="Enter your email address"
                 />
               </div>
               @if (emailRef.invalid && (emailRef.touched || submitted)) {
@@ -71,13 +71,9 @@ import { AuthService } from '../services/auth.service';
               }
             </div>
 
-            @if (feedbackMessage) {
-              <div class="mn-auth-alert" [class.is-success]="found" [class.is-error]="!found" role="status">
-                <span>{{ feedbackMessage }}</span>
-              </div>
-            }
-
-            <button type="submit" class="mn-auth-submit">Send Reset Instructions</button>
+            <button type="submit" class="mn-auth-submit" [disabled]="isSubmitting()">
+              {{ isSubmitting() ? 'Sending...' : 'Send Reset Instructions' }}
+            </button>
           </form>
 
           <div class="mn-auth-footer">
@@ -92,24 +88,30 @@ import { AuthService } from '../services/auth.service';
 export class ForgotPasswordPage {
   email = '';
   submitted = false;
-  found = false;
-  feedbackMessage = '';
+  readonly isSubmitting = signal(false);
+  readonly found = signal(false);
+  readonly feedbackMessage = signal('');
 
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.submitted = true;
-    this.feedbackMessage = '';
+    this.feedbackMessage.set('');
 
     if (!this.email.trim()) {
-      this.found = false;
-      this.feedbackMessage = 'Please enter your email address.';
+      this.found.set(false);
+      this.feedbackMessage.set('Please enter your email address.');
       return;
     }
 
-    const res = this.authService.requestPasswordReset(this.email);
-    this.found = res.found;
-    this.feedbackMessage = res.message;
+    this.isSubmitting.set(true);
+    try {
+      const res = await this.authService.requestPasswordResetAsync(this.email);
+      this.found.set(res.found);
+      this.feedbackMessage.set(res.message);
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 }
 

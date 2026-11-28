@@ -1,20 +1,32 @@
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
-import { MOCK_USERS } from '../mock-data/mock-users.data';
-import { ORG_DASHBOARD_CONFIGS } from '../mock-data/org-dashboard-config.data';
+import { ToastService } from '../../shared/services/toast.service';
 import {
   AuthUser,
+  InstitutionType,
   LoginResult,
-  MockUser,
   OrgDashboardConfig,
+  OrganizationRecord,
   OrganizationType,
   UserRole,
 } from '../models/auth.model';
+import { OwnerRegistrationPayload, PlatformDataService } from './platform-data.service';
 
-const SESSION_STORAGE_KEY = 'managenexa_auth_user';
+const API_BASE_URL = 'http://localhost:3000/api/v1';
+const SESSION_STORAGE_KEY = 'managenexa_auth_user_v2';
+const ACCESS_TOKEN_KEY = 'managenexa_access_token';
+const REFRESH_TOKEN_KEY = 'managenexa_refresh_token';
 const REMEMBER_EMAIL_KEY = 'managenexa_remembered_email';
-const REGISTERED_USERS_KEY = 'managenexa_registered_users';
+const STATUS_CONTEXT_KEY = 'managenexa_status_context';
+
+export interface StatusContext {
+  organizationName: string;
+  email: string;
+  rejectionReason?: string;
+}
 
 const VALID_ROLES: readonly UserRole[] = [
   'super-admin',
@@ -31,48 +43,90 @@ const VALID_ROLES: readonly UserRole[] = [
 
 const VALID_ORG_TYPES: readonly OrganizationType[] = [
   'company',
-  'shop',
-  'school',
-  'college',
-  'coaching',
+  'business',
+  'education',
   'factory',
   'hospital',
   'other',
 ];
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  'super-admin': 'Super Admin',
-  owner: 'Owner',
-  admin: 'Admin',
-  manager: 'Manager',
-  employee: 'Employee',
-  teacher: 'Teacher',
-  student: 'Student',
-  parent: 'Parent',
-  staff: 'Staff',
-  customer: 'Customer',
-};
+const VALID_INSTITUTION_TYPES: readonly InstitutionType[] = ['school', 'college', 'coaching'];
 
-export interface SignupPayload {
-  name: string;
-  email: string;
-  password: string;
-  organizationType: OrganizationType;
-  organizationName: string;
-  branchName: string;
-  role: UserRole;
+interface BackendLoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+    isSuperAdmin: boolean;
+    status: string;
+    roles: string[];
+    permissions: string[];
+    organization: {
+      id: string;
+      orgCode: string;
+      name: string;
+      industry: string;
+      institutionType?: string | null;
+      status: string;
+    } | null;
+  };
+}
+
+interface BackendSignupResponse {
+  message: string;
+  organization: {
+    id: string;
+    orgCode: string;
+    name: string;
+    industry: string;
+    institutionType?: string | null;
+    status: string;
+  };
+  owner: {
+    id: string;
+    email: string;
+    fullName: string;
+    status: string;
+  };
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly currentUserSignal = signal<AuthUser | null>(this.loadStoredUser());
+  private readonly statusContextSignal = signal<StatusContext | null>(this.loadStatusContext());
+  private readonly dashboardConfigSignal = signal<OrgDashboardConfig | null>(null);
+  private readonly liveStatsSignal = signal<{
+    totalUsers: number;
+    activeUsers: number;
+    branchesCount: number;
+    departmentsCount: number;
+  }>({
+    totalUsers: 0,
+    activeUsers: 0,
+    branchesCount: 0,
+    departmentsCount: 0,
+  });
 
   readonly currentUser = this.currentUserSignal.asReadonly();
+  readonly statusContext = this.statusContextSignal.asReadonly();
+  readonly liveStats = this.liveStatsSignal.asReadonly();
 
-  constructor(private readonly router: Router) {}
+  constructor(
+    private readonly http: HttpClient,
+    private readonly router: Router,
+    private readonly platformData: PlatformDataService,
+    private readonly toast: ToastService,
+  ) {}
 
   isAuthenticated(): boolean {
-    return this.currentUserSignal() !== null;
+    return this.currentUserSignal() !== null && !!this.getAccessToken();
+  }
+
+  getAccessToken(): string | null {
+    if (typeof localStorage === 'undefined') return null;
+    return localStorage.getItem(ACCESS_TOKEN_KEY);
   }
 
   getUserRole(): UserRole | null {
@@ -83,12 +137,30 @@ export class AuthService {
     return this.currentUserSignal()?.organizationType ?? null;
   }
 
+  getCurrentOrganization(): OrganizationRecord | undefined {
+    const orgId = this.currentUserSignal()?.organizationId;
+    return orgId ? this.platformData.getOrganizationById(orgId) : undefined;
+  }
+
   hasValidRoleAndOrg(): boolean {
     const user = this.currentUserSignal();
-    if (!user) {
-      return false;
+    if (!user) return false;
+    const validBase = VALID_ROLES.includes(user.role) && VALID_ORG_TYPES.includes(user.organizationType);
+    if (!validBase) return false;
+    if (user.organizationType === 'education') {
+      return !!user.institutionType && VALID_INSTITUTION_TYPES.includes(user.institutionType);
     }
-    return VALID_ROLES.includes(user.role) && VALID_ORG_TYPES.includes(user.organizationType);
+    return true;
+  }
+
+  getAccessBlockRoute(): string | null {
+    const user = this.currentUserSignal();
+    if (!user) return '/login';
+    if (user.role === 'super-admin') return null;
+    if (user.accountStatus === 'Pending') return '/pending-approval';
+    if (user.accountStatus === 'Rejected') return '/rejected';
+    if (user.accountStatus === 'Suspended' || user.accountStatus === 'Inactive') return '/suspended';
+    return null;
   }
 
   getDashboardRoute(): string {
@@ -96,142 +168,368 @@ export class AuthService {
   }
 
   getOrgConfig(): OrgDashboardConfig {
-    const orgType = this.currentUserSignal()?.organizationType ?? 'company';
-    return ORG_DASHBOARD_CONFIGS[orgType] ?? ORG_DASHBOARD_CONFIGS.company;
+    const live = this.dashboardConfigSignal();
+    if (live) {
+      return live;
+    }
+
+    const user = this.currentUserSignal();
+    if (user?.role === 'super-admin') {
+      return {
+        type: 'company',
+        label: 'Platform Control',
+        accentColor: '#1D4ED8',
+        logoInitials: 'MN',
+        navItems: ['Platform Overview'],
+        stats: [],
+        chartTitle: 'Platform Metrics',
+        chartBars: [],
+        activities: [],
+      };
+    }
+
+    const orgType: OrganizationType = user?.organizationType ?? 'company';
+    const instType = user?.institutionType;
+    const label =
+      orgType === 'education' && instType
+        ? `Education • ${instType.charAt(0).toUpperCase() + instType.slice(1)}`
+        : orgType.charAt(0).toUpperCase() + orgType.slice(1);
+
+    if (user && this.getAccessToken()) {
+      void this.loadDashboardFromApi();
+    }
+
+    return {
+      type: orgType,
+      ...(instType ? { institutionType: instType } : {}),
+      label,
+      accentColor: '#2563EB',
+      logoInitials: (user?.organizationName || 'MN').slice(0, 2).toUpperCase(),
+      navItems: ['Overview'],
+      stats: [],
+      chartTitle: 'Organization Metrics',
+      chartBars: [],
+      activities: [],
+    };
+  }
+
+  async loadDashboardFromApi(): Promise<void> {
+    const token = this.getAccessToken();
+    const user = this.currentUserSignal();
+    if (!token || !user || user.role === 'super-admin') return;
+
+    try {
+      const res = await firstValueFrom(
+        this.http.get<any>(`${API_BASE_URL}/dashboard`, {
+          headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+        }),
+      );
+
+      const modules: string[] = res?.industryConfig?.availableModules ?? [];
+      const stats = res?.stats ?? {};
+      this.liveStatsSignal.set({
+        totalUsers: Number(stats.totalUsers ?? 0),
+        activeUsers: Number(stats.activeUsers ?? 0),
+        branchesCount: Number(stats.branchesCount ?? 0),
+        departmentsCount: Number(stats.departmentsCount ?? 0),
+      });
+      const orgType = this.mapOrgType(res?.organization?.industry);
+      const instType = this.mapInstitutionType(res?.organization?.institutionType);
+
+      this.dashboardConfigSignal.set({
+        type: orgType,
+        ...(instType ? { institutionType: instType } : {}),
+        label: res?.educationContext?.institutionLabel
+          ? `Education • ${res.educationContext.institutionLabel}`
+          : res?.industryConfig?.label ?? 'Organization',
+        accentColor: '#2563EB',
+        logoInitials: (res?.organization?.name || user.organizationName || 'MN')
+          .slice(0, 2)
+          .toUpperCase(),
+        navItems: [
+          'Overview',
+          ...modules.map((m) => m.charAt(0).toUpperCase() + m.slice(1)),
+        ],
+        stats: [
+          { label: 'Total Users', value: String(stats.totalUsers ?? 0), change: 'Live DB', tone: 'blue' },
+          { label: 'Active Users', value: String(stats.activeUsers ?? 0), change: 'Active', tone: 'green' },
+          { label: 'Branches', value: String(stats.branchesCount ?? 0), change: 'Locations', tone: 'purple' },
+          { label: 'Departments', value: String(stats.departmentsCount ?? 0), change: 'Units', tone: 'cyan' },
+        ],
+        chartTitle: 'Live Organization Summary',
+        chartBars: [
+          { label: 'Users', value: Math.min(100, (stats.totalUsers ?? 0) * 10) },
+          { label: 'Active', value: Math.min(100, (stats.activeUsers ?? 0) * 10) },
+          { label: 'Branches', value: Math.min(100, (stats.branchesCount ?? 0) * 20) },
+          { label: 'Depts', value: Math.min(100, (stats.departmentsCount ?? 0) * 20) },
+        ],
+        activities: [],
+      });
+    } catch {
+      /* keep fallback config if request fails */
+    }
   }
 
   getRememberedEmail(): string {
-    if (typeof localStorage === 'undefined') {
-      return '';
-    }
+    if (typeof localStorage === 'undefined') return '';
     return localStorage.getItem(REMEMBER_EMAIL_KEY) ?? '';
   }
 
-  login(email: string, password: string, rememberMe: boolean): LoginResult {
-    const normalizedEmail = email.trim().toLowerCase();
-    const allUsers = [...MOCK_USERS, ...this.loadRegisteredUsers()];
-    const matched = allUsers.find(
-      (u) => u.email.toLowerCase() === normalizedEmail && u.password === password,
-    );
+  async loginAsync(email: string, password: string, rememberMe: boolean): Promise<LoginResult> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<BackendLoginResponse>(`${API_BASE_URL}/auth/login`, {
+          email: email.trim(),
+          password,
+        }),
+      );
 
-    if (!matched) {
-      return {
-        success: false,
-        message: 'Invalid email address or password. Please check your credentials and try again.',
-      };
-    }
+      const safeUser = this.mapBackendUser(res.user);
+      this.currentUserSignal.set(safeUser);
 
-    const { password: _omitted, ...safeUser } = matched;
-    this.currentUserSignal.set(safeUser);
-
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeUser));
-      if (rememberMe) {
-        localStorage.setItem(REMEMBER_EMAIL_KEY, matched.email);
-      } else {
-        localStorage.removeItem(REMEMBER_EMAIL_KEY);
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(ACCESS_TOKEN_KEY, res.accessToken);
+        localStorage.setItem(REFRESH_TOKEN_KEY, res.refreshToken);
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeUser));
+        if (rememberMe) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, safeUser.email);
+        } else {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
       }
-    }
 
-    return {
-      success: true,
-      message: `Signed in to ${safeUser.organizationName} as ${safeUser.roleLabel}. Redirecting...`,
-      user: safeUser,
-    };
+      const successMsg = `Signed in to ${safeUser.organizationName} as ${safeUser.roleLabel}.`;
+      this.toast.success(successMsg, 'Login Successful');
+
+      return {
+        success: true,
+        message: `${successMsg} Redirecting...`,
+        user: safeUser,
+      };
+    } catch (err) {
+      const result = this.handleLoginError(err, email.trim());
+      if (result.blockedReason === 'pending' || result.blockedReason === 'inactive') {
+        this.toast.warning(result.message, 'Account Notice');
+      } else {
+        this.toast.error(result.message, 'Login Failed');
+      }
+      return result;
+    }
   }
 
-  register(payload: SignupPayload): LoginResult {
-    const normalizedEmail = payload.email.trim().toLowerCase();
-    const existingUsers = [...MOCK_USERS, ...this.loadRegisteredUsers()];
-    if (existingUsers.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+  async registerOwnerAsync(payload: OwnerRegistrationPayload): Promise<{
+    success: boolean;
+    message: string;
+    organizationId?: string;
+    organizationName?: string;
+    ownerEmail?: string;
+  }> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<BackendSignupResponse>(`${API_BASE_URL}/auth/owner-signup`, {
+          fullName: payload.fullName.trim(),
+          email: payload.email.trim(),
+          mobile: payload.mobile.trim(),
+          password: payload.password,
+          organizationName: payload.organizationName.trim(),
+          industry: payload.organizationType.toUpperCase(),
+          ...(payload.organizationType === 'education'
+            ? {
+                institutionType:
+                  payload.institutionType === 'coaching'
+                    ? 'COACHING_INSTITUTE'
+                    : (payload.institutionType ?? 'school').toUpperCase(),
+              }
+            : {}),
+          country: payload.country.trim(),
+          state: payload.state.trim(),
+          city: payload.city.trim(),
+          address: payload.address.trim(),
+        }),
+      );
+
+      this.toast.success(res.message, 'Registration Submitted');
+
       return {
-        success: false,
-        message: 'An account with this email address already exists. Please login instead.',
+        success: true,
+        message: res.message,
+        organizationId: res.organization.orgCode || res.organization.id,
+        organizationName: res.organization.name,
+        ownerEmail: res.owner.email,
+      };
+    } catch (err) {
+      const msg = this.extractErrorMessage(err, 'Registration failed. Please check your details.');
+      this.toast.error(msg, 'Registration Failed');
+      return { success: false, message: msg };
+    }
+  }
+
+  async requestPasswordResetAsync(email: string): Promise<{ found: boolean; message: string }> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ message: string }>(`${API_BASE_URL}/auth/forgot-password`, {
+          email: email.trim(),
+        }),
+      );
+      this.toast.success(res.message, 'Reset Instructions Sent');
+      return { found: true, message: res.message };
+    } catch (err) {
+      const msg = this.extractErrorMessage(err, 'Could not process password reset request.');
+      this.toast.error(msg, 'Request Failed');
+      return {
+        found: false,
+        message: msg,
       };
     }
-
-    const newUser: MockUser = {
-      id: `usr-reg-${Date.now()}`,
-      email: payload.email.trim(),
-      password: payload.password,
-      role: payload.role,
-      roleLabel: ROLE_LABELS[payload.role] ?? 'Admin',
-      name: payload.name.trim(),
-      organizationType: payload.organizationType,
-      organizationName: payload.organizationName.trim(),
-      branchName: payload.branchName.trim() || 'Main Branch',
-      permissions: [`${payload.organizationType}:access`, `${payload.role}:dashboard`],
-      dashboardRoute: `/${payload.role}/dashboard`,
-    };
-
-    const registered = this.loadRegisteredUsers();
-    registered.push(newUser);
-
-    const { password: _omitted, ...safeUser } = newUser;
-    this.currentUserSignal.set(safeUser);
-
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(registered));
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeUser));
-    }
-
-    return {
-      success: true,
-      message: `Account created for ${safeUser.organizationName}! Redirecting to your ${safeUser.roleLabel} dashboard...`,
-      user: safeUser,
-    };
   }
 
   logout(): void {
+    const token = this.getAccessToken();
+    const refreshToken =
+      typeof localStorage !== 'undefined' ? localStorage.getItem(REFRESH_TOKEN_KEY) : null;
+
+    if (token) {
+      void firstValueFrom(
+        this.http.post(
+          `${API_BASE_URL}/auth/logout`,
+          { refreshToken },
+          { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) },
+        ),
+      ).catch(() => undefined);
+    }
+
     this.currentUserSignal.set(null);
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(SESSION_STORAGE_KEY);
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
     }
+    this.toast.info('You have been logged out.', 'Signed Out');
     void this.router.navigate(['/login']);
   }
 
-  requestPasswordReset(email: string): { found: boolean; message: string } {
-    const normalized = email.trim().toLowerCase();
-    const allUsers = [...MOCK_USERS, ...this.loadRegisteredUsers()];
-    const exists = allUsers.some((u) => u.email.toLowerCase() === normalized);
-    if (!exists) {
-      return {
-        found: false,
-        message: 'No ManageNexa account was found with that email address.',
-      };
-    }
+  private mapBackendUser(backendUser: BackendLoginResponse['user']): AuthUser {
+    const role = this.mapRole(backendUser.isSuperAdmin, backendUser.roles);
+    const orgType = this.mapOrgType(backendUser.organization?.industry);
+    const instType = this.mapInstitutionType(backendUser.organization?.institutionType);
+
     return {
-      found: true,
-      message:
-        'Mock reset link generated! Since this is a frontend-only demo, please use the dummy credentials listed on the Login page.',
+      id: backendUser.id,
+      email: backendUser.email,
+      role,
+      roleLabel: this.formatRoleLabel(role),
+      name: backendUser.fullName,
+      organizationId: backendUser.organization?.id ?? 'PLATFORM',
+      organizationType: orgType,
+      ...(instType ? { institutionType: instType } : {}),
+      organizationName: backendUser.organization?.name ?? 'ManageNexa Platform',
+      branchName: 'Main Branch',
+      permissions: backendUser.permissions ?? [],
+      accountStatus: 'Active',
+      dashboardRoute: `/${role}/dashboard`,
     };
   }
 
-  private loadRegisteredUsers(): MockUser[] {
-    if (typeof localStorage === 'undefined') {
-      return [];
-    }
-    try {
-      const raw = localStorage.getItem(REGISTERED_USERS_KEY);
-      if (!raw) {
-        return [];
+  private mapRole(isSuperAdmin: boolean, roles: string[]): UserRole {
+    if (isSuperAdmin) return 'super-admin';
+    const normalized = (roles ?? []).map((r) => r.toLowerCase());
+    if (normalized.includes('owner')) return 'owner';
+    if (normalized.includes('admin') || normalized.includes('branch_admin')) return 'admin';
+    const first = normalized[0] ?? 'employee';
+    if (['manager', 'hr_manager', 'department_manager', 'supervisor'].includes(first)) return 'manager';
+    if (['accountant', 'cashier', 'receptionist', 'staff'].includes(first)) return 'staff';
+    if (['patient', 'customer'].includes(first)) return 'customer';
+    if (['teacher', 'student', 'parent', 'employee'].includes(first)) return first as UserRole;
+    return 'employee';
+  }
+
+  private mapOrgType(industry?: string | null): OrganizationType {
+    const lower = (industry ?? 'company').toLowerCase();
+    return VALID_ORG_TYPES.includes(lower as OrganizationType)
+      ? (lower as OrganizationType)
+      : 'company';
+  }
+
+  private mapInstitutionType(inst?: string | null): InstitutionType | undefined {
+    if (!inst) return undefined;
+    if (inst === 'COACHING_INSTITUTE') return 'coaching';
+    const lower = inst.toLowerCase();
+    return VALID_INSTITUTION_TYPES.includes(lower as InstitutionType)
+      ? (lower as InstitutionType)
+      : undefined;
+  }
+
+  private formatRoleLabel(role: UserRole): string {
+    return role
+      .split('-')
+      .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+      .join(' ');
+  }
+
+  private handleLoginError(err: unknown, email: string): LoginResult {
+    const message = this.extractErrorMessage(
+      err,
+      'Invalid email address or password. Please check your credentials and try again.',
+    );
+    const lower = message.toLowerCase();
+
+    if (err instanceof HttpErrorResponse && err.status === 403) {
+      if (lower.includes('awaiting super admin approval') || lower.includes('pending')) {
+        this.saveStatusContext({ organizationName: 'Your Organization', email });
+        return { success: false, blockedReason: 'pending', message };
       }
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? (parsed as MockUser[]) : [];
+      if (lower.includes('rejected')) {
+        this.saveStatusContext({
+          organizationName: 'Your Organization',
+          email,
+          rejectionReason: message,
+        });
+        return { success: false, blockedReason: 'rejected', rejectionReason: message, message };
+      }
+      if (lower.includes('suspended')) {
+        this.saveStatusContext({ organizationName: 'Your Organization', email });
+        return { success: false, blockedReason: 'suspended', message };
+      }
+      if (lower.includes('inactive') || lower.includes('deactivated')) {
+        this.saveStatusContext({ organizationName: 'Your Organization', email });
+        return { success: false, blockedReason: 'inactive', message };
+      }
+    }
+
+    return { success: false, message };
+  }
+
+  private extractErrorMessage(err: unknown, fallback: string): string {
+    if (err instanceof HttpErrorResponse) {
+      const msg = err.error?.message;
+      if (Array.isArray(msg)) return msg.join(', ');
+      if (typeof msg === 'string' && msg.trim()) return msg;
+    }
+    return fallback;
+  }
+
+  private saveStatusContext(ctx: StatusContext): void {
+    this.statusContextSignal.set(ctx);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(STATUS_CONTEXT_KEY, JSON.stringify(ctx));
+    }
+  }
+
+  private loadStatusContext(): StatusContext | null {
+    if (typeof localStorage === 'undefined') return null;
+    try {
+      const raw = localStorage.getItem(STATUS_CONTEXT_KEY);
+      return raw ? (JSON.parse(raw) as StatusContext) : null;
     } catch {
-      return [];
+      return null;
     }
   }
 
   private loadStoredUser(): AuthUser | null {
-    if (typeof localStorage === 'undefined') {
-      return null;
-    }
+    if (typeof localStorage === 'undefined') return null;
     try {
       const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (!raw) {
-        return null;
-      }
+      if (!raw) return null;
       const parsed = JSON.parse(raw) as AuthUser;
       if (
         parsed &&

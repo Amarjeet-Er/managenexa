@@ -1,0 +1,117 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
+import { AuthService } from '../../../auth/services/auth.service';
+import { PlatformDataService } from '../../../auth/services/platform-data.service';
+import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
+
+@Component({
+  selector: 'app-owner-profile-page',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RoleDashboardShellComponent],
+  template: `
+    @if (authService.currentUser(); as owner) {
+      <app-role-dashboard-shell [sidebarLinks]="sidebarLinks" [hideDefaultOrgPanels]="true">
+        <div class="mn-sa-workspace">
+          <div class="mn-sa-card">
+            <div class="mn-sa-card-head">
+              <div>
+                <h3>Organization Details</h3>
+                @if (platformData.currentOrgProfile(); as org) {
+                  <p>Organization ID: <code>{{ org.id }}</code> &bull; Status: <strong>{{ org.status }}</strong></p>
+                }
+              </div>
+            </div>
+
+            <form class="mn-sa-form" (ngSubmit)="save()">
+              <div class="mn-sa-form-grid">
+                <div class="mn-sa-field">
+                  <label for="op-name">Organization Name</label>
+                  <input
+                    id="op-name"
+                    name="name"
+                    type="text"
+                    [ngModel]="name"
+                    disabled
+                    readonly
+                    class="mn-sa-input"
+                  />
+                  <small class="mn-sa-muted-lbl">Organization name is locked after registration and cannot be changed.</small>
+                </div>
+                <div class="mn-sa-field">
+                  <label for="op-country">Country</label>
+                  <input id="op-country" name="country" type="text" [(ngModel)]="country" class="mn-sa-input" />
+                </div>
+                <div class="mn-sa-field">
+                  <label for="op-state">State</label>
+                  <input id="op-state" name="state" type="text" [(ngModel)]="state" class="mn-sa-input" />
+                </div>
+                <div class="mn-sa-field">
+                  <label for="op-city">City</label>
+                  <input id="op-city" name="city" type="text" [(ngModel)]="city" class="mn-sa-input" />
+                </div>
+              </div>
+
+              <div class="mn-sa-field">
+                <label for="op-addr">Full Address</label>
+                <input id="op-addr" name="address" type="text" [(ngModel)]="address" class="mn-sa-input" />
+              </div>
+
+              <div class="mn-sa-settings-foot">
+                <button type="submit" class="mn-sa-save-btn" [disabled]="isSaving()">
+                  {{ isSaving() ? 'Saving...' : 'Save Profile' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </app-role-dashboard-shell>
+    }
+  `,
+})
+export class OwnerProfilePage implements OnInit {
+  readonly sidebarLinks = OWNER_SIDEBAR_LINKS;
+  readonly isSaving = signal(false);
+
+  name = '';
+  country = '';
+  state = '';
+  city = '';
+  address = '';
+  orgNameDisplay = '';
+
+  constructor(
+    readonly authService: AuthService,
+    readonly platformData: PlatformDataService,
+    private readonly cdr: ChangeDetectorRef,
+  ) {}
+
+  async ngOnInit(): Promise<void> {
+    const org = await this.platformData.loadOwnerProfileApi();
+    if (org) {
+      this.orgNameDisplay = org.name;
+      this.name = org.name;
+      this.country = org.country;
+      this.state = org.state;
+      this.city = org.city;
+      this.address = org.address;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async save(): Promise<void> {
+    this.isSaving.set(true);
+    try {
+      await this.platformData.updateOwnerProfileApi({
+        country: this.country,
+        state: this.state,
+        city: this.city,
+        address: this.address,
+      });
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+}

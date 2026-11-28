@@ -1,10 +1,69 @@
 import type { Routes } from '@angular/router';
 
+export const ADMIN_SIDEBAR_LINKS = [
+  { label: 'Dashboard', route: '/admin/dashboard' },
+  { label: 'Users & Staff', route: '/admin/users' },
+  { label: 'Branches', route: '/admin/branches' },
+  { label: 'Departments', route: '/admin/departments' },
+  { label: 'Roles & Permissions', route: '/admin/roles' },
+  { label: 'Classes & Students', route: '/admin/education' },
+  { label: 'Attendance', route: '/admin/education/attendance' },
+  { label: 'Exams & Tests', route: '/admin/education/exams' },
+  { label: 'Fees & Billing', route: '/admin/education/fees' },
+];
+
 export const ADMIN_ROUTES: Routes = [
   {
     path: 'dashboard',
+    loadComponent: () => import('./pages/dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),
+  },
+  {
+    path: 'users',
+    loadComponent: () => import('./pages/users/admin-users.page').then((m) => m.AdminUsersPage),
+  },
+  {
+    path: 'users/create',
     loadComponent: () =>
-      import('./pages/dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),
+      import('./pages/user-create/admin-user-create.page').then((m) => m.AdminUserCreatePage),
+  },
+  {
+    path: 'branches',
+    loadComponent: () =>
+      import('./pages/branches/admin-branches.page').then((m) => m.AdminBranchesPage),
+  },
+  {
+    path: 'departments',
+    loadComponent: () =>
+      import('./pages/departments/admin-departments.page').then((m) => m.AdminDepartmentsPage),
+  },
+  {
+    path: 'roles',
+    loadComponent: () =>
+      import('./pages/roles/admin-roles.page').then((m) => m.AdminRolesPage),
+  },
+  {
+    path: 'education',
+    data: { tab: 'units' },
+    loadComponent: () =>
+      import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
+  },
+  {
+    path: 'education/attendance',
+    data: { tab: 'attendance' },
+    loadComponent: () =>
+      import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
+  },
+  {
+    path: 'education/exams',
+    data: { tab: 'exams' },
+    loadComponent: () =>
+      import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
+  },
+  {
+    path: 'education/fees',
+    data: { tab: 'fees' },
+    loadComponent: () =>
+      import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
   },
   {
     path: '',
