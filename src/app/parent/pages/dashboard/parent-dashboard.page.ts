@@ -37,7 +37,7 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
   `,
 })
 export class ParentDashboardPage {
-  readonly eduNavItems = ['Enrolled Classes', 'Attendance', 'Exams & Results', 'Fees & Payments'];
+  readonly eduNavItems = ['Enrolled Classes', 'Live Classes', 'Timetable', 'Attendance', 'Assignments', 'Exams & Results', 'Fees & Payments', 'Notices', 'Approvals', 'My Responsibilities'];
   readonly activeSection = signal('Enrolled Classes');
 
   constructor(readonly authService: AuthService) {}

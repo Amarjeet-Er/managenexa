@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { API_BASE_URL } from '../../core/api-endpoints';
 import { ToastService } from '../../shared/services/toast.service';
 import {
   AccountStatus,
@@ -13,7 +14,6 @@ import {
   UserRole,
 } from '../models/auth.model';
 
-const API_BASE_URL = 'http://localhost:3000/api/v1';
 const ACCESS_TOKEN_KEY = 'managenexa_access_token';
 const ORGS_STORAGE_KEY = 'managenexa_mock_organizations_v2';
 const USERS_STORAGE_KEY = 'managenexa_mock_users_v2';
@@ -21,15 +21,16 @@ const USERS_STORAGE_KEY = 'managenexa_mock_users_v2';
 export interface OwnerRegistrationPayload {
   fullName: string;
   email: string;
-  mobile: string;
+  mobile?: string;
   password: string;
   organizationName: string;
   organizationType: OrganizationType;
   institutionType?: InstitutionType;
-  country: string;
-  state: string;
-  city: string;
-  address: string;
+  subType?: string;
+  country?: string;
+  state?: string;
+  city?: string;
+  address?: string;
 }
 
 export interface CreateInternalUserPayload {

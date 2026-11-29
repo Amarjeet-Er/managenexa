@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
+import { API_BASE_URL } from '../../core/api-endpoints';
 import { ToastService } from '../../shared/services/toast.service';
 import {
   AuthUser,
@@ -15,7 +16,6 @@ import {
 } from '../models/auth.model';
 import { OwnerRegistrationPayload, PlatformDataService } from './platform-data.service';
 
-const API_BASE_URL = 'http://localhost:3000/api/v1';
 const SESSION_STORAGE_KEY = 'managenexa_auth_user_v2';
 const ACCESS_TOKEN_KEY = 'managenexa_access_token';
 const REFRESH_TOKEN_KEY = 'managenexa_refresh_token';
@@ -329,7 +329,7 @@ export class AuthService {
         this.http.post<BackendSignupResponse>(`${API_BASE_URL}/auth/owner-signup`, {
           fullName: payload.fullName.trim(),
           email: payload.email.trim(),
-          mobile: payload.mobile.trim(),
+          ...(payload.mobile?.trim() ? { mobile: payload.mobile.trim() } : {}),
           password: payload.password,
           organizationName: payload.organizationName.trim(),
           industry: payload.organizationType.toUpperCase(),
@@ -341,10 +341,11 @@ export class AuthService {
                     : (payload.institutionType ?? 'school').toUpperCase(),
               }
             : {}),
-          country: payload.country.trim(),
-          state: payload.state.trim(),
-          city: payload.city.trim(),
-          address: payload.address.trim(),
+          ...(payload.subType?.trim() ? { subType: payload.subType.trim() } : {}),
+          ...(payload.country?.trim() ? { country: payload.country.trim() } : {}),
+          ...(payload.state?.trim() ? { state: payload.state.trim() } : {}),
+          ...(payload.city?.trim() ? { city: payload.city.trim() } : {}),
+          ...(payload.address?.trim() ? { address: payload.address.trim() } : {}),
         }),
       );
 
