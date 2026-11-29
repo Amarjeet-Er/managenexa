@@ -122,6 +122,19 @@ app-header {
     transform: scaleX(1);
   }
 
+  .mn-header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--mn-space-3);
+    flex-shrink: 0;
+  }
+
+  .mn-mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .mn-actions {
     display: flex;
     align-items: center;
@@ -384,7 +397,20 @@ app-header {
       display: none;
     }
 
-    .mn-actions {
+    .mn-header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--mn-space-3);
+    flex-shrink: 0;
+  }
+
+  .mn-mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mn-actions {
       display: none;
     }
 
