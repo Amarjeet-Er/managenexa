@@ -52,7 +52,7 @@ interface NavLink {
           }
         </nav>
 
-        <div class="mn-actions">
+        <div class="mn-header-right">
           <button
             type="button"
             class="mn-theme-toggle"
@@ -78,38 +78,41 @@ interface NavLink {
               </svg>
             }
           </button>
-          @if (authService.currentUser(); as user) {
-            <a class="mn-login-btn" [routerLink]="user.dashboardRoute">Dashboard</a>
-            <button type="button" class="mn-cta-btn" (click)="authService.logout()">Logout</button>
-          } @else {
-            <a class="mn-login-btn" routerLink="/login">Login</a>
-            <a class="mn-cta-btn" routerLink="/signup">
-              Get Started
-              <svg class="mn-cta-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </a>
-          }
-        </div>
 
-        <button
-          type="button"
-          class="mn-menu-toggle"
-          (click)="toggleMobileMenu()"
-          [attr.aria-expanded]="mobileMenuOpen"
-          aria-controls="mn-mobile-drawer"
-          aria-label="Open navigation menu"
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </button>
+          <div class="mn-actions">
+            @if (authService.currentUser(); as user) {
+              <a class="mn-login-btn" [routerLink]="user.dashboardRoute">Dashboard</a>
+              <button type="button" class="mn-cta-btn" (click)="authService.logout()">Logout</button>
+            } @else {
+              <a class="mn-login-btn" routerLink="/login">Login</a>
+              <a class="mn-cta-btn" routerLink="/signup">
+                Get Started
+                <svg class="mn-cta-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="mn-menu-toggle"
+            (click)="toggleMobileMenu()"
+            [attr.aria-expanded]="mobileMenuOpen"
+            aria-controls="mn-mobile-drawer"
+            aria-label="Open navigation menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -146,11 +149,37 @@ interface NavLink {
           <span class="mn-brand-name">Manage<span>Nexa</span></span>
         </a>
 
-        <button type="button" class="mn-close-btn" (click)="closeMobileMenu()" aria-label="Close navigation menu">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </button>
+        <div class="mn-mobile-header-actions">
+          <button
+            type="button"
+            class="mn-theme-toggle"
+            (click)="toggleTheme()"
+            [attr.aria-label]="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+          >
+            @if (isDark) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            }
+          </button>
+          <button type="button" class="mn-close-btn" (click)="closeMobileMenu()" aria-label="Close navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <nav class="mn-mobile-nav" aria-label="Mobile links">
