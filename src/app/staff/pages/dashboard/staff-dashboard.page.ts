@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, signal } from '@angular/core';
 
 import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
+import { AuthUser } from '../../../auth/models/auth.model';
 import { AuthService } from '../../../auth/services/auth.service';
 import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
 import { IndustryRoleWorkspaceComponent } from '../../../shared/components/industry-role-workspace.component';
@@ -19,12 +20,15 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell
         [hideDefaultOrgPanels]="true"
-        [customNavItems]="user.organizationType === 'education' ? eduNavItems : null"
-        [activeNav]="activeSection()"
+        [customNavItems]="user.organizationType === 'education' ? getNavItems(user) : null"
+        [activeNav]="activeSection() || getNavItems(user)[0]"
         (activeNavChange)="activeSection.set($event)"
       >
         @if (user.organizationType === 'education') {
-          <app-education-workspace mode="accountant" [navSection]="activeSection()" />
+          <app-education-workspace
+            [mode]="isAccountant(user) ? 'accountant' : 'staff'"
+            [navSection]="activeSection() || getNavItems(user)[0]"
+          />
         } @else {
           <app-industry-role-workspace
             roleKey="staff"
@@ -37,8 +41,17 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
   `,
 })
 export class StaffDashboardPage {
-  readonly eduNavItems = ['Fees & Billing', 'Student Directory'];
-  readonly activeSection = signal('Fees & Billing');
+  readonly accountantNavItems = ['Fees & Billing', 'Student Directory', 'My Work', 'Notices', 'Approvals', 'My Responsibilities'];
+  readonly staffNavItems = ['Admissions', 'Library', 'Notices', 'Timetable', 'Student Directory', 'Fees & Billing', 'My Work', 'Approvals', 'My Responsibilities'];
+  readonly activeSection = signal('');
 
   constructor(readonly authService: AuthService) {}
+
+  isAccountant(user: AuthUser): boolean {
+    return user.roleLabel.toLowerCase().includes('accountant');
+  }
+
+  getNavItems(user: AuthUser): string[] {
+    return this.isAccountant(user) ? this.accountantNavItems : this.staffNavItems;
+  }
 }

@@ -68,7 +68,7 @@ import { AuthService } from '../services/auth.service';
               </div>
 
               <div class="mn-auth-field">
-                <label for="owner-email">Email Address</label>
+                <label for="owner-email">Email ID</label>
                 <input
                   id="owner-email"
                   name="email"
@@ -86,48 +86,28 @@ import { AuthService } from '../services/auth.service';
               </div>
             </div>
 
-            <div class="mn-auth-row">
-              <div class="mn-auth-field">
-                <label for="owner-mobile">Mobile Number</label>
-                <input
-                  id="owner-mobile"
-                  name="mobile"
-                  type="tel"
-                  required
-                  minlength="8"
-                  [(ngModel)]="mobile"
-                  #mobileRef="ngModel"
-                  class="mn-auth-plain-input"
-                  placeholder="Enter mobile number"
-                />
-                @if (mobileRef.invalid && (mobileRef.touched || submitted)) {
-                  <span class="mn-auth-error">Mobile number is required.</span>
-                }
-              </div>
-
-              <div class="mn-auth-field">
-                <label for="org-name">Organization Name</label>
-                <input
-                  id="org-name"
-                  name="organizationName"
-                  type="text"
-                  required
-                  [(ngModel)]="organizationName"
-                  #orgRef="ngModel"
-                  class="mn-auth-plain-input"
-                  placeholder="Enter organization name"
-                />
-                @if (orgRef.invalid && (orgRef.touched || submitted)) {
-                  <span class="mn-auth-error">Organization name is required.</span>
-                }
-              </div>
+            <div class="mn-auth-field">
+              <label for="org-name">Organization Name</label>
+              <input
+                id="org-name"
+                name="organizationName"
+                type="text"
+                required
+                [(ngModel)]="organizationName"
+                #orgRef="ngModel"
+                class="mn-auth-plain-input"
+                placeholder="Enter organization name"
+              />
+              @if (orgRef.invalid && (orgRef.touched || submitted)) {
+                <span class="mn-auth-error">Organization name is required.</span>
+              }
             </div>
 
-            <!-- Organization Category & Education Subtype -->
+            <!-- Organization Type & Sub-Organization Type -->
             <div class="mn-auth-row">
-              <div class="mn-auth-field" [class.mn-auth-full]="organizationType !== 'education'">
+              <div class="mn-auth-field">
                 <label for="org-type">Organization Type</label>
-                <select id="org-type" name="organizationType" [(ngModel)]="organizationType" class="mn-auth-select">
+                <select id="org-type" name="organizationType" [(ngModel)]="organizationType" (ngModelChange)="onOrgTypeChange()" class="mn-auth-select">
                   @for (opt of orgTypes; track opt.value) {
                     <option [value]="opt.value">{{ opt.label }}</option>
                   }
@@ -136,70 +116,22 @@ import { AuthService } from '../services/auth.service';
 
               @if (organizationType === 'education') {
                 <div class="mn-auth-field">
-                  <label for="inst-type">Education Institution Type</label>
+                  <label for="inst-type">Sub-Organization Type</label>
                   <select id="inst-type" name="institutionType" [(ngModel)]="institutionType" class="mn-auth-select">
                     @for (inst of institutionTypes; track inst.value) {
                       <option [value]="inst.value">{{ inst.label }}</option>
                     }
                   </select>
                 </div>
-              }
-            </div>
-
-            <!-- Location Details -->
-            <div class="mn-auth-row-3">
-              <div class="mn-auth-field">
-                <label for="org-country">Country</label>
-                <input
-                  id="org-country"
-                  name="country"
-                  type="text"
-                  required
-                  [(ngModel)]="country"
-                  class="mn-auth-plain-input"
-                  placeholder="India"
-                />
-              </div>
-              <div class="mn-auth-field">
-                <label for="org-state">State</label>
-                <input
-                  id="org-state"
-                  name="state"
-                  type="text"
-                  required
-                  [(ngModel)]="state"
-                  class="mn-auth-plain-input"
-                  placeholder="Maharashtra"
-                />
-              </div>
-              <div class="mn-auth-field">
-                <label for="org-city">City</label>
-                <input
-                  id="org-city"
-                  name="city"
-                  type="text"
-                  required
-                  [(ngModel)]="city"
-                  class="mn-auth-plain-input"
-                  placeholder="Pune"
-                />
-              </div>
-            </div>
-
-            <div class="mn-auth-field">
-              <label for="org-address">Full Address</label>
-              <input
-                id="org-address"
-                name="address"
-                type="text"
-                required
-                [(ngModel)]="address"
-                #addrRef="ngModel"
-                class="mn-auth-plain-input"
-                placeholder="Street, Area, Landmark, Postal Code"
-              />
-              @if (addrRef.invalid && (addrRef.touched || submitted)) {
-                <span class="mn-auth-error">Full address is required.</span>
+              } @else {
+                <div class="mn-auth-field">
+                  <label for="sub-type">Sub-Organization Type</label>
+                  <select id="sub-type" name="subType" [(ngModel)]="subType" class="mn-auth-select">
+                    @for (sub of subOrgTypes; track sub) {
+                      <option [value]="sub">{{ sub }}</option>
+                    }
+                  </select>
+                </div>
               }
             </div>
 
@@ -269,6 +201,12 @@ import { AuthService } from '../services/auth.service';
               </label>
             </div>
 
+            @if (errorMessage()) {
+              <div style="padding: 10px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; margin-bottom: 10px;">
+                {{ errorMessage() }}
+              </div>
+            }
+
             <button type="submit" class="mn-auth-submit" [disabled]="isSubmitting() || !acceptTerms">
               {{ isSubmitting() ? 'Registering...' : 'Register Organization (Owner)' }}
             </button>
@@ -286,14 +224,10 @@ import { AuthService } from '../services/auth.service';
 export class SignupPage {
   fullName = '';
   email = '';
-  mobile = '';
   organizationName = '';
   organizationType: OrganizationType = 'company';
   institutionType: InstitutionType = 'school';
-  country = 'India';
-  state = '';
-  city = '';
-  address = '';
+  subType = 'Private Limited / Corporate';
   password = '';
   confirmPassword = '';
   acceptTerms = false;
@@ -317,6 +251,25 @@ export class SignupPage {
     { value: 'coaching', label: 'Coaching Institute' },
   ];
 
+  readonly subTypesMap: Record<Exclude<OrganizationType, 'education'>, string[]> = {
+    company: ['Private Limited / Corporate', 'IT / Software Company', 'Startup / LLP', 'Consulting Firm'],
+    business: ['Retail / Store', 'Wholesale / Distribution', 'E-Commerce / Trading', 'Service Agency'],
+    factory: ['Manufacturing Plant', 'Textile / Garment Unit', 'Food / Pharma Unit', 'Warehouse / Logistics'],
+    hospital: ['Multi-Specialty Hospital', 'Clinic / Diagnostic Center', 'Dental / Eye Care', 'Pharmacy'],
+    other: ['NGO / Trust', 'Association / Club', 'Government / Public Body', 'Other'],
+  };
+
+  get subOrgTypes(): string[] {
+    if (this.organizationType === 'education') return [];
+    return this.subTypesMap[this.organizationType] ?? ['General'];
+  }
+
+  onOrgTypeChange(): void {
+    if (this.organizationType !== 'education') {
+      this.subType = this.subOrgTypes[0] ?? 'General';
+    }
+  }
+
   constructor(
     private readonly authService: AuthService,
     private readonly router: Router,
@@ -329,12 +282,7 @@ export class SignupPage {
     if (
       !this.fullName.trim() ||
       !this.email.trim() ||
-      !this.mobile.trim() ||
       !this.organizationName.trim() ||
-      !this.country.trim() ||
-      !this.state.trim() ||
-      !this.city.trim() ||
-      !this.address.trim() ||
       this.password.length < 6
     ) {
       this.errorMessage.set('Please complete all required Owner and Organization fields.');
@@ -356,15 +304,12 @@ export class SignupPage {
       const result = await this.authService.registerOwnerAsync({
         fullName: this.fullName,
         email: this.email,
-        mobile: this.mobile,
         password: this.password,
         organizationName: this.organizationName,
         organizationType: this.organizationType,
-        ...(this.organizationType === 'education' ? { institutionType: this.institutionType } : {}),
-        country: this.country,
-        state: this.state,
-        city: this.city,
-        address: this.address,
+        ...(this.organizationType === 'education'
+          ? { institutionType: this.institutionType, subType: this.institutionType.toUpperCase() }
+          : { subType: this.subType }),
       });
 
       if (!result.success) {

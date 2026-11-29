@@ -6,7 +6,8 @@ import {
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 
-const API_BASE_URL = 'http://localhost:3000/api/v1';
+import { API_BASE_URL, API_ENDPOINTS } from '../../core/api-endpoints';
+
 const ACCESS_TOKEN_KEY = 'managenexa_access_token';
 const REFRESH_TOKEN_KEY = 'managenexa_refresh_token';
 
@@ -44,7 +45,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         if (refreshToken) {
           return http
             .post<{ accessToken: string; refreshToken: string }>(
-              `${API_BASE_URL}/auth/refresh`,
+              API_ENDPOINTS.auth.refresh,
               { refreshToken },
             )
             .pipe(

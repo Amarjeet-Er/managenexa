@@ -5,9 +5,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { OrganizationType, UserRole } from '../../auth/models/auth.model';
 import { AuthService } from '../../auth/services/auth.service';
+import { API_ENDPOINTS } from '../../core/api-endpoints';
 import { ToastService } from '../services/toast.service';
-
-const API_BASE_URL = 'http://localhost:3000/api/v1';
 
 interface NotificationRecord {
   id: string;
@@ -180,7 +179,7 @@ export class IndustryRoleWorkspaceComponent implements OnInit {
   private async loadNotifications(): Promise<void> {
     try {
       const items = await firstValueFrom(
-        this.http.get<NotificationRecord[]>(`${API_BASE_URL}/notifications`),
+        this.http.get<NotificationRecord[]>(API_ENDPOINTS.notifications),
       );
       this.notifications.set(items ?? []);
     } catch {
