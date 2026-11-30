@@ -43,6 +43,7 @@ export const API_ENDPOINTS = {
   superAdmin: {
     dashboard: `${API_BASE_URL}/super-admin/dashboard`,
     owners: `${API_BASE_URL}/super-admin/owners`,
+    users: `${API_BASE_URL}/super-admin/users`,
     organizations: `${API_BASE_URL}/super-admin/organizations`,
     organizationById: (orgId: string) => `${API_BASE_URL}/super-admin/organizations/${orgId}`,
     organizationAction: (orgId: string, action: 'approve' | 'reject' | 'suspend' | 'activate') =>

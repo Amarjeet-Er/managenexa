@@ -579,6 +579,9 @@ app-industry-role-workspace {
   .mn-sa-table-wrap {
     width: var(--mn-w-full);
     overflow-x: auto;
+    border-radius: 12px;
+    border: var(--mn-border);
+    background: var(--mn-surface);
   }
 
   .mn-sa-table {
@@ -589,18 +592,93 @@ app-industry-role-workspace {
     th,
     td {
       text-align: left;
-      padding: var(--mn-space-3) var(--mn-space-3);
+      padding: 13px 14px;
       border-bottom: var(--mn-border);
       font-size: var(--mn-text-sm);
       color: var(--mn-text-body);
+      vertical-align: middle;
     }
 
-    th {
+    thead th {
+      background: var(--mn-surface-muted);
       font-size: var(--mn-text-xs);
       font-weight: var(--mn-fw-bold);
       text-transform: uppercase;
       letter-spacing: var(--mn-ls-wide);
       color: var(--mn-text-muted);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(148, 163, 184, 0.06);
+    }
+
+    tbody tr:hover {
+      background: rgba(37, 99, 235, 0.06);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  .mn-sa-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 14px;
+    margin-top: 12px;
+    border-top: var(--mn-border);
+  }
+
+  .mn-sa-page-info {
+    font-size: var(--mn-text-xs);
+    color: var(--mn-text-muted);
+    font-weight: var(--mn-fw-medium);
+  }
+
+  .mn-sa-page-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mn-sa-page-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--mn-radius);
+    border: var(--mn-border);
+    background: var(--mn-surface-muted);
+    color: var(--mn-text-body);
+    font-size: var(--mn-text-xs);
+    font-weight: var(--mn-fw-semibold);
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: var(--mn-surface-elevated);
+      border-color: var(--mn-blue);
+      color: var(--mn-blue);
+    }
+
+    &.is-active {
+      background: linear-gradient(135deg, var(--mn-blue) 0%, var(--mn-blue-light) 100%);
+      border-color: transparent;
+      color: var(--mn-white);
+      box-shadow: var(--mn-shadow-btn);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
   }
 
