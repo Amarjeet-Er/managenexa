@@ -40,7 +40,7 @@ interface ActivityItem {
           <h1 class="mn-hero-title mn-fade mn-delay-2">Manage Everything. From One Powerful Platform.</h1>
 
           <p class="mn-hero-desc mn-fade mn-delay-3">
-            ManageNexa brings your entire organization together. Manage employees, students, customers, operations,
+            ManageZio brings your entire organization together. Manage employees, students, customers, operations,
             attendance, finance, and more &mdash; all from one intelligent platform.
           </p>
 
@@ -87,7 +87,7 @@ interface ActivityItem {
         <div class="mn-hero-visual mn-fade mn-delay-3">
           <div class="mn-dashboard-3d">
             <div class="mn-dashboard-float">
-              <div class="mn-dashboard-shell" role="img" aria-label="ManageNexa unified analytics dashboard preview">
+              <div class="mn-dashboard-shell" role="img" aria-label="ManageZio unified analytics dashboard preview">
                 <!-- Dark Sidebar -->
                 <aside class="mn-dash-sidebar">
                   <div class="mn-dash-brand">
@@ -103,7 +103,7 @@ interface ActivityItem {
                         />
                       </svg>
                     </span>
-                    <span class="mn-dash-brand-text">ManageNexa</span>
+                    <span class="mn-dash-brand-text">ManageZio</span>
                   </div>
 
                   <div class="mn-dash-nav">

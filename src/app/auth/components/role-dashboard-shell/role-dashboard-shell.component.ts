@@ -25,7 +25,7 @@ import { AuthService } from '../../services/auth.service';
                 <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="36" height="36" rx="10" fill="#2563EB" />
                   <path
-                    d="M7.5 25V11L13.5 19.5L19.5 11V25M19.5 11L28.5 25V11"
+                    d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
                     stroke="#FFFFFF"
                     stroke-width="2.6"
                     stroke-linecap="round"
@@ -34,7 +34,7 @@ import { AuthService } from '../../services/auth.service';
                 </svg>
               </span>
               <div>
-                <div class="mn-app-brand-name">Manage<span>Nexa</span></div>
+                <div class="mn-app-brand-name">Manage<span>Zio</span></div>
                 <div class="mn-app-brand-sub">{{ u.role === 'super-admin' ? 'Platform Control' : orgConfig.label }}</div>
               </div>
             </div>
@@ -45,15 +45,15 @@ import { AuthService } from '../../services/auth.service';
                 {{ orgConfig.logoInitials }}
               </span>
               <div class="mn-app-org-info">
-                <strong>{{ u.role === 'super-admin' ? 'ManageNexa HQ' : u.organizationName }}</strong>
+                <strong>{{ u.role === 'super-admin' ? 'ManageZio HQ' : u.organizationName }}</strong>
                 <span>{{ u.role === 'super-admin' ? 'Global Administration' : u.branchName }}</span>
               </div>
             </div>
 
             <!-- Dynamic Organization-Specific Sidebar Navigation -->
             <nav class="mn-app-nav" aria-label="Dynamic role navigation">
-              @if (sidebarLinks?.length) {
-                @for (link of sidebarLinks; track link.route) {
+              @if (visibleSidebarLinks.length) {
+                @for (link of visibleSidebarLinks; track link.route) {
                   <a
                     class="mn-app-nav-item"
                     [routerLink]="link.route"
@@ -114,7 +114,7 @@ import { AuthService } from '../../services/auth.service';
 
               <span class="mn-role-pill" [style.background]="orgConfig.accentColor">{{ u.roleLabel }}</span>
               <span class="mn-app-topbar-org">
-                {{ u.role === 'super-admin' ? 'ManageNexa • Global Control Plane' : u.organizationName + ' • ' + u.branchName }}
+                {{ u.role === 'super-admin' ? 'ManageZio • Global Control Plane' : u.organizationName + ' • ' + u.branchName }}
               </span>
             </div>
 
@@ -340,7 +340,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class RoleDashboardShellComponent implements OnInit {
   @Input() roleSubtitle = '';
-  @Input() sidebarLinks?: { label: string; route: string }[];
+  @Input() sidebarLinks?: { label: string; route: string; industries?: string[] }[];
   @Input() customNavItems: string[] | null = null;
   @Input() activeNav = 'Overview';
   @Input() hideDefaultOrgPanels = false;
@@ -362,6 +362,13 @@ export class RoleDashboardShellComponent implements OnInit {
     if (items.length && !items.includes(this.activeNav)) {
       this.activeNav = items[0];
     }
+  }
+
+  get visibleSidebarLinks(): { label: string; route: string; industries?: string[] }[] {
+    const orgType = this.authService.currentUser()?.organizationType;
+    return (this.sidebarLinks || []).filter(
+      (link) => !link.industries?.length || (!!orgType && link.industries.includes(orgType)),
+    );
   }
 
   get navItems(): string[] {

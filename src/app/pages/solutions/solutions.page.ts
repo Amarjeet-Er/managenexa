@@ -36,7 +36,7 @@ interface SolutionTab {
         </span>
         <h1 class="mn-sol-hero-title">Smart Solutions Built for Every Organization</h1>
         <p class="mn-sol-hero-subtitle">
-          Select an industry solution below to explore how ManageNexa streamlines operations, teams, finances, and reporting in one unified workspace.
+          Select an industry solution below to explore how ManageZio streamlines operations, teams, finances, and reporting in one unified workspace.
         </p>
         <div class="mn-sol-hero-actions">
           <a routerLink="/pricing" class="mn-sol-btn-white">Start Free Today</a>
@@ -171,7 +171,7 @@ interface SolutionTab {
     <section class="mn-sol-bottom-cta">
       <div class="mn-sol-container">
         <h2>Ready to Launch Your Unified Workspace?</h2>
-        <p>Start managing your organization with ManageNexa today — completely free, with no setup complexity.</p>
+        <p>Start managing your organization with ManageZio today — completely free, with no setup complexity.</p>
         <div class="mn-sol-bottom-actions">
           <a routerLink="/pricing" class="mn-sol-btn-white">Get Started Free</a>
           <a routerLink="/contact" class="mn-sol-btn-outline">Contact Us</a>
@@ -201,7 +201,7 @@ export class SolutionsPage implements OnInit {
       badge: 'Company Management',
       title: 'Unify HR, Payroll, Attendance & Team Operations',
       description:
-        'ManageNexa empowers modern companies to run departments, track employee attendance, automate payroll cycles, approve leave requests, and monitor KPIs across every branch.',
+        'ManageZio empowers modern companies to run departments, track employee attendance, automate payroll cycles, approve leave requests, and monitor KPIs across every branch.',
       highlights: [
         'Centralized employee directory with custom roles & permissions',
         'Automated monthly payroll, leave balances, and shift tracking',

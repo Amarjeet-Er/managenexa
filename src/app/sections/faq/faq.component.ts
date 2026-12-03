@@ -17,7 +17,7 @@ interface FaqItem {
           <span class="section-badge">FAQ</span>
           <h2 class="section-title">Frequently Asked Questions</h2>
           <p class="section-subtitle">
-            Everything you need to know about ManageNexa, organization setup, and platform capabilities.
+            Everything you need to know about ManageZio, organization setup, and platform capabilities.
           </p>
         </div>
 
@@ -76,39 +76,39 @@ export class FaqComponent {
 
   readonly faqs: FaqItem[] = [
     {
-      question: 'What is ManageNexa?',
+      question: 'What is ManageZio?',
       answer:
-        'ManageNexa is an all-in-one management platform designed to help organizations manage their employees, students, operations, finances, attendance, and more from a single unified dashboard. It supports companies, schools, colleges, shops, hospitals, factories, coaching institutes, and other organizations.',
+        'ManageZio is an all-in-one management platform designed to help organizations manage their employees, students, operations, finances, attendance, and more from a single unified dashboard. It supports companies, schools, colleges, shops, hospitals, factories, coaching institutes, and other organizations.',
     },
     {
-      question: 'Which organizations can use ManageNexa?',
+      question: 'Which organizations can use ManageZio?',
       answer:
-        'ManageNexa is built for a wide range of organizations including companies, retail shops, schools, colleges, coaching institutes, factories, hospitals, and other business types. The platform adapts to the specific needs of each industry.',
+        'ManageZio is built for a wide range of organizations including companies, retail shops, schools, colleges, coaching institutes, factories, hospitals, and other business types. The platform adapts to the specific needs of each industry.',
     },
     {
       question: 'Can I manage multiple branches?',
       answer:
-        'Yes, ManageNexa supports multi-branch management. You can manage multiple locations, branches, or campuses from a single dashboard with centralized reporting and administration.',
+        'Yes, ManageZio supports multi-branch management. You can manage multiple locations, branches, or campuses from a single dashboard with centralized reporting and administration.',
     },
     {
       question: 'Can I create different user roles?',
       answer:
-        'Absolutely. ManageNexa offers comprehensive role and permission management. You can create custom roles such as Admin, Manager, Teacher, Accountant, and more, with granular access controls for each.',
+        'Absolutely. ManageZio offers comprehensive role and permission management. You can create custom roles such as Admin, Manager, Teacher, Accountant, and more, with granular access controls for each.',
     },
     {
-      question: 'Does ManageNexa support employee and student management?',
+      question: 'Does ManageZio support employee and student management?',
       answer:
-        'Yes, ManageNexa provides dedicated modules for both employee and student management. You can track attendance, manage payroll, handle fees, monitor performance, and much more for both groups.',
+        'Yes, ManageZio provides dedicated modules for both employee and student management. You can track attendance, manage payroll, handle fees, monitor performance, and much more for both groups.',
     },
     {
       question: 'Can I customize features?',
       answer:
-        'ManageNexa is designed to be flexible. Organizations can enable or disable specific modules based on their requirements, ensuring they only use the features they need.',
+        'ManageZio is designed to be flexible. Organizations can enable or disable specific modules based on their requirements, ensuring they only use the features they need.',
     },
     {
-      question: 'Is ManageNexa suitable for small businesses?',
+      question: 'Is ManageZio suitable for small businesses?',
       answer:
-        'Yes, ManageNexa offers plans starting from small organizations. The Starter plan is perfect for businesses with up to 50 users, and you can upgrade as your organization grows.',
+        'Yes, ManageZio offers plans starting from small organizations. The Starter plan is perfect for businesses with up to 50 users, and you can upgrade as your organization grows.',
     },
     {
       question: 'How can I get started?',

@@ -1,10 +1,10 @@
 import type { Routes } from '@angular/router';
 
-export const MANAGER_SIDEBAR_LINKS = [
+export const MANAGER_SIDEBAR_LINKS: Array<{ label: string; route: string; industries?: string[] }> = [
   { label: 'Dashboard', route: '/manager/dashboard' },
   { label: 'Team Directory', route: '/manager/team' },
   { label: 'Departments', route: '/manager/departments' },
-  { label: 'Education Ops', route: '/manager/education' },
+  { label: 'Education Ops', route: '/manager/education', industries: ['education'] },
 ];
 
 export const MANAGER_ROUTES: Routes = [

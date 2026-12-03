@@ -22,19 +22,19 @@ interface FooterColumn {
         <div class="footer-top">
           <!-- Column 1: Brand -->
           <div class="footer-brand">
-            <a routerLink="/home" class="footer-logo" aria-label="ManageNexa home">
+            <a routerLink="/home" class="footer-logo" aria-label="ManageZio home">
               <span class="footer-logo-mark" aria-hidden="true">
                 <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
                     <linearGradient id="mnFooterBrandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                       <stop offset="0%" stop-color="#1E3A8A" />
                       <stop offset="55%" stop-color="#2563EB" />
-                      <stop offset="100%" stop-color="#3B82F6" />
+                      <stop offset="100%" stop-color="#06B6D4" />
                     </linearGradient>
                   </defs>
                   <rect width="36" height="36" rx="10" fill="url(#mnFooterBrandGrad)" />
                   <path
-                    d="M7.5 25V11L13.5 19.5L19.5 11V25M19.5 11L28.5 25V11"
+                    d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
                     stroke="#FFFFFF"
                     stroke-width="2.6"
                     stroke-linecap="round"
@@ -42,7 +42,7 @@ interface FooterColumn {
                   />
                 </svg>
               </span>
-              <span class="footer-logo-text">Manage<span>Nexa</span></span>
+              <span class="footer-logo-text">Manage<span>Zio</span></span>
             </a>
             <p class="footer-tagline">One Platform. Every Organization. Complete Management.</p>
             <p class="footer-description">Simplifying operations for companies, schools, colleges, shops, hospitals, factories, and more — completely free.</p>
@@ -65,7 +65,7 @@ interface FooterColumn {
 
         <!-- Bottom Bar -->
         <div class="footer-bottom">
-          <p class="footer-copyright">&copy; 2026 ManageNexa. All rights reserved.</p>
+          <p class="footer-copyright">&copy; 2026 ManageZio. All rights reserved.</p>
 
           <div class="footer-socials" aria-label="Social media links">
             <!-- LinkedIn -->
@@ -74,7 +74,7 @@ interface FooterColumn {
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"
-              aria-label="ManageNexa on LinkedIn"
+              aria-label="ManageZio on LinkedIn"
             >
               <svg
                 width="20"
@@ -99,7 +99,7 @@ interface FooterColumn {
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"
-              aria-label="ManageNexa on Instagram"
+              aria-label="ManageZio on Instagram"
             >
               <svg
                 width="20"
@@ -124,7 +124,7 @@ interface FooterColumn {
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"
-              aria-label="ManageNexa on Facebook"
+              aria-label="ManageZio on Facebook"
             >
               <svg
                 width="20"
@@ -147,7 +147,7 @@ interface FooterColumn {
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"
-              aria-label="ManageNexa on YouTube"
+              aria-label="ManageZio on YouTube"
             >
               <svg
                 width="20"

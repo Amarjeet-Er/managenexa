@@ -40,7 +40,7 @@ export const SUPER_ADMIN_NAV_ITEMS = [
         <div class="mn-sa-hero-left">
           <span class="mn-sa-hero-pill">
             <span class="mn-sa-live-dot" aria-hidden="true"></span>
-            ManageNexa Control Plane &bull; Live PostgreSQL
+            ManageZio Control Plane &bull; Live PostgreSQL
           </span>
           <h2>Platform Operations &amp; Multi-Tenant Governance</h2>
           <p>

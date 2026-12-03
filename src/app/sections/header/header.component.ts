@@ -16,19 +16,19 @@ interface NavLink {
   template: `
     <header class="mn-header" [class.is-scrolled]="isScrolled">
       <div class="mn-header-inner">
-        <a class="mn-brand" routerLink="/home" (click)="closeMobileMenu()" aria-label="ManageNexa Home">
+        <a class="mn-brand" routerLink="/home" (click)="closeMobileMenu()" aria-label="ManageZio Home">
           <span class="mn-logo-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="mnBrandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#0F1B4C" />
                   <stop offset="55%" stop-color="#2563EB" />
-                  <stop offset="100%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#06B6D4" />
                 </linearGradient>
               </defs>
               <rect width="36" height="36" rx="10" fill="url(#mnBrandGrad)" />
               <path
-                d="M7.5 25V11L13.5 19.5L19.5 11V25M19.5 11L28.5 25V11"
+                d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
                 stroke="#FFFFFF"
                 stroke-width="2.6"
                 stroke-linecap="round"
@@ -36,7 +36,7 @@ interface NavLink {
               />
             </svg>
           </span>
-          <span class="mn-brand-name">Manage<span>Nexa</span></span>
+          <span class="mn-brand-name">Manage<span>Zio</span></span>
         </a>
 
         <nav class="mn-nav" aria-label="Primary navigation">
@@ -126,19 +126,19 @@ interface NavLink {
       aria-label="Mobile navigation"
     >
       <div class="mn-mobile-header">
-        <a class="mn-brand" routerLink="/home" (click)="closeMobileMenu()" aria-label="ManageNexa Home">
+        <a class="mn-brand" routerLink="/home" (click)="closeMobileMenu()" aria-label="ManageZio Home">
           <span class="mn-logo-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="mnBrandMobileGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#0F1B4C" />
                   <stop offset="55%" stop-color="#2563EB" />
-                  <stop offset="100%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#06B6D4" />
                 </linearGradient>
               </defs>
               <rect width="36" height="36" rx="10" fill="url(#mnBrandMobileGrad)" />
               <path
-                d="M7.5 25V11L13.5 19.5L19.5 11V25M19.5 11L28.5 25V11"
+                d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
                 stroke="#FFFFFF"
                 stroke-width="2.6"
                 stroke-linecap="round"
@@ -146,7 +146,7 @@ interface NavLink {
               />
             </svg>
           </span>
-          <span class="mn-brand-name">Manage<span>Nexa</span></span>
+          <span class="mn-brand-name">Manage<span>Zio</span></span>
         </a>
 
         <div class="mn-mobile-header-actions">

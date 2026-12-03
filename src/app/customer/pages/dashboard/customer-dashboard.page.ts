@@ -10,17 +10,46 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
   standalone: true,
   imports: [CommonModule, RoleDashboardShellComponent, IndustryRoleWorkspaceComponent],
   template: `
-    @if (authService.currentUser()) {
-      <app-role-dashboard-shell [hideDefaultOrgPanels]="true">
+    @if (authService.currentUser(); as user) {
+      <app-role-dashboard-shell
+        [hideDefaultOrgPanels]="true"
+        [customNavItems]="customNavItems"
+        [activeNav]="activeNav"
+        (activeNavChange)="activeNav = $event"
+      >
         <app-industry-role-workspace
           roleKey="customer"
-          headline="Client & Member Portal"
-          description="Access appointments, invoices, orders, and live updates from your organization."
+          [headline]="user.organizationType === 'hospital' ? 'Patient Portal' : 'Client & Member Portal'"
+          [description]="
+            user.organizationType === 'hospital'
+              ? 'Book your OPD token, check lab reports, and view hospital bills.'
+              : 'Access appointments, invoices, orders, and live updates from your organization.'
+          "
+          [selectedNav]="activeNav"
+          (selectedNavChange)="activeNav = $event"
         />
       </app-role-dashboard-shell>
     }
   `,
 })
 export class CustomerDashboardPage {
-  constructor(readonly authService: AuthService) {}
+  activeNav = '';
+
+  constructor(readonly authService: AuthService) {
+    const navs = this.customNavItems;
+    if (navs?.length) {
+      this.activeNav = navs[0];
+    }
+  }
+
+  get customNavItems(): string[] | null {
+    const user = this.authService.currentUser();
+    if (user?.organizationType === 'hospital') {
+      return ['My Appointments & Token', 'My Prescriptions & Visits', 'My Lab Reports', 'My Bills'];
+    }
+    if (user?.organizationType === 'business') {
+      return ['Overview', 'Products & Inventory', 'Sales & Returns'];
+    }
+    return null;
+  }
 }

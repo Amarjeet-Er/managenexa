@@ -5,16 +5,23 @@ import { RouterModule } from '@angular/router';
 import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
 import { AuthService } from '../../../auth/services/auth.service';
 import { PlatformDataService } from '../../../auth/services/platform-data.service';
+import { HealthcareWorkspaceComponent } from '../../../healthcare/healthcare-workspace.component';
+import { RetailWorkspaceComponent } from '../../../retail/retail-workspace.component';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ADMIN_SIDEBAR_LINKS } from '../../admin.routes';
 
 @Component({
   selector: 'app-admin-dashboard-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, RoleDashboardShellComponent],
+  imports: [CommonModule, RouterModule, RoleDashboardShellComponent, HealthcareWorkspaceComponent, RetailWorkspaceComponent],
   template: `
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell [sidebarLinks]="sidebarLinks" [hideDefaultOrgPanels]="true">
+        @if (user.organizationType === 'hospital') {
+          <app-healthcare-workspace />
+        } @else if (user.organizationType === 'business') {
+          <app-retail-workspace />
+        } @else {
         <div class="mn-sa-workspace">
           <!-- 4 Top-Accented KPI Cards -->
           <div class="mn-sa-kpi-grid">
@@ -113,6 +120,7 @@ import { ADMIN_SIDEBAR_LINKS } from '../../admin.routes';
             </div>
           </div>
         </div>
+        }
       </app-role-dashboard-shell>
     }
   `,

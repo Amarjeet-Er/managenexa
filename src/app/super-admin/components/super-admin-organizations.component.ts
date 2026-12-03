@@ -40,7 +40,7 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
         <div class="mn-sa-card-head">
           <div>
             <h3>Organization Registrations &amp; Approvals</h3>
-            <p>Approve, reject (with reason), suspend, or activate organizations across ManageNexa.</p>
+            <p>Approve, reject (with reason), suspend, or activate organizations across ManageZio.</p>
           </div>
 
           <div class="mn-sa-controls">

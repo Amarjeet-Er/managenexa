@@ -20,7 +20,7 @@ interface TestimonialItem {
           <span class="section-badge">Testimonials</span>
           <h2 class="section-title">What Our Users Say</h2>
           <p class="section-subtitle">
-            Discover how organizations streamline employees, students, and daily operations with ManageNexa.
+            Discover how organizations streamline employees, students, and daily operations with ManageZio.
           </p>
           <p class="demo-note">Sample testimonials for demonstration purposes</p>
         </div>
@@ -93,7 +93,7 @@ export class TestimonialsComponent {
       name: 'R.K.',
       role: 'Operations Director',
       quote:
-        'ManageNexa simplified our entire workflow. Managing 500+ employees across 3 branches has never been easier.',
+        'ManageZio simplified our entire workflow. Managing 500+ employees across 3 branches has never been easier.',
       rating: 5,
     },
     {
@@ -101,7 +101,7 @@ export class TestimonialsComponent {
       name: 'S.P.',
       role: 'School Administrator',
       quote:
-        'We replaced 4 different tools with ManageNexa. Student management, fees, attendance — everything is in one place now.',
+        'We replaced 4 different tools with ManageZio. Student management, fees, attendance — everything is in one place now.',
       rating: 5,
     },
     {

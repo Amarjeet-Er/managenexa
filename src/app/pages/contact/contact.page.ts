@@ -59,7 +59,7 @@ interface ContactFormModel {
           </svg>
           Contact Us
         </span>
-        <h1 id="contact-hero-title" class="mn-contact-hero-title">Get in Touch With ManageNexa</h1>
+        <h1 id="contact-hero-title" class="mn-contact-hero-title">Get in Touch With ManageZio</h1>
         <p class="mn-contact-hero-subtitle">
           Have questions about setting up your organization, branches, or custom workflows? Our team is here to help.
         </p>
@@ -445,17 +445,17 @@ export class ContactPage implements OnDestroy {
   readonly contactInfo: ContactInfoItem[] = [
     {
       title: 'Email Support',
-      value: 'support@managenexa.com',
+      value: 'support@managezio.com',
       description: 'Reach out anytime for technical assistance or account help.',
-      href: 'mailto:support@managenexa.com',
+      href: 'mailto:support@managezio.com',
       icon: 'mail',
       accent: 'blue',
     },
     {
       title: 'Sales & Onboarding',
-      value: 'hello@managenexa.com',
+      value: 'hello@managezio.com',
       description: 'Get guided help configuring branches, roles, and custom workflows.',
-      href: 'mailto:hello@managenexa.com',
+      href: 'mailto:hello@managezio.com',
       icon: 'briefcase',
       accent: 'indigo',
     },

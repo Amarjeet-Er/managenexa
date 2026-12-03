@@ -179,7 +179,7 @@ export class AuthService {
         type: 'company',
         label: 'Platform Control',
         accentColor: '#1D4ED8',
-        logoInitials: 'MN',
+        logoInitials: 'MZ',
         navItems: ['Platform Overview'],
         stats: [],
         chartTitle: 'Platform Metrics',
@@ -204,7 +204,7 @@ export class AuthService {
       ...(instType ? { institutionType: instType } : {}),
       label,
       accentColor: '#2563EB',
-      logoInitials: (user?.organizationName || 'MN').slice(0, 2).toUpperCase(),
+      logoInitials: (user?.organizationName || 'MZ').slice(0, 2).toUpperCase(),
       navItems: ['Overview'],
       stats: [],
       chartTitle: 'Organization Metrics',
@@ -243,7 +243,7 @@ export class AuthService {
           ? `Education • ${res.educationContext.institutionLabel}`
           : res?.industryConfig?.label ?? 'Organization',
         accentColor: '#2563EB',
-        logoInitials: (res?.organization?.name || user.organizationName || 'MN')
+        logoInitials: (res?.organization?.name || user.organizationName || 'MZ')
           .slice(0, 2)
           .toUpperCase(),
         navItems: [
@@ -423,7 +423,7 @@ export class AuthService {
       organizationId: backendUser.organization?.id ?? 'PLATFORM',
       organizationType: orgType,
       ...(instType ? { institutionType: instType } : {}),
-      organizationName: backendUser.organization?.name ?? 'ManageNexa Platform',
+      organizationName: backendUser.organization?.name ?? 'ManageZio Platform',
       branchName: 'Main Branch',
       permissions: backendUser.permissions ?? [],
       accountStatus: 'Active',

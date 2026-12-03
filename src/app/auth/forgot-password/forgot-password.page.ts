@@ -16,19 +16,19 @@ import { AuthService } from '../services/auth.service';
       <div class="mn-auth-single">
         <div class="mn-auth-card">
           <div class="mn-auth-header">
-            <a routerLink="/home" class="mn-auth-brand" aria-label="ManageNexa Home">
+            <a routerLink="/home" class="mn-auth-brand" aria-label="ManageZio Home">
               <span class="mn-auth-logo" aria-hidden="true">
                 <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
                     <linearGradient id="mnForgotLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                       <stop offset="0%" stop-color="#0F1B4C" />
                       <stop offset="55%" stop-color="#2563EB" />
-                      <stop offset="100%" stop-color="#3B82F6" />
+                      <stop offset="100%" stop-color="#06B6D4" />
                     </linearGradient>
                   </defs>
                   <rect width="36" height="36" rx="10" fill="url(#mnForgotLogoGrad)" />
                   <path
-                    d="M7.5 25V11L13.5 19.5L19.5 11V25M19.5 11L28.5 25V11"
+                    d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
                     stroke="#FFFFFF"
                     stroke-width="2.6"
                     stroke-linecap="round"
@@ -36,12 +36,12 @@ import { AuthService } from '../services/auth.service';
                   />
                 </svg>
               </span>
-              <span class="mn-auth-brand-name">Manage<span>Nexa</span></span>
+              <span class="mn-auth-brand-name">Manage<span>Zio</span></span>
             </a>
 
             <h1 class="mn-auth-title">Reset Password</h1>
             <p class="mn-auth-subtitle">
-              Enter your ManageNexa email address to request password reset instructions.
+              Enter your ManageZio email address to request password reset instructions.
             </p>
           </div>
 

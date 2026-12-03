@@ -37,7 +37,7 @@ import { RouterModule } from '@angular/router';
       <div class="cta-container">
         <div class="cta-content">
           <h2 id="cta-heading" class="cta-heading">Ready to Simplify Your Organization Management?</h2>
-          <p class="cta-description">Bring your people, processes, and operations together with ManageNexa.</p>
+          <p class="cta-description">Bring your people, processes, and operations together with ManageZio.</p>
           <div class="cta-actions">
             <a routerLink="/pricing" class="cta-btn cta-btn-primary">
               <span>Get Started Today</span>

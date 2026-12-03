@@ -12,7 +12,7 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
       <div class="mn-sa-card-head">
         <div>
           <h3>Platform Permissions &amp; Module Controls</h3>
-          <p>Live RBAC permissions stored in PostgreSQL across ManageNexa modules.</p>
+          <p>Live RBAC permissions stored in PostgreSQL across ManageZio modules.</p>
         </div>
         <span class="mn-sa-cat-badge">{{ permissions.length }} Permissions</span>
       </div>
