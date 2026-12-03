@@ -67,7 +67,7 @@ interface OrgCurrentResponse {
         border: 1px solid #e2e8f0;
       }
       .mn-oc-head {
-        background: linear-gradient(135deg, #0f1b4c 0%, #1d4ed8 60%, #2563eb 100%);
+        background: linear-gradient(135deg, #071649 0%, #6D28D9 60%, #0077FF 100%);
         color: #ffffff;
         padding: 22px 28px;
       }
@@ -138,7 +138,7 @@ interface OrgCurrentResponse {
       }
       .mn-oc-input:focus {
         background: #ffffff;
-        border-color: #2563eb;
+        border-color: #0077FF;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
       }
       .mn-oc-error {
@@ -155,7 +155,7 @@ interface OrgCurrentResponse {
         height: 44px;
         border: none;
         border-radius: 10px;
-        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+        background: linear-gradient(135deg, #6D28D9 0%, #0077FF 100%);
         color: #ffffff;
         font-size: 14px;
         font-weight: 600;

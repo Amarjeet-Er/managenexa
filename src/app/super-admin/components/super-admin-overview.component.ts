@@ -268,7 +268,7 @@ export class SuperAdminOverviewComponent implements OnInit {
     const orgs = this.platformData.organizations();
     const total = orgs.length;
     const defs: Array<{ type: OrganizationType; category: string; subLabel: string; color: string }> = [
-      { type: 'education', category: 'Education', subLabel: 'School, College & Coaching', color: '#2563EB' },
+      { type: 'education', category: 'Education', subLabel: 'School, College & Coaching', color: '#0077FF' },
       { type: 'company', category: 'Company', subLabel: 'Corporate & IT', color: '#7C3AED' },
       { type: 'business', category: 'Business', subLabel: 'Retail & SMEs', color: '#059669' },
       { type: 'factory', category: 'Factory', subLabel: 'Manufacturing Plants', color: '#D97706' },

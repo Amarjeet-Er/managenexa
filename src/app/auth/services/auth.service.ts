@@ -178,7 +178,7 @@ export class AuthService {
       return {
         type: 'company',
         label: 'Platform Control',
-        accentColor: '#1D4ED8',
+        accentColor: '#6D28D9',
         logoInitials: 'MZ',
         navItems: ['Platform Overview'],
         stats: [],
@@ -203,7 +203,7 @@ export class AuthService {
       type: orgType,
       ...(instType ? { institutionType: instType } : {}),
       label,
-      accentColor: '#2563EB',
+      accentColor: '#0077FF',
       logoInitials: (user?.organizationName || 'MZ').slice(0, 2).toUpperCase(),
       navItems: ['Overview'],
       stats: [],
@@ -242,7 +242,7 @@ export class AuthService {
         label: res?.educationContext?.institutionLabel
           ? `Education • ${res.educationContext.institutionLabel}`
           : res?.industryConfig?.label ?? 'Organization',
-        accentColor: '#2563EB',
+        accentColor: '#0077FF',
         logoInitials: (res?.organization?.name || user.organizationName || 'MZ')
           .slice(0, 2)
           .toUpperCase(),

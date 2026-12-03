@@ -59,25 +59,29 @@ app-why-choose {
   }
 
   .wc-card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     background: var(--mn-surface);
     padding: var(--mn-p-card);
-    border-radius: var(--mn-radius-lg);
-    border: var(--mn-border);
-    border-left: var(--mn-bw-4) solid var(--wc-accent, var(--mn-blue));
-    box-shadow: var(--mn-shadow-card);
+    border-radius: var(--mn-radius-xl, 18px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-top: 3px solid var(--wc-accent, var(--mn-blue));
+    box-shadow: 0 10px 28px rgba(7, 22, 73, 0.06);
     transition:
       transform 0.28s var(--mn-ease-spring),
       box-shadow 0.28s var(--mn-ease-spring),
       border-color 0.28s ease;
 
     &:hover {
-      transform: translateY(-4px);
-      border-color: var(--mn-border-strong-color);
-      border-left-color: var(--wc-accent, var(--mn-blue));
-      box-shadow: var(--mn-shadow-lg);
+      transform: translateY(-5px);
+      border-color: rgba(0, 119, 255, 0.35);
+      border-top-color: var(--wc-accent, var(--mn-royal));
+      box-shadow:
+        0 18px 36px rgba(7, 22, 73, 0.1),
+        0 4px 14px rgba(109, 40, 217, 0.12);
 
       .wc-icon-wrap {
         transform: scale(1.06);
@@ -88,11 +92,12 @@ app-why-choose {
   }
 
   .wc-icon-wrap {
-    width: var(--mn-space-12);
-    height: var(--mn-space-12);
-    border-radius: var(--mn-radius-full);
-    background: var(--wc-soft-bg, rgba(37, 99, 235, 0.1));
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: var(--wc-soft-bg, rgba(0, 119, 255, 0.1));
     color: var(--wc-accent, var(--mn-blue));
+    box-shadow: 0 6px 14px rgba(7, 22, 73, 0.07);
     display: inline-flex;
     align-items: center;
     justify-content: center;

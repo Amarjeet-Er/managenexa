@@ -203,11 +203,11 @@ interface PerformanceMetric {
                     <defs>
                       <linearGradient id="mnRevenueBarGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#06B6D4" />
-                        <stop offset="100%" stop-color="#2563EB" />
+                        <stop offset="100%" stop-color="#0077FF" />
                       </linearGradient>
                       <linearGradient id="mnRevenueBarPeak" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#60A5FA" />
-                        <stop offset="100%" stop-color="#0F1B4C" />
+                        <stop offset="100%" stop-color="#071649" />
                       </linearGradient>
                     </defs>
 
@@ -399,7 +399,7 @@ export class DashboardPreviewComponent {
       label: 'Total Employees',
       value: '2,847',
       trend: '+12.4%',
-      accent: '#2563EB',
+      accent: '#0077FF',
       sparklinePath: 'M2 28 L18 22 L34 25 L50 15 L66 18 L82 9 L94 6',
       sparklineFill: 'M2 28 L18 22 L34 25 L50 15 L66 18 L82 9 L94 6 L94 34 L2 34 Z',
       type: 'sparkline',
@@ -474,7 +474,7 @@ export class DashboardPreviewComponent {
     {
       text: '148 new student profiles synced to Main Campus',
       timestamp: '6 minutes ago',
-      dotColor: '#2563EB',
+      dotColor: '#0077FF',
     },
     {
       text: 'Monthly payroll run approved by HR Admin',
@@ -494,7 +494,7 @@ export class DashboardPreviewComponent {
   ];
 
   readonly performanceMetrics: PerformanceMetric[] = [
-    { label: 'Task Completion Rate', percentage: 92, color: '#2563EB' },
+    { label: 'Task Completion Rate', percentage: 92, color: '#0077FF' },
     { label: 'Branch Sync Accuracy', percentage: 98, color: '#10B981' },
     { label: 'Department Utilization', percentage: 86, color: '#8B5CF6' },
     { label: 'On-Time Attendance', percentage: 94, color: '#F59E0B' },

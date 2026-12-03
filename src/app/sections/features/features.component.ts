@@ -293,7 +293,7 @@ export class FeaturesComponent {
       title: 'Employee Management',
       description: 'Centralize staff profiles, onboarding, departments, and HR records in one place.',
       icon: 'people',
-      color: '#2563EB',
+      color: '#0077FF',
       bgColor: 'rgba(37, 99, 235, 0.1)',
     },
     {
@@ -356,14 +356,14 @@ export class FeaturesComponent {
       title: 'Branch Management',
       description: 'Oversee multiple offices, campuses, or retail locations from a single dashboard.',
       icon: 'building',
-      color: '#0F1B4C',
+      color: '#071649',
       bgColor: 'rgba(15, 27, 76, 0.1)',
     },
     {
       title: 'Reports & Analytics',
       description: 'Turn operational data into actionable KPIs and exportable custom reports.',
       icon: 'bar-chart',
-      color: '#2563EB',
+      color: '#0077FF',
       bgColor: 'rgba(37, 99, 235, 0.1)',
     },
     {

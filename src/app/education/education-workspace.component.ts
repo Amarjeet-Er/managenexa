@@ -340,8 +340,8 @@ interface LibraryTxItem {
         }
 
         @if (isLoading()) {
-          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
-            <span style="display: inline-block; width: 14px; height: 14px; border: 2px solid #2563eb; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite;"></span>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #6D28D9; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
+            <span style="display: inline-block; width: 14px; height: 14px; border: 2px solid #0077FF; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite;"></span>
             <span>Loading {{ activeTab() }} data...</span>
           </div>
         }
@@ -1210,7 +1210,7 @@ interface LibraryTxItem {
                         <label
                           style="display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 15px; padding: 14px 16px; border-radius: 10px; border: 1px solid #cbd5e1;"
                           [style.background]="attemptAnswers[q.id] === opt ? '#eff6ff' : '#ffffff'"
-                          [style.borderColor]="attemptAnswers[q.id] === opt ? '#2563eb' : '#cbd5e1'"
+                          [style.borderColor]="attemptAnswers[q.id] === opt ? '#0077FF' : '#cbd5e1'"
                         >
                           <input
                             type="radio"
@@ -1341,8 +1341,8 @@ interface LibraryTxItem {
                   <strong style="font-size: 18px; color: #0f172a;">{{ attemptSummaryCounts.total }}</strong>
                 </div>
                 <div style="padding: 10px 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; text-align: center;">
-                  <div style="font-size: 11px; color: #1d4ed8;">Marked / Attempted</div>
-                  <strong style="font-size: 18px; color: #1d4ed8;">{{ attemptSummaryCounts.marked }}</strong>
+                  <div style="font-size: 11px; color: #6D28D9;">Marked / Attempted</div>
+                  <strong style="font-size: 18px; color: #6D28D9;">{{ attemptSummaryCounts.marked }}</strong>
                 </div>
                 <div style="padding: 10px 12px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; text-align: center;">
                   <div style="font-size: 11px; color: #b91c1c;">Not Attempted</div>
@@ -1356,7 +1356,7 @@ interface LibraryTxItem {
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
                       <strong>Q{{ idx + 1 }}. {{ q.questionText }}</strong>
                       @if (attemptSummaryMap()[q.id]; as chosen) {
-                        <span class="mn-sa-cat-badge" style="background: #dbeafe; color: #1d4ed8;">Marked: {{ chosen }}</span>
+                        <span class="mn-sa-cat-badge" style="background: #dbeafe; color: #6D28D9;">Marked: {{ chosen }}</span>
                       } @else {
                         <span class="mn-sa-cat-badge" style="background: #fee2e2; color: #b91c1c;">Not Attempted</span>
                       }
@@ -1366,7 +1366,7 @@ interface LibraryTxItem {
                         <div
                           style="padding: 6px 10px; border-radius: 6px; font-size: 13px; border: 1px solid #e2e8f0;"
                           [style.background]="attemptSummaryMap()[q.id] === opt ? '#eff6ff' : '#ffffff'"
-                          [style.borderColor]="attemptSummaryMap()[q.id] === opt ? '#2563eb' : '#e2e8f0'"
+                          [style.borderColor]="attemptSummaryMap()[q.id] === opt ? '#0077FF' : '#e2e8f0'"
                         >
                           <strong>({{ opt }})</strong>
                           {{ opt === 'A' ? q.optionA : opt === 'B' ? q.optionB : opt === 'C' ? q.optionC : q.optionD }}

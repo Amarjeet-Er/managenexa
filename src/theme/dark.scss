@@ -8,14 +8,20 @@
 
 @mixin dark-mode-styles {
   app-header {
+    .mn-brand img {
+      background: rgba(255, 255, 255, 0.96);
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
     .mn-header.is-scrolled {
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
 
     .mn-nav-link:hover,
     .mn-nav-link.is-active {
-      color: #60a5fa;
-      background: rgba(59, 130, 246, 0.14);
+      color: #38bdf8;
+      background: rgba(124, 58, 237, 0.16);
     }
 
     .mn-theme-toggle:hover,
@@ -25,20 +31,20 @@
 
     .mn-mobile-link:hover,
     .mn-mobile-link.is-active {
-      background: rgba(59, 130, 246, 0.14);
-      color: #60a5fa;
+      background: rgba(124, 58, 237, 0.16);
+      color: #38bdf8;
     }
   }
 
   app-hero {
     .mn-hero-badge {
-      background: rgba(59, 130, 246, 0.14);
-      border-color: rgba(59, 130, 246, 0.28);
-      color: #60a5fa;
+      background: rgba(124, 58, 237, 0.16);
+      border-color: rgba(124, 58, 237, 0.35);
+      color: #a78bfa;
     }
 
     .mn-btn-outline:hover {
-      color: #60a5fa;
+      color: #38bdf8;
     }
   }
 

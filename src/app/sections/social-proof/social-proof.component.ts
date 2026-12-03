@@ -1,23 +1,41 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
 
 interface IndustryItem {
+  id: string;
   name: string;
+  badge: string;
+  description: string;
+  modules: string[];
+  solutionTab: string;
   icon: 'briefcase' | 'bag' | 'cap' | 'heart' | 'factory' | 'users';
 }
 
 @Component({
   selector: 'app-social-proof',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   template: `
     <section id="solutions" class="mn-social-proof">
       <div class="mn-sp-container">
-        <h2 class="mn-sp-heading">One Platform. Multiple Industries.</h2>
-
-        <div class="mn-industries-grid">
-          @for (item of industries; track item.name) {
-            <div class="mn-industry-pill">
+        <div class="mn-section-header" style="margin-bottom: 24px;">
+          <span class="mn-section-badge">Organization Types</span>
+          <h2 class="mn-section-title">Choose Your Organization Workspace</h2>
+          <p class="mn-section-subtitle">
+            Select an organization type to preview its dedicated modules, roles, and workflows.
+          </p>
+        </div>
+        <div class="mn-industries-grid" role="tablist" aria-label="Organization Types">
+          @for (item of industries; track item.id) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="selectedIndustry.id === item.id"
+              class="mn-industry-pill"
+              [class.is-active]="selectedIndustry.id === item.id"
+              (click)="selectedIndustry = item"
+            >
               <span class="mn-industry-icon" aria-hidden="true">
                 <!-- Briefcase -->
                 @if (item.icon === 'briefcase') {
@@ -118,8 +136,27 @@ interface IndustryItem {
               </span>
 
               <span class="mn-industry-name">{{ item.name }}</span>
-            </div>
+            </button>
           }
+        </div>
+
+        <div class="mn-sp-detail-card" role="tabpanel">
+          <div class="mn-sp-detail-info">
+            <span class="mn-sp-detail-badge">{{ selectedIndustry.badge }}</span>
+            <h3 class="mn-sp-detail-title">{{ selectedIndustry.name }} Management</h3>
+            <p class="mn-sp-detail-desc">{{ selectedIndustry.description }}</p>
+            <div class="mn-sp-modules">
+              @for (mod of selectedIndustry.modules; track mod) {
+                <span class="mn-sp-mod-chip">{{ mod }}</span>
+              }
+            </div>
+          </div>
+          <div class="mn-sp-detail-actions">
+            <a routerLink="/signup" class="mn-sp-btn-primary">Get Started &rarr;</a>
+            <a routerLink="/solutions" [queryParams]="{ tab: selectedIndustry.solutionTab }" class="mn-sp-btn-outline">
+              Explore Solutions
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -127,11 +164,67 @@ interface IndustryItem {
 })
 export class SocialProofComponent {
   readonly industries: IndustryItem[] = [
-    { name: 'Corporate', icon: 'briefcase' },
-    { name: 'Retail', icon: 'bag' },
-    { name: 'Education', icon: 'cap' },
-    { name: 'Healthcare', icon: 'heart' },
-    { name: 'Manufacturing', icon: 'factory' },
-    { name: 'Professional Services', icon: 'users' },
+    {
+      id: 'hospital',
+      name: 'Healthcare & Hospital',
+      badge: '20 Facility Types Supported',
+      description:
+        'Complete hospital & clinic operations: patient MRN, doctor slot booking with daily token caps, OPD/IPD/Emergency/ICU, OT, FEFO pharmacy, LIS/RIS diagnostics & billing.',
+      modules: ['Patients & MRN', 'Appointments & Tokens', 'OPD / Emergency / ICU', 'IPD & Wards', 'FEFO Pharmacy', 'Lab & Radiology', 'Billing & TPA'],
+      solutionTab: 'healthcare',
+      icon: 'heart',
+    },
+    {
+      id: 'business',
+      name: 'Retail & Commerce',
+      badge: '17 Store & Shop Types',
+      description:
+        'Fast POS billing, barcode/SKU inventory tracking, supplier purchase orders, customer credit & loyalty, returns, expenses, and cash register sessions.',
+      modules: ['POS Fast Billing', 'Products & Inventory', 'Suppliers & POs', 'Customers & Loyalty', 'Sales & Returns', 'Expenses & Cash'],
+      solutionTab: 'retail',
+      icon: 'bag',
+    },
+    {
+      id: 'education',
+      name: 'Education',
+      badge: 'Schools • Colleges • Coaching',
+      description:
+        'Manage classes, batches, faculty, student admissions, attendance, timetables, online/offline exams, assignments, library, and fee billing.',
+      modules: ['Classes & Students', 'Attendance', 'Exams & Results', 'Fees & Billing', 'Timetable & Library', 'Parent Portal'],
+      solutionTab: 'education',
+      icon: 'cap',
+    },
+    {
+      id: 'company',
+      name: 'Company',
+      badge: 'Corporate & IT',
+      description:
+        'Streamline HR, employee directories, multi-branch teams, departments, role-based access control, approvals, and operational reporting.',
+      modules: ['Employees & HR', 'Departments', 'Multi-Branch', 'Roles & RBAC', 'Approvals & Audit'],
+      solutionTab: 'corporate',
+      icon: 'briefcase',
+    },
+    {
+      id: 'factory',
+      name: 'Factory',
+      badge: 'Manufacturing & Plants',
+      description:
+        'Coordinate shift rosters, floor supervisors, worker attendance, production units, stock tracking, and multi-plant operations.',
+      modules: ['Shifts & Workers', 'Production Units', 'Plant Inventory', 'Attendance', 'Safety & Ops Logs'],
+      solutionTab: 'manufacturing',
+      icon: 'factory',
+    },
+    {
+      id: 'other',
+      name: 'Other',
+      badge: 'NGOs • Trusts • Custom',
+      description:
+        'Adaptable organization structure with custom roles, branches, departments, member directories, notifications, and audit logs.',
+      modules: ['Custom Roles', 'Branches & Wings', 'Member Directory', 'Notifications', 'Audit History'],
+      solutionTab: 'corporate',
+      icon: 'users',
+    },
   ];
+
+  selectedIndustry: IndustryItem = this.industries[0];
 }

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 
+import { AboutPreviewComponent } from '../sections/about-preview/about-preview.component';
 import { CtaComponent } from '../sections/cta/cta.component';
 import { DashboardPreviewComponent } from '../sections/dashboard-preview/dashboard-preview.component';
 import { FaqComponent } from '../sections/faq/faq.component';
@@ -23,6 +24,7 @@ import { WhyChooseComponent } from '../sections/why-choose/why-choose.component'
     HowItWorksComponent,
     DashboardPreviewComponent,
     WhyChooseComponent,
+    AboutPreviewComponent,
     PricingComponent,
     TestimonialsComponent,
     FaqComponent,
@@ -31,6 +33,7 @@ import { WhyChooseComponent } from '../sections/why-choose/why-choose.component'
   template: `
     <app-hero />
     <app-social-proof />
+    <app-about-preview />
     <app-industries />
     <app-features />
     <app-how-it-works />

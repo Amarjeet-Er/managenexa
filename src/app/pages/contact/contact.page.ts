@@ -432,14 +432,12 @@ interface ContactFormModel {
 })
 export class ContactPage implements OnDestroy {
   readonly organizationTypes: string[] = [
+    'Healthcare & Hospital',
+    'Retail & Commerce',
+    'Education',
     'Company',
-    'Shop / Retail',
-    'School',
-    'College',
-    'Coaching Institute',
     'Factory',
-    'Hospital',
-    'Other Organization',
+    'Other',
   ];
 
   readonly contactInfo: ContactInfoItem[] = [
@@ -517,7 +515,7 @@ export class ContactPage implements OnDestroy {
       fullName: '',
       workEmail: '',
       organizationName: '',
-      organizationType: 'Company',
+      organizationType: 'Healthcare & Hospital',
       subject: '',
       message: '',
     };

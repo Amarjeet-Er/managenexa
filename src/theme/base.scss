@@ -142,6 +142,48 @@ input, textarea, select {
 
 /* ── Selection ── */
 ::selection {
-  background: rgba(37, 99, 235, 0.2);
+  background: rgba(0, 119, 255, 0.2);
   color: var(--mn-text-heading);
+}
+
+/* ── Unified Premium Card Polish (ManageZio Navy • Blue • Violet) ── */
+.industry-card,
+.feature-card,
+.hiw-card,
+.wc-card,
+.pricing-card,
+.testimonial-card,
+.mn-pillar-card,
+.mn-value-card,
+.mn-info-card,
+.mn-trust-card,
+.mn-contact-form-card,
+.mn-sol-preview-card,
+.mn-sp-detail-card {
+  position: relative;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 6px 24px rgba(7, 22, 73, 0.05);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.industry-card:hover,
+.feature-card:hover,
+.hiw-card:hover,
+.wc-card:hover,
+.pricing-card:hover,
+.testimonial-card:hover,
+.mn-pillar-card:hover,
+.mn-value-card:hover,
+.mn-info-card:hover,
+.mn-trust-card:hover,
+.mn-sol-preview-card:hover,
+.mn-sp-detail-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 119, 255, 0.38);
+  box-shadow:
+    0 18px 36px rgba(7, 22, 73, 0.1),
+    0 4px 14px rgba(109, 40, 217, 0.1);
 }

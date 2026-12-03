@@ -663,7 +663,7 @@ type HealthcareTab =
     .mn-hw-num { width: 76px; padding: 5px 8px; }
     .mn-sa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid rgba(148,163,184,.25); background: rgba(15,23,42,.75); color: #e2e8f0; }
     .mn-sa-btn:disabled { opacity: .55; cursor: not-allowed; }
-    .mn-sa-btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+    .mn-sa-btn-primary { background: linear-gradient(135deg, #0284c7, #0077FF); border-color: #38bdf8; color: #fff; }
     .mn-sa-btn-ghost { background: rgba(30,41,59,.75); color: #cbd5e1; }
     .mn-hw-btn { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid rgba(148,163,184,.25); }
     .mn-hw-btn-ghost { background: rgba(30,41,59,.75); color: #cbd5e1; }

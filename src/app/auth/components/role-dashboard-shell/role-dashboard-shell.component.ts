@@ -20,23 +20,13 @@ import { AuthService } from '../../services/auth.service';
         <!-- Responsive Sidebar -->
         <aside class="mn-app-sidebar" [class.is-open]="mobileSidebarOpen" aria-label="Workspace sidebar">
           <div class="mn-app-sidebar-top">
-            <div class="mn-app-brand">
-              <span class="mn-app-logo" aria-hidden="true">
-                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="36" height="36" rx="10" fill="#2563EB" />
-                  <path
-                    d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
-                    stroke="#FFFFFF"
-                    stroke-width="2.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-              <div>
-                <div class="mn-app-brand-name">Manage<span>Zio</span></div>
-                <div class="mn-app-brand-sub">{{ u.role === 'super-admin' ? 'Platform Control' : orgConfig.label }}</div>
-              </div>
+            <div class="mn-app-brand" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+              <img
+                src="assets/images/managezio-logo.png?v=5"
+                alt="ManageZio"
+                style="display: block; height: 38px; width: auto; max-width: 100%; object-fit: contain; background: rgba(255,255,255,0.96); padding: 4px 10px; border-radius: 10px;"
+              />
+              <div class="mn-app-brand-sub">{{ u.role === 'super-admin' ? 'Platform Control' : orgConfig.label }}</div>
             </div>
 
             <!-- Organization Card in Sidebar -->

@@ -43,7 +43,7 @@ app-industry-role-workspace {
     gap: var(--mn-space-5);
     padding: var(--mn-space-6);
     border-radius: var(--mn-radius-xl, 16px);
-    background: linear-gradient(135deg, #0f1b4c 0%, #1d3a8a 58%, #2563eb 100%);
+    background: linear-gradient(135deg, #071649 0%, #0055CC 58%, #0077FF 100%);
     color: #ffffff;
     box-shadow: 0 16px 36px rgba(15, 27, 76, 0.22);
 
@@ -112,7 +112,7 @@ app-industry-role-workspace {
 
     &.is-primary {
       background: #ffffff;
-      color: #0f1b4c;
+      color: #071649;
 
       &:hover {
         background: #f1f5f9;
@@ -137,7 +137,7 @@ app-industry-role-workspace {
   }
 
   .mn-sa-kpi.is-accent-blue {
-    border-top: 3px solid #2563eb;
+    border-top: 3px solid #0077FF;
   }
 
   .mn-sa-kpi.is-accent-indigo {

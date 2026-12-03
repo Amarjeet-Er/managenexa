@@ -17,26 +17,11 @@ import { AuthService } from '../services/auth.service';
         <div class="mn-auth-card">
           <div class="mn-auth-header">
             <a routerLink="/" class="mn-auth-brand" aria-label="ManageZio Home">
-              <span class="mn-auth-logo" aria-hidden="true">
-                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="mnAuthLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#0F1B4C" />
-                      <stop offset="55%" stop-color="#2563EB" />
-                      <stop offset="100%" stop-color="#06B6D4" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="36" height="36" rx="10" fill="url(#mnAuthLogoGrad)" />
-                  <path
-                    d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
-                    stroke="#FFFFFF"
-                    stroke-width="2.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-              <span class="mn-auth-brand-name">Manage<span>Zio</span></span>
+              <img
+                src="assets/images/managezio-logo.png?v=5"
+                alt="ManageZio"
+                style="height: 48px; width: auto; max-width: 220px; object-fit: contain; background: #fff; padding: 6px 14px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.25);"
+              />
             </a>
 
             <h1 class="mn-auth-title">Welcome back</h1>

@@ -117,7 +117,7 @@ import { ToastService } from '../services/toast.service';
         align-self: stretch;
         border-radius: 999px;
         flex-shrink: 0;
-        background: #2563eb;
+        background: #0077FF;
       }
 
       .mn-toast.is-success .mn-toast-indicator {
@@ -130,7 +130,7 @@ import { ToastService } from '../services/toast.service';
         background: #d97706;
       }
       .mn-toast.is-info .mn-toast-indicator {
-        background: #2563eb;
+        background: #0077FF;
       }
 
       .mn-toast-body {
