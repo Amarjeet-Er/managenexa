@@ -40,7 +40,7 @@ export const SUPER_ADMIN_NAV_ITEMS = [
         <div class="mn-sa-hero-left">
           <span class="mn-sa-hero-pill">
             <span class="mn-sa-live-dot" aria-hidden="true"></span>
-            ManageNexa Control Plane &bull; Live PostgreSQL
+            ManageZio Control Plane &bull; Live PostgreSQL
           </span>
           <h2>Platform Operations &amp; Multi-Tenant Governance</h2>
           <p>
@@ -65,21 +65,6 @@ export const SUPER_ADMIN_NAV_ITEMS = [
             Review Approvals ({{ pendingCount }})
           </button>
         </div>
-      </div>
-
-      <!-- Sub-Navigation Tabs -->
-      <div class="mn-sa-tabs" role="tablist" aria-label="Super Admin sections">
-        @for (tab of navItems; track tab) {
-          <button
-            type="button"
-            role="tab"
-            class="mn-sa-tab"
-            [class.is-active]="activeSection === tab"
-            (click)="selectSection(tab)"
-          >
-            {{ tab }}
-          </button>
-        }
       </div>
 
       @if (activeSection === 'Platform Overview') {
@@ -229,8 +214,19 @@ export class SuperAdminOverviewComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    void this.platformData.loadSuperAdminDashboardApi();
-    void this.platformData.loadOrganizationsFromApi();
+    void this.refreshInitialOverview();
+  }
+
+  private async refreshInitialOverview(): Promise<void> {
+    this.isRefreshing.set(true);
+    try {
+      await Promise.all([
+        this.platformData.loadSuperAdminDashboardApi(),
+        this.platformData.loadOrganizationsFromApi(),
+      ]);
+    } finally {
+      this.isRefreshing.set(false);
+    }
   }
 
   async refreshPlatformData(): Promise<void> {

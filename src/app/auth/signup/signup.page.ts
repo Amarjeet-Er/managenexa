@@ -17,19 +17,19 @@ import { AuthService } from '../services/auth.service';
       <div class="mn-auth-signup-wrap">
         <div class="mn-auth-card">
           <div class="mn-auth-header">
-            <a routerLink="/" class="mn-auth-brand" aria-label="ManageNexa Home">
+            <a routerLink="/" class="mn-auth-brand" aria-label="ManageZio Home">
               <span class="mn-auth-logo" aria-hidden="true">
                 <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
                     <linearGradient id="mnSignupLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                       <stop offset="0%" stop-color="#0F1B4C" />
                       <stop offset="55%" stop-color="#2563EB" />
-                      <stop offset="100%" stop-color="#3B82F6" />
+                      <stop offset="100%" stop-color="#06B6D4" />
                     </linearGradient>
                   </defs>
                   <rect width="36" height="36" rx="10" fill="url(#mnSignupLogoGrad)" />
                   <path
-                    d="M7.5 25V11L13.5 19.5L19.5 11V25M19.5 11L28.5 25V11"
+                    d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
                     stroke="#FFFFFF"
                     stroke-width="2.6"
                     stroke-linecap="round"
@@ -37,7 +37,7 @@ import { AuthService } from '../services/auth.service';
                   />
                 </svg>
               </span>
-              <span class="mn-auth-brand-name">Manage<span>Nexa</span></span>
+              <span class="mn-auth-brand-name">Manage<span>Zio</span></span>
             </a>
 
             <span class="mn-demo-badge">Organization Owner Registration</span>
@@ -197,7 +197,7 @@ import { AuthService } from '../services/auth.service';
             <div class="mn-auth-options">
               <label class="mn-auth-remember">
                 <input type="checkbox" name="acceptTerms" [(ngModel)]="acceptTerms" />
-                <span>I agree to the ManageNexa Terms &amp; Conditions</span>
+                <span>I agree to the ManageZio Terms &amp; Conditions</span>
               </label>
             </div>
 
@@ -237,11 +237,11 @@ export class SignupPage {
   readonly errorMessage = signal('');
 
   readonly orgTypes: { value: OrganizationType; label: string }[] = [
-    { value: 'company', label: 'Company' },
-    { value: 'business', label: 'Business' },
+    { value: 'hospital', label: 'Healthcare & Hospital' },
+    { value: 'business', label: 'Retail & Commerce' },
     { value: 'education', label: 'Education' },
+    { value: 'company', label: 'Company' },
     { value: 'factory', label: 'Factory' },
-    { value: 'hospital', label: 'Hospital' },
     { value: 'other', label: 'Other' },
   ];
 
@@ -253,9 +253,48 @@ export class SignupPage {
 
   readonly subTypesMap: Record<Exclude<OrganizationType, 'education'>, string[]> = {
     company: ['Private Limited / Corporate', 'IT / Software Company', 'Startup / LLP', 'Consulting Firm'],
-    business: ['Retail / Store', 'Wholesale / Distribution', 'E-Commerce / Trading', 'Service Agency'],
+    business: [
+      'Small Retail Shop',
+      'Kirana / Grocery Store',
+      'General Store',
+      'Medical Store / Pharmacy',
+      'Supermarket',
+      'Hypermarket',
+      'Wholesale Shop',
+      'Clothing Store',
+      'Electronics Store',
+      'Mobile Shop',
+      'Hardware Store',
+      'Furniture Showroom',
+      'Jewellery Shop',
+      'Cosmetics Store',
+      'Restaurant / Food Outlet',
+      'Multi-Branch Retail Business',
+      'Distribution Business',
+    ],
     factory: ['Manufacturing Plant', 'Textile / Garment Unit', 'Food / Pharma Unit', 'Warehouse / Logistics'],
-    hospital: ['Multi-Specialty Hospital', 'Clinic / Diagnostic Center', 'Dental / Eye Care', 'Pharmacy'],
+    hospital: [
+      'Multi-Speciality Hospital',
+      'General Hospital',
+      'Private Hospital',
+      'Government Hospital',
+      'Nursing Home',
+      'Clinic',
+      'Polyclinic',
+      'Dental Clinic',
+      'Eye Hospital',
+      'Maternity Hospital',
+      'Child Hospital',
+      'Diagnostic Centre',
+      'Pathology Laboratory',
+      'Imaging Centre',
+      'Physiotherapy Centre',
+      'Medical Centre',
+      'Day Care Centre',
+      'Ambulance Service',
+      'Blood Bank',
+      'Pharmacy / Medical Store',
+    ],
     other: ['NGO / Trust', 'Association / Club', 'Government / Public Body', 'Other'],
   };
 

@@ -55,7 +55,7 @@ interface CoreValue {
             <path d="M12 16v-4" />
             <path d="M12 8h.01" />
           </svg>
-          About ManageNexa
+          About ManageZio
         </span>
         <h1 id="about-hero-title" class="mn-about-hero-title">
           One Platform. Every Organization. Complete Management.
@@ -80,8 +80,8 @@ interface CoreValue {
               solves one piece of the puzzle.
             </p>
             <p class="mn-story-paragraph">
-              We created ManageNexa to change that reality. Instead of forcing teams to stitch together separate apps
-              for HR, attendance, payroll, student records, fee tracking, inventory, and branch oversight, ManageNexa
+              We created ManageZio to change that reality. Instead of forcing teams to stitch together separate apps
+              for HR, attendance, payroll, student records, fee tracking, inventory, and branch oversight, ManageZio
               brings every core operation into one intuitive, cloud-ready platform.
             </p>
             <p class="mn-story-paragraph">
@@ -91,7 +91,7 @@ interface CoreValue {
             </p>
           </div>
 
-          <div class="mn-pillars-grid" aria-label="ManageNexa platform highlights">
+          <div class="mn-pillars-grid" aria-label="ManageZio platform highlights">
             @for (pillar of pillars; track pillar.label) {
               <article class="mn-pillar-card" [ngClass]="'is-' + pillar.accent">
                 <div class="mn-pillar-stat">{{ pillar.stat }}</div>
@@ -111,7 +111,7 @@ interface CoreValue {
           <span class="mn-section-badge">What Drives Us</span>
           <h2 id="values-heading" class="mn-section-title">Our Core Values</h2>
           <p class="mn-section-subtitle">
-            Six guiding principles that shape every feature, workflow, and security decision inside ManageNexa.
+            Six guiding principles that shape every feature, workflow, and security decision inside ManageZio.
           </p>
         </header>
 
@@ -293,7 +293,7 @@ export class AboutPage {
   readonly coreValues: CoreValue[] = [
     {
       title: 'Simplicity First',
-      description: 'Clean workflows and zero clutter so teams adopt ManageNexa in minutes without steep training.',
+      description: 'Clean workflows and zero clutter so teams adopt ManageZio in minutes without steep training.',
       icon: 'sparkles',
       accent: 'blue',
     },

@@ -70,11 +70,11 @@ interface PerformanceMetric {
             Dashboard Preview
           </span>
           <h2 id="dp-heading" class="dp-title">Experience Smarter Management</h2>
-          <p class="dp-subtitle">A glimpse into your ManageNexa dashboard with real-time insights and analytics.</p>
+          <p class="dp-subtitle">A glimpse into your ManageZio dashboard with real-time insights and analytics.</p>
         </header>
 
         <!-- Detailed HTML/CSS Dashboard Mockup -->
-        <div class="dp-mockup-shell" role="region" aria-label="ManageNexa interactive dashboard preview with demo data">
+        <div class="dp-mockup-shell" role="region" aria-label="ManageZio interactive dashboard preview with demo data">
           <!-- Corner Demo Data Watermark -->
           <div class="dp-watermark" aria-hidden="true">Demo Data</div>
 
@@ -104,7 +104,7 @@ interface PerformanceMetric {
                     <rect x="3" y="14" width="7" height="7" rx="1" />
                   </svg>
                 </span>
-                <span class="dp-brand-name">ManageNexa Dashboard</span>
+                <span class="dp-brand-name">ManageZio Dashboard</span>
               </div>
               <span class="dp-demo-pill">Demo Data</span>
             </div>
@@ -126,7 +126,7 @@ interface PerformanceMetric {
                 </svg>
                 <span>Search employees, branches, reports...</span>
               </div>
-              <div class="dp-avatar-mock" aria-hidden="true">MN</div>
+              <div class="dp-avatar-mock" aria-hidden="true">MZ</div>
             </div>
           </div>
 
@@ -202,7 +202,7 @@ interface PerformanceMetric {
                   >
                     <defs>
                       <linearGradient id="mnRevenueBarGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#3B82F6" />
+                        <stop offset="0%" stop-color="#06B6D4" />
                         <stop offset="100%" stop-color="#2563EB" />
                       </linearGradient>
                       <linearGradient id="mnRevenueBarPeak" x1="0" y1="0" x2="0" y2="1">

@@ -25,7 +25,7 @@ import { AuthService } from '../services/auth.service';
           @if (authService.statusContext()?.organizationName; as orgName) {
             (<strong>{{ orgName }}</strong>)
           }
-          is currently under review by the ManageNexa Super Admin. Dashboard access is locked until approved.
+          is currently under review by the ManageZio Super Admin. Dashboard access is locked until approved.
         </p>
 
         <div class="mn-unauth-actions">

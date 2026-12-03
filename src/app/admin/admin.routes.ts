@@ -1,15 +1,15 @@
 import type { Routes } from '@angular/router';
 
-export const ADMIN_SIDEBAR_LINKS = [
+export const ADMIN_SIDEBAR_LINKS: Array<{ label: string; route: string; industries?: string[] }> = [
   { label: 'Dashboard', route: '/admin/dashboard' },
   { label: 'Users & Staff', route: '/admin/users' },
   { label: 'Branches', route: '/admin/branches' },
   { label: 'Departments', route: '/admin/departments' },
   { label: 'Roles & Permissions', route: '/admin/roles' },
-  { label: 'Classes & Students', route: '/admin/education' },
-  { label: 'Attendance', route: '/admin/education/attendance' },
-  { label: 'Exams & Tests', route: '/admin/education/exams' },
-  { label: 'Fees & Billing', route: '/admin/education/fees' },
+  { label: 'Classes & Students', route: '/admin/education', industries: ['education'] },
+  { label: 'Attendance', route: '/admin/education/attendance', industries: ['education'] },
+  { label: 'Exams & Tests', route: '/admin/education/exams', industries: ['education'] },
+  { label: 'Fees & Billing', route: '/admin/education/fees', industries: ['education'] },
 ];
 
 export const ADMIN_ROUTES: Routes = [

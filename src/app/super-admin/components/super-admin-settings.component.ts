@@ -13,7 +13,7 @@ import { ToastService } from '../../shared/services/toast.service';
       <div class="mn-sa-card-head">
         <div>
           <h3>Global Platform Settings</h3>
-          <p>Configure ManageNexa platform-wide controls and authentication policies.</p>
+          <p>Configure ManageZio platform-wide controls and authentication policies.</p>
         </div>
       </div>
 

@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnInit, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { OrganizationType, UserRole } from '../../auth/models/auth.model';
 import { AuthService } from '../../auth/services/auth.service';
 import { API_ENDPOINTS } from '../../core/api-endpoints';
+import { HealthcareWorkspaceComponent } from '../../healthcare/healthcare-workspace.component';
+import { RetailWorkspaceComponent } from '../../retail/retail-workspace.component';
 import { ToastService } from '../services/toast.service';
 
 interface NotificationRecord {
@@ -28,9 +30,20 @@ const INDUSTRY_HIGHLIGHTS: Record<OrganizationType, string[]> = {
 @Component({
   selector: 'app-industry-role-workspace',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, HealthcareWorkspaceComponent, RetailWorkspaceComponent],
   template: `
     @if (authService.currentUser(); as user) {
+      @if (user.organizationType === 'hospital') {
+        <app-healthcare-workspace
+          [externalTabLabel]="selectedNav"
+          (tabLabelChange)="selectedNavChange.emit($event)"
+        />
+      } @else if (user.organizationType === 'business') {
+        <app-retail-workspace
+          [externalTabLabel]="selectedNav"
+          (tabLabelChange)="selectedNavChange.emit($event)"
+        />
+      } @else {
       <div class="mn-sa-workspace">
         <!-- Branded Executive Hero Banner -->
         <div class="mn-sa-hero">
@@ -141,6 +154,7 @@ const INDUSTRY_HIGHLIGHTS: Record<OrganizationType, string[]> = {
           </div>
         </div>
       </div>
+      }
     }
   `,
 })
@@ -148,6 +162,8 @@ export class IndustryRoleWorkspaceComponent implements OnInit {
   @Input() roleKey: UserRole = 'employee';
   @Input() headline = '';
   @Input() description = 'Access your organization modules, live metrics, and notifications from PostgreSQL.';
+  @Input() selectedNav = '';
+  @Output() selectedNavChange = new EventEmitter<string>();
 
   readonly isRefreshing = signal(false);
   readonly notifications = signal<NotificationRecord[]>([]);

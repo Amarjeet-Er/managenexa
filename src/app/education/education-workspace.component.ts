@@ -290,118 +290,61 @@ interface LibraryTxItem {
   template: `
     @if (authService.currentUser(); as user) {
       <div class="mn-sa-workspace">
-        <!-- Compact Role Context Strip -->
-        <div class="mn-sa-card" style="padding: 16px 20px;">
-          <div class="mn-sa-card-head" style="margin-bottom: 0;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span class="mn-sa-cat-badge">{{ roleTitle }}</span>
-                <span class="mn-sa-muted-lbl">{{ user.organizationName }} &bull; {{ institutionLabel }}</span>
+        @if (activeTab() === 'overview') {
+          <!-- Compact Role Context Strip -->
+          <div class="mn-sa-card" style="padding: 16px 20px;">
+            <div class="mn-sa-card-head" style="margin-bottom: 0;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <span class="mn-sa-cat-badge">{{ roleTitle }}</span>
+                  <span class="mn-sa-muted-lbl">{{ user.organizationName }} &bull; {{ institutionLabel }}</span>
+                </div>
+                <h3>{{ heroHeadline }}</h3>
+                <p>{{ heroDescription }}</p>
               </div>
-              <h3>{{ heroHeadline }}</h3>
-              <p>{{ heroDescription }}</p>
+              <button type="button" class="mn-sa-btn-view" (click)="loadAll()">Sync Data</button>
             </div>
-            <button type="button" class="mn-sa-btn-view" (click)="loadAll()">Sync Data</button>
           </div>
-        </div>
 
-        <!-- Role-Tailored KPIs -->
-        <div class="mn-sa-kpi-grid">
-          <div class="mn-sa-kpi is-accent-blue">
-            <span>{{ isStudentOrParent ? 'My ' + unitPluralLabel : unitPluralLabel }}</span>
-            <strong>{{ isStudentOrParent ? enrollments().length : overview().unitsCount }}</strong>
-            <small class="is-blue">{{ institutionLabel }}</small>
+          <!-- Role-Tailored Summary Cards Only (Click a card or Sidebar item to open list) -->
+          <div class="mn-sa-kpi-grid">
+            <div class="mn-sa-kpi is-accent-blue" style="cursor: pointer;" (click)="switchTab('units')">
+              <span>{{ isStudentOrParent ? 'My ' + unitPluralLabel : unitPluralLabel }}</span>
+              <strong>{{ isStudentOrParent ? enrollments().length : overview().unitsCount }}</strong>
+              <small class="is-blue">{{ institutionLabel }}</small>
+            </div>
+            <div class="mn-sa-kpi is-accent-emerald" style="cursor: pointer;" (click)="switchTab('attendance')">
+              <span>{{ isStudentOrParent ? 'My Attendance' : 'Enrolled Students' }}</span>
+              <strong>{{ isStudentOrParent ? attendanceRate + '%' : overview().enrollmentsCount }}</strong>
+              <small class="is-green">
+                {{ isStudentOrParent ? attendanceList().length + ' days logged' : 'Active student rosters' }}
+              </small>
+            </div>
+            <div class="mn-sa-kpi is-accent-indigo" style="cursor: pointer;" (click)="switchTab('exams')">
+              <span>{{ isStudentOrParent ? 'My Results' : 'Exams & Tests' }}</span>
+              <strong>{{ isStudentOrParent ? myResults().length : overview().examsCount }}</strong>
+              <small class="is-blue">
+                {{ isStudentOrParent ? 'Graded assessments' : 'Scheduled & graded' }}
+              </small>
+            </div>
+            <div class="mn-sa-kpi is-accent-amber" style="cursor: pointer;" (click)="switchTab('fees')">
+              <span>{{ isStudentOrParent ? 'Pending Fees' : 'Fees Collected' }}</span>
+              <strong>
+                {{ (isStudentOrParent ? myPendingFeesTotal : overview().paidFeesTotal) | number: '1.0-0' }}
+              </strong>
+              <small class="is-orange">
+                {{ isStudentOrParent ? fees().length + ' invoices' : 'Pending: ' + (overview().pendingFeesTotal | number: '1.0-0') }}
+              </small>
+            </div>
           </div>
-          <div class="mn-sa-kpi is-accent-emerald">
-            <span>{{ isStudentOrParent ? 'My Attendance' : 'Enrolled Students' }}</span>
-            <strong>{{ isStudentOrParent ? attendanceRate + '%' : overview().enrollmentsCount }}</strong>
-            <small class="is-green">
-              {{ isStudentOrParent ? attendanceList().length + ' days logged' : 'Active student rosters' }}
-            </small>
-          </div>
-          <div class="mn-sa-kpi is-accent-indigo">
-            <span>{{ isStudentOrParent ? 'My Results' : 'Exams & Tests' }}</span>
-            <strong>{{ isStudentOrParent ? myResults().length : overview().examsCount }}</strong>
-            <small class="is-blue">
-              {{ isStudentOrParent ? 'Graded assessments' : 'Scheduled & graded' }}
-            </small>
-          </div>
-          <div class="mn-sa-kpi is-accent-amber">
-            <span>{{ isStudentOrParent ? 'Pending Fees' : 'Fees Collected' }}</span>
-            <strong>
-              {{ (isStudentOrParent ? myPendingFeesTotal : overview().paidFeesTotal) | number: '1.0-0' }}
-            </strong>
-            <small class="is-orange">
-              {{ isStudentOrParent ? fees().length + ' invoices' : 'Pending: ' + (overview().pendingFeesTotal | number: '1.0-0') }}
-            </small>
-          </div>
-        </div>
+        }
 
-        <!-- Role-Filtered Tabs -->
-        <div class="mn-sa-tabs" role="tablist">
-          @if (!isFinanceOrStaff) {
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'units'" (click)="activeTab.set('units')">
-              {{ isStudentOrParent ? 'My ' + unitPluralLabel : unitPluralLabel + ' & Students' }}
-            </button>
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'timetable'" (click)="activeTab.set('timetable')">
-              Timetable
-            </button>
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'attendance'" (click)="activeTab.set('attendance')">
-              {{ isStudentOrParent ? 'My Attendance' : 'Attendance' }}
-            </button>
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'assignments'" (click)="activeTab.set('assignments')">
-              Assignments
-            </button>
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'materials'" (click)="activeTab.set('materials')">
-              Study Materials
-            </button>
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'exams'" (click)="activeTab.set('exams')">
-              {{ isStudentOrParent ? 'Exams & My Results' : 'Exams & Tests' }}
-            </button>
-          }
-          @if (mode !== 'teacher') {
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'fees'" (click)="activeTab.set('fees')">
-              {{ isStudentOrParent ? 'My Fees & Payments' : 'Fees & Billing' }}
-            </button>
-          }
-          @if (mode === 'staff') {
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'timetable'" (click)="activeTab.set('timetable')">
-              Timetable
-            </button>
-          }
-          @if (isFinanceOrStaff) {
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'units'" (click)="activeTab.set('units')">
-              Student Directory
-            </button>
-          }
-          <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'notices'" (click)="activeTab.set('notices')">
-            Notices ({{ notices().length }})
-          </button>
-          <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'approvals'" (click)="activeTab.set('approvals')">
-            Approvals ({{ approvals().length }})
-          </button>
-          @if (!isFinanceOrStaff) {
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'liveClasses'" (click)="activeTab.set('liveClasses')">
-              Live Classes ({{ liveClasses().length }})
-            </button>
-          }
-          @if (mode === 'admin' || mode === 'staff') {
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'admissions'" (click)="activeTab.set('admissions')">
-              Admissions ({{ admissions().length }})
-            </button>
-          }
-          @if (mode !== 'accountant' && mode !== 'parent') {
-            <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'library'" (click)="activeTab.set('library')">
-              Library ({{ libraryBooks().length }})
-            </button>
-          }
-          <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'tasks'" (click)="activeTab.set('tasks')">
-            My Work ({{ workTasks().length }})
-          </button>
-          <button type="button" class="mn-sa-tab" [class.is-active]="activeTab() === 'responsibilities'" (click)="activeTab.set('responsibilities')">
-            My Responsibilities
-          </button>
-        </div>
+        @if (isLoading()) {
+          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
+            <span style="display: inline-block; width: 14px; height: 14px; border: 2px solid #2563eb; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite;"></span>
+            <span>Loading {{ activeTab() }} data...</span>
+          </div>
+        }
 
         <!-- TAB 1: Full-Width Classes / Batches & Students List -->
         @if (activeTab() === 'units') {
@@ -480,8 +423,8 @@ interface LibraryTxItem {
                         <td><span class="mn-sa-status is-active">Enrolled</span></td>
                         <td>
                           <div class="mn-sa-action-row">
-                            <button type="button" class="mn-sa-btn-view" (click)="activeTab.set('attendance')">Attendance</button>
-                            <button type="button" class="mn-sa-btn-approve" (click)="activeTab.set('exams')">Exams &amp; Tests</button>
+                            <button type="button" class="mn-sa-btn-view" (click)="switchTab('attendance')">Attendance</button>
+                            <button type="button" class="mn-sa-btn-approve" (click)="switchTab('exams')">Exams &amp; Tests</button>
                           </div>
                         </td>
                       </tr>
@@ -2819,31 +2762,38 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   @Input() mode: EducationWorkspaceMode = 'admin';
   @Input() set initialTab(tab: 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | undefined) {
     if (tab) {
-      this.activeTab.set(tab);
+      this.switchTab(tab);
     }
   }
   @Input() set navSection(section: string | undefined) {
     if (!section) return;
     const s = section.toLowerCase();
-    if (s.includes('approv')) this.activeTab.set('approvals');
-    else if (s.includes('live')) this.activeTab.set('liveClasses');
-    else if (s.includes('work') || s.includes('task')) this.activeTab.set('tasks');
-    else if (s.includes('admis')) this.activeTab.set('admissions');
-    else if (s.includes('librar')) this.activeTab.set('library');
-    else if (s.includes('responsib') || s.includes('permission')) this.activeTab.set('responsibilities');
-    else if (s.includes('timetable') || s.includes('schedule')) this.activeTab.set('timetable');
-    else if (s.includes('assign') || s.includes('homework')) this.activeTab.set('assignments');
-    else if (s.includes('material') || s.includes('note')) this.activeTab.set('materials');
-    else if (s.includes('notice') || s.includes('announce')) this.activeTab.set('notices');
-    else if (s.includes('attend')) this.activeTab.set('attendance');
-    else if (s.includes('exam') || s.includes('test') || s.includes('result')) this.activeTab.set('exams');
-    else if (s.includes('fee') || s.includes('bill') || s.includes('pay')) this.activeTab.set('fees');
-    else if (s.includes('class') || s.includes('batch') || s.includes('semester') || s.includes('student') || s.includes('overview')) {
-      this.activeTab.set('units');
+    if (s.includes('approv')) this.switchTab('approvals');
+    else if (s.includes('live')) this.switchTab('liveClasses');
+    else if (s.includes('work') || s.includes('task')) this.switchTab('tasks');
+    else if (s.includes('admis')) this.switchTab('admissions');
+    else if (s.includes('librar')) this.switchTab('library');
+    else if (s.includes('responsib') || s.includes('permission')) this.switchTab('responsibilities');
+    else if (s.includes('timetable') || s.includes('schedule')) this.switchTab('timetable');
+    else if (s.includes('assign') || s.includes('homework')) this.switchTab('assignments');
+    else if (s.includes('material') || s.includes('note')) this.switchTab('materials');
+    else if (s.includes('notice') || s.includes('announce')) this.switchTab('notices');
+    else if (s.includes('attend')) this.switchTab('attendance');
+    else if (s.includes('exam') || s.includes('test') || s.includes('result')) this.switchTab('exams');
+    else if (s.includes('fee') || s.includes('bill') || s.includes('pay')) this.switchTab('fees');
+    else if (s.includes('overview') || s.includes('dashboard')) {
+      this.switchTab('overview');
+    } else if (s.includes('class') || s.includes('batch') || s.includes('semester') || s.includes('student')) {
+      this.switchTab('units');
     }
   }
 
-  readonly activeTab = signal<'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library'>('units');
+  readonly activeTab = signal<'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library'>('overview');
+  readonly isLoading = signal(false);
+  private initialized = false;
+  private readonly loadedTabs = new Set<string>();
+  private rosterLoaded = false;
+  private unitsLoaded = false;
   readonly activeModal = signal<'unit' | 'enroll' | 'attendance' | 'exam' | 'fee' | 'timetable' | 'assignment' | 'material' | 'notice' | 'approval' | 'parentLink' | 'liveClass' | 'task' | 'admission' | 'book' | 'issueBook' | null>(null);
   readonly overview = signal<EducationOverview>({
     unitsCount: 0,
@@ -3013,12 +2963,15 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    if (this.mode === 'accountant') {
-      this.activeTab.set('fees');
-    } else if (this.mode === 'staff') {
-      this.activeTab.set('notices');
+    this.initialized = true;
+    void this.loadTabData(this.activeTab(), true);
+  }
+
+  switchTab(tab: 'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library'): void {
+    this.activeTab.set(tab);
+    if (this.initialized) {
+      void this.loadTabData(tab);
     }
-    void this.loadAll();
   }
 
   ngOnDestroy(): void {
@@ -3282,66 +3235,180 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   }
 
   async loadAll(): Promise<void> {
+    await this.loadTabData(this.activeTab(), true);
+  }
+
+  private async ensureUnitsAndEnrollments(force = false): Promise<void> {
+    if (this.unitsLoaded && !force) return;
+    const [un, en] = await Promise.all([
+      firstValueFrom(this.http.get<AcademicUnit[]>(`${API_BASE_URL}/education/units`)),
+      firstValueFrom(this.http.get<Enrollment[]>(`${API_BASE_URL}/education/enrollments`)),
+    ]);
+    this.units.set(un ?? []);
+    this.enrollments.set(en ?? []);
+    this.unitsLoaded = true;
+  }
+
+  private async ensureRoster(force = false): Promise<void> {
+    if (this.isStudentOrParent || (this.rosterLoaded && !force)) return;
+    const roster = await firstValueFrom(
+      this.http.get<{ teachers: RosterMember[]; students: RosterMember[]; parents?: RosterMember[] }>(
+        `${API_BASE_URL}/education/roster`,
+      ),
+    );
+    this.teachers.set(roster.teachers ?? []);
+    this.students.set(roster.students ?? []);
+    this.parents.set(roster.parents ?? []);
+    this.rosterLoaded = true;
+  }
+
+  async loadTabData(
+    tab: 'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library',
+    force = false,
+  ): Promise<void> {
+    if (!force && this.loadedTabs.has(tab)) {
+      return;
+    }
+    this.isLoading.set(true);
     try {
-      const rosterPromise = !this.isStudentOrParent
-        ? firstValueFrom(this.http.get<{ teachers: RosterMember[]; students: RosterMember[]; parents?: RosterMember[] }>(`${API_BASE_URL}/education/roster`))
-        : Promise.resolve({ teachers: [], students: [], parents: [] });
+      const ovPromise =
+        force || !this.loadedTabs.size
+          ? firstValueFrom(this.http.get<EducationOverview>(`${API_BASE_URL}/education/overview`)).then((ov) =>
+              this.overview.set(ov),
+            )
+          : Promise.resolve();
 
-      const linksPromise = this.mode === 'admin' || this.mode === 'parent'
-        ? firstValueFrom(this.http.get<ParentLinkItem[]>(`${API_BASE_URL}/education/parent-links`))
-        : Promise.resolve([]);
+      let tabPromise: Promise<unknown> = Promise.resolve();
+      switch (tab) {
+        case 'overview':
+          tabPromise = Promise.resolve();
+          break;
+        case 'units':
+          tabPromise = Promise.all([
+            this.ensureUnitsAndEnrollments(force),
+            this.ensureRoster(force),
+            this.mode === 'admin' || this.mode === 'parent'
+              ? firstValueFrom(this.http.get<ParentLinkItem[]>(`${API_BASE_URL}/education/parent-links`)).then((links) =>
+                  this.parentLinks.set(links ?? []),
+                )
+              : Promise.resolve(),
+          ]);
+          break;
+        case 'attendance':
+          tabPromise = Promise.all([
+            this.ensureUnitsAndEnrollments(force),
+            this.ensureRoster(force),
+            firstValueFrom(this.http.get<AttendanceRec[]>(`${API_BASE_URL}/education/attendance`)).then((att) =>
+              this.attendanceList.set(att ?? []),
+            ),
+          ]);
+          break;
+        case 'exams':
+          tabPromise = Promise.all([
+            this.ensureUnitsAndEnrollments(force),
+            firstValueFrom(this.http.get<ExamItem[]>(`${API_BASE_URL}/education/exams`)).then((ex) =>
+              this.exams.set(ex ?? []),
+            ),
+            firstValueFrom(this.http.get<ExamResultItem[]>(`${API_BASE_URL}/education/my-results`)).then((res) =>
+              this.myResults.set(res ?? []),
+            ),
+          ]);
+          break;
+        case 'fees':
+          tabPromise = Promise.all([
+            this.ensureRoster(force),
+            firstValueFrom(this.http.get<FeeItem[]>(`${API_BASE_URL}/education/fees`)).then((fe) =>
+              this.fees.set(fe ?? []),
+            ),
+          ]);
+          break;
+        case 'timetable':
+          tabPromise = Promise.all([
+            this.ensureUnitsAndEnrollments(force),
+            firstValueFrom(this.http.get<TimetableItem[]>(`${API_BASE_URL}/education/timetable`)).then((tt) =>
+              this.timetable.set(tt ?? []),
+            ),
+          ]);
+          break;
+        case 'assignments':
+          tabPromise = Promise.all([
+            this.ensureUnitsAndEnrollments(force),
+            firstValueFrom(this.http.get<AssignmentItem[]>(`${API_BASE_URL}/education/assignments`)).then((asg) =>
+              this.assignments.set(asg ?? []),
+            ),
+          ]);
+          break;
+        case 'materials':
+          tabPromise = Promise.all([
+            this.ensureUnitsAndEnrollments(force),
+            firstValueFrom(this.http.get<StudyMaterialItem[]>(`${API_BASE_URL}/education/materials`)).then((mat) =>
+              this.materials.set(mat ?? []),
+            ),
+          ]);
+          break;
+        case 'notices':
+          tabPromise = firstValueFrom(this.http.get<EducationNoticeItem[]>(`${API_BASE_URL}/education/notices`)).then(
+            (nts) => this.notices.set(nts ?? []),
+          );
+          break;
+        case 'approvals':
+          tabPromise = firstValueFrom(this.http.get<ApprovalRequestItem[]>(`${API_BASE_URL}/education/approvals`)).then(
+            (apps) => this.approvals.set(apps ?? []),
+          );
+          break;
+        case 'responsibilities':
+          tabPromise = firstValueFrom(
+            this.http.get<{ matrix: ModuleResponsibilityRule[]; myProfile: RoleResponsibilitySummary }>(
+              `${API_BASE_URL}/education/responsibility-matrix`,
+            ),
+          ).then((matrixRes) => {
+            this.responsibilityMatrix.set(matrixRes?.matrix ?? []);
+            this.myResponsibilityProfile.set(matrixRes?.myProfile ?? null);
+          });
+          break;
+        case 'liveClasses':
+          tabPromise = Promise.all([
+            this.ensureUnitsAndEnrollments(force),
+            firstValueFrom(this.http.get<LiveClassItem[]>(`${API_BASE_URL}/education/live-classes`)).then((lcs) =>
+              this.liveClasses.set(lcs ?? []),
+            ),
+          ]);
+          break;
+        case 'tasks':
+          tabPromise = Promise.all([
+            this.ensureRoster(force),
+            firstValueFrom(this.http.get<WorkTaskItem[]>(`${API_BASE_URL}/education/tasks`)).then((tks) =>
+              this.workTasks.set(tks ?? []),
+            ),
+          ]);
+          break;
+        case 'admissions':
+          tabPromise =
+            this.mode === 'admin' || this.mode === 'staff'
+              ? firstValueFrom(this.http.get<AdmissionItem[]>(`${API_BASE_URL}/education/admissions`)).then((adms) =>
+                  this.admissions.set(adms ?? []),
+                )
+              : Promise.resolve();
+          break;
+        case 'library':
+          tabPromise = Promise.all([
+            this.ensureRoster(force),
+            firstValueFrom(this.http.get<LibraryBookItem[]>(`${API_BASE_URL}/education/library/books`)).then((bks) =>
+              this.libraryBooks.set(bks ?? []),
+            ),
+            firstValueFrom(this.http.get<LibraryTxItem[]>(`${API_BASE_URL}/education/library/transactions`)).then(
+              (txs) => this.libraryTransactions.set(txs ?? []),
+            ),
+          ]);
+          break;
+      }
 
-      const admPromise = this.mode === 'admin' || this.mode === 'staff'
-        ? firstValueFrom(this.http.get<AdmissionItem[]>(`${API_BASE_URL}/education/admissions`))
-        : Promise.resolve([]);
-
-      const [ov, roster, un, en, att, ex, myRes, fe, tt, asg, mat, nts, apps, matrixRes, links, tks, lcs, adms, bks, txs] = await Promise.all([
-        firstValueFrom(this.http.get<EducationOverview>(`${API_BASE_URL}/education/overview`)),
-        rosterPromise,
-        firstValueFrom(this.http.get<AcademicUnit[]>(`${API_BASE_URL}/education/units`)),
-        firstValueFrom(this.http.get<Enrollment[]>(`${API_BASE_URL}/education/enrollments`)),
-        firstValueFrom(this.http.get<AttendanceRec[]>(`${API_BASE_URL}/education/attendance`)),
-        firstValueFrom(this.http.get<ExamItem[]>(`${API_BASE_URL}/education/exams`)),
-        firstValueFrom(this.http.get<ExamResultItem[]>(`${API_BASE_URL}/education/my-results`)),
-        firstValueFrom(this.http.get<FeeItem[]>(`${API_BASE_URL}/education/fees`)),
-        firstValueFrom(this.http.get<TimetableItem[]>(`${API_BASE_URL}/education/timetable`)),
-        firstValueFrom(this.http.get<AssignmentItem[]>(`${API_BASE_URL}/education/assignments`)),
-        firstValueFrom(this.http.get<StudyMaterialItem[]>(`${API_BASE_URL}/education/materials`)),
-        firstValueFrom(this.http.get<EducationNoticeItem[]>(`${API_BASE_URL}/education/notices`)),
-        firstValueFrom(this.http.get<ApprovalRequestItem[]>(`${API_BASE_URL}/education/approvals`)),
-        firstValueFrom(this.http.get<{ matrix: ModuleResponsibilityRule[]; myProfile: RoleResponsibilitySummary }>(`${API_BASE_URL}/education/responsibility-matrix`)),
-        linksPromise,
-        firstValueFrom(this.http.get<WorkTaskItem[]>(`${API_BASE_URL}/education/tasks`)),
-        firstValueFrom(this.http.get<LiveClassItem[]>(`${API_BASE_URL}/education/live-classes`)),
-        admPromise,
-        firstValueFrom(this.http.get<LibraryBookItem[]>(`${API_BASE_URL}/education/library/books`)),
-        firstValueFrom(this.http.get<LibraryTxItem[]>(`${API_BASE_URL}/education/library/transactions`)),
-      ]);
-      this.overview.set(ov);
-      this.teachers.set(roster.teachers ?? []);
-      this.students.set(roster.students ?? []);
-      this.parents.set(roster.parents ?? []);
-      this.units.set(un ?? []);
-      this.enrollments.set(en ?? []);
-      this.attendanceList.set(att ?? []);
-      this.exams.set(ex ?? []);
-      this.myResults.set(myRes ?? []);
-      this.fees.set(fe ?? []);
-      this.timetable.set(tt ?? []);
-      this.assignments.set(asg ?? []);
-      this.materials.set(mat ?? []);
-      this.notices.set(nts ?? []);
-      this.approvals.set(apps ?? []);
-      this.responsibilityMatrix.set(matrixRes?.matrix ?? []);
-      this.myResponsibilityProfile.set(matrixRes?.myProfile ?? null);
-      this.parentLinks.set(links ?? []);
-      this.workTasks.set(tks ?? []);
-      this.liveClasses.set(lcs ?? []);
-      this.admissions.set(adms ?? []);
-      this.libraryBooks.set(bks ?? []);
-      this.libraryTransactions.set(txs ?? []);
+      await Promise.all([ovPromise, tabPromise]);
+      this.loadedTabs.add(tab);
     } catch (err) {
       this.toast.error(this.extractErr(err, 'Failed to load Education data.'));
+    } finally {
+      this.isLoading.set(false);
     }
   }
 

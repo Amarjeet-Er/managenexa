@@ -70,6 +70,44 @@ export interface SuperAdminOwnerItem {
   organizationStatus: string;
 }
 
+export interface SuperAdminPlatformUserItem {
+  id: string;
+  fullName: string;
+  email: string;
+  mobile?: string | null;
+  status: string;
+  isSuperAdmin: boolean;
+  emailVerified: boolean;
+  lastLoginAt?: string | null;
+  createdAt: string;
+  isOwner: boolean;
+  roles: string[];
+  primaryRole: string;
+  organizationId?: string | null;
+  orgCode?: string | null;
+  organizationName: string;
+  industry?: string | null;
+  institutionType?: string | null;
+  subType?: string | null;
+  organizationStatus?: string | null;
+  branchName?: string | null;
+  departmentName?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+}
+
+export interface SuperAdminPlatformUsersResponse {
+  total: number;
+  filteredCount: number;
+  users: SuperAdminPlatformUserItem[];
+  facets: {
+    roles: string[];
+    industries: string[];
+    organizations: Array<{ id: string; name: string }>;
+  };
+}
+
 export interface AuditLogItem {
   id: string;
   action: string;
@@ -163,6 +201,12 @@ export class PlatformDataService {
     educationOrganizations: 0,
   });
   private readonly ownersSignal = signal<SuperAdminOwnerItem[]>([]);
+  private readonly platformUsersSignal = signal<SuperAdminPlatformUserItem[]>([]);
+  private readonly platformUsersFacetsSignal = signal<{
+    roles: string[];
+    industries: string[];
+    organizations: Array<{ id: string; name: string }>;
+  }>({ roles: [], industries: [], organizations: [] });
   private readonly auditLogsSignal = signal<AuditLogItem[]>([]);
   private readonly permissionsSignal = signal<
     Array<{ id: string; key: string; module: string; description?: string | null }>
@@ -177,6 +221,8 @@ export class PlatformDataService {
   readonly users = this.usersSignal.asReadonly();
   readonly superAdminStats = this.superAdminStatsSignal.asReadonly();
   readonly owners = this.ownersSignal.asReadonly();
+  readonly platformUsers = this.platformUsersSignal.asReadonly();
+  readonly platformUsersFacets = this.platformUsersFacetsSignal.asReadonly();
   readonly auditLogs = this.auditLogsSignal.asReadonly();
   readonly permissions = this.permissionsSignal.asReadonly();
   readonly orgUsers = this.orgUsersSignal.asReadonly();
@@ -282,6 +328,7 @@ export class PlatformDataService {
     }
   }
 
+
   async loadOwnersFromApi(): Promise<void> {
     try {
       const items = await firstValueFrom(
@@ -309,6 +356,23 @@ export class PlatformDataService {
     }
   }
 
+  async loadAllPlatformUsersFromApi(): Promise<void> {
+    try {
+      const res = await firstValueFrom(
+        this.http.get<SuperAdminPlatformUsersResponse>(`${API_BASE_URL}/super-admin/users`, {
+          headers: this.authHeaders(),
+        }),
+      );
+      this.platformUsersSignal.set(res?.users ?? []);
+      this.platformUsersFacetsSignal.set(
+        res?.facets ?? { roles: [], industries: [], organizations: [] },
+      );
+    } catch {
+      /* ignore if unauthenticated */
+    }
+  }
+
+
   async loadAuditLogsFromApi(): Promise<void> {
     try {
       const items = await firstValueFrom(
@@ -321,6 +385,7 @@ export class PlatformDataService {
       /* ignore if unauthenticated */
     }
   }
+
 
   async loadPermissionsFromApi(): Promise<void> {
     try {
@@ -336,6 +401,7 @@ export class PlatformDataService {
       /* ignore if unauthenticated */
     }
   }
+
 
   // ── Owner / Tenant Live APIs ──────────────────────────────────────────────
 
@@ -429,6 +495,7 @@ export class PlatformDataService {
     }
   }
 
+
   async createOrgRoleApi(payload: {
     key: string;
     name: string;
@@ -480,6 +547,7 @@ export class PlatformDataService {
     }
   }
 
+
   async createBranchApi(payload: {
     name: string;
     code?: string;
@@ -526,6 +594,7 @@ export class PlatformDataService {
       /* ignore if unauthenticated */
     }
   }
+
 
   async createDepartmentApi(payload: {
     name: string;

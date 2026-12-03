@@ -19,7 +19,7 @@ import { RouterModule } from '@angular/router';
           </span>
           <h2 class="section-title">Completely Free. No Hidden Charges.</h2>
           <p class="section-subtitle">
-            ManageNexa is free for all organizations. Access every feature without any subscription fees or hidden costs.
+            ManageZio is free for all organizations. Access every feature without any subscription fees or hidden costs.
           </p>
         </div>
 

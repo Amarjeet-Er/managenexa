@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
@@ -40,7 +40,7 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
         <div class="mn-sa-card-head">
           <div>
             <h3>Organization Registrations &amp; Approvals</h3>
-            <p>Approve, reject (with reason), suspend, or activate organizations across ManageNexa.</p>
+            <p>Approve, reject (with reason), suspend, or activate organizations across ManageZio.</p>
           </div>
 
           <div class="mn-sa-controls">
@@ -48,10 +48,11 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
               type="search"
               class="mn-sa-input"
               [(ngModel)]="searchTerm"
+              (ngModelChange)="currentPage = 1"
               placeholder="Search org, owner, or email..."
               aria-label="Search organizations"
             />
-            <select class="mn-sa-select" [(ngModel)]="categoryFilter" aria-label="Filter by category">
+            <select class="mn-sa-select" [(ngModel)]="categoryFilter" (ngModelChange)="currentPage = 1" aria-label="Filter by category">
               <option value="all">All Categories</option>
               <option value="company">Company</option>
               <option value="business">Business</option>
@@ -60,7 +61,7 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
               <option value="hospital">Hospital</option>
               <option value="other">Other</option>
             </select>
-            <select class="mn-sa-select" [(ngModel)]="statusFilter" aria-label="Filter by status">
+            <select class="mn-sa-select" [(ngModel)]="statusFilter" (ngModelChange)="currentPage = 1" aria-label="Filter by status">
               <option value="all">All Statuses</option>
               <option value="Pending">Pending</option>
               <option value="Approved">Approved</option>
@@ -72,6 +73,12 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
 
         @if (feedbackMessage) {
           <div class="mn-sa-toast" role="status">{{ feedbackMessage }}</div>
+        }
+
+        @if (isLoading()) {
+          <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
+            <span>Loading organizations...</span>
+          </div>
         }
 
         <div class="mn-sa-table-wrap">
@@ -88,7 +95,7 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
               </tr>
             </thead>
             <tbody>
-              @for (org of filteredOrganizations; track org.id) {
+              @for (org of paginatedOrganizations; track org.id) {
                 <tr>
                   <td>
                     <div class="mn-sa-org-cell">
@@ -152,6 +159,36 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
             </tbody>
           </table>
         </div>
+
+        <div class="mn-sa-pagination">
+          <div class="mn-sa-page-info">
+            Showing {{ orgPageStart }}&ndash;{{ orgPageEnd }} of {{ filteredOrganizations.length }} organizations
+          </div>
+          <div class="mn-sa-page-controls">
+            <select
+              class="mn-sa-select"
+              style="height: 34px; padding: 0 10px;"
+              [(ngModel)]="pageSize"
+              (ngModelChange)="currentPage = 1"
+              aria-label="Organizations per page"
+            >
+              <option [ngValue]="10">10 / page</option>
+              <option [ngValue]="25">25 / page</option>
+              <option [ngValue]="50">50 / page</option>
+            </select>
+            <button type="button" class="mn-sa-page-btn" [disabled]="currentPage <= 1" (click)="currentPage = currentPage - 1">
+              Prev
+            </button>
+            @for (p of orgPageNumbers; track p) {
+              <button type="button" class="mn-sa-page-btn" [class.is-active]="currentPage === p" (click)="currentPage = p">
+                {{ p }}
+              </button>
+            }
+            <button type="button" class="mn-sa-page-btn" [disabled]="currentPage >= orgTotalPages" (click)="currentPage = currentPage + 1">
+              Next
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Rejection Reason Dialog -->
@@ -183,11 +220,45 @@ export class SuperAdminOrganizationsComponent implements OnInit {
   rejectingOrg: OrganizationRecord | null = null;
   rejectionReasonInput = '';
   feedbackMessage = '';
+  currentPage = 1;
+  pageSize = 10;
+  readonly isLoading = signal(false);
+
+  get orgTotalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredOrganizations.length / this.pageSize));
+  }
+
+  get paginatedOrganizations(): OrganizationRecord[] {
+    const page = Math.min(this.currentPage, this.orgTotalPages);
+    const start = (page - 1) * this.pageSize;
+    return this.filteredOrganizations.slice(start, start + this.pageSize);
+  }
+
+  get orgPageNumbers(): number[] {
+    return Array.from({ length: this.orgTotalPages }, (_, idx) => idx + 1);
+  }
+
+  get orgPageStart(): number {
+    return this.filteredOrganizations.length === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
+  }
+
+  get orgPageEnd(): number {
+    return Math.min(this.currentPage * this.pageSize, this.filteredOrganizations.length);
+  }
 
   constructor(readonly platformData: PlatformDataService) {}
 
   ngOnInit(): void {
-    void this.platformData.loadOrganizationsFromApi();
+    void this.loadOrganizations();
+  }
+
+  async loadOrganizations(): Promise<void> {
+    this.isLoading.set(true);
+    try {
+      await this.platformData.loadOrganizationsFromApi();
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 
   get allOrgs(): OrganizationRecord[] {
