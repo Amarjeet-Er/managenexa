@@ -23,26 +23,11 @@ interface FooterColumn {
           <!-- Column 1: Brand -->
           <div class="footer-brand">
             <a routerLink="/home" class="footer-logo" aria-label="ManageZio home">
-              <span class="footer-logo-mark" aria-hidden="true">
-                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="mnFooterBrandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#1E3A8A" />
-                      <stop offset="55%" stop-color="#2563EB" />
-                      <stop offset="100%" stop-color="#06B6D4" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="36" height="36" rx="10" fill="url(#mnFooterBrandGrad)" />
-                  <path
-                    d="M6.5 25V11L12.5 19L18.5 11V25M21 11.5H29.5L21 24.5H29.5"
-                    stroke="#FFFFFF"
-                    stroke-width="2.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-              <span class="footer-logo-text">Manage<span>Zio</span></span>
+              <img
+                src="assets/images/managezio-logo.png?v=5"
+                alt="ManageZio"
+                style="height: 46px; width: auto; max-width: 210px; object-fit: contain; background: #fff; padding: 6px 12px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.25);"
+              />
             </a>
             <p class="footer-tagline">One Platform. Every Organization. Complete Management.</p>
             <p class="footer-description">Simplifying operations for companies, schools, colleges, shops, hospitals, factories, and more — completely free.</p>
@@ -70,7 +55,7 @@ interface FooterColumn {
           <div class="footer-socials" aria-label="Social media links">
             <!-- LinkedIn -->
             <a
-              href="https://linkedin.com"
+              href="https://www.linkedin.com/in/managezio/"
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"
@@ -95,7 +80,7 @@ interface FooterColumn {
 
             <!-- Instagram -->
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/managezio/"
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"
@@ -120,7 +105,7 @@ interface FooterColumn {
 
             <!-- Facebook -->
             <a
-              href="https://facebook.com"
+              href="https://www.facebook.com/profile.php?id=61596886722382&amp;locale=hi_IN"
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"
@@ -143,7 +128,7 @@ interface FooterColumn {
 
             <!-- YouTube -->
             <a
-              href="https://youtube.com"
+              href="https://www.youtube.com/@codejazba"
               target="_blank"
               rel="noopener noreferrer"
               class="social-link"

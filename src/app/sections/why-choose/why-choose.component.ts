@@ -16,7 +16,7 @@ interface BenefitCard {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <section id="about" class="wc-section" aria-labelledby="wc-heading">
+    <section id="why-choose" class="wc-section" aria-labelledby="wc-heading">
       <div class="wc-container">
         <header class="wc-header">
           <span class="wc-badge">
@@ -219,7 +219,7 @@ export class WhyChooseComponent {
       title: 'All-in-One Platform',
       description: 'Everything you need in a single platform. No switching between tools.',
       icon: 'layers',
-      accentColor: '#2563EB',
+      accentColor: '#0077FF',
       softBg: 'rgba(37, 99, 235, 0.1)',
     },
     {
@@ -275,7 +275,7 @@ export class WhyChooseComponent {
       title: 'Secure User Experience',
       description: 'Enterprise-grade security protecting your data.',
       icon: 'lock',
-      accentColor: '#0F1B4C',
+      accentColor: '#071649',
       softBg: 'rgba(15, 27, 76, 0.08)',
     },
   ];

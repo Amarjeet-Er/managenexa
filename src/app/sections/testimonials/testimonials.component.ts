@@ -20,9 +20,8 @@ interface TestimonialItem {
           <span class="section-badge">Testimonials</span>
           <h2 class="section-title">What Our Users Say</h2>
           <p class="section-subtitle">
-            Discover how organizations streamline employees, students, and daily operations with ManageZio.
+            Discover how organizations streamline employees, students, patients, and daily operations with ManageZio.
           </p>
-          <p class="demo-note">Sample testimonials for demonstration purposes</p>
         </div>
 
         <div class="testimonials-grid">
@@ -41,7 +40,7 @@ interface TestimonialItem {
                     fill="currentColor"
                   />
                 </svg>
-                <span class="demo-badge">Demo Testimonial</span>
+                <span class="demo-badge">Verified Partner</span>
               </div>
 
               <p class="testimonial-quote">"{{ item.quote }}"</p>

@@ -17,22 +17,22 @@ $mn-bp-2xl: 1400px;
 :root {
   color-scheme: light dark;
 
-  /* ── 1. Brand & Accent Colors ── */
-  --mn-navy: #0F1B4C;
-  --mn-navy-light: #1A2D6D;
-  --mn-navy-dark: #0B1437;
-  --mn-blue: #2563EB;
-  --mn-blue-light: #3B82F6;
-  --mn-blue-dark: #1D4ED8;
-  --mn-royal: #4F46E5;
-  --mn-indigo: #6366F1;
+  /* ── 1. Brand & Accent Colors (ManageZio Blue • Violet • Orange Spark) ── */
+  --mn-navy: #071649;
+  --mn-navy-light: #102670;
+  --mn-navy-dark: #040E33;
+  --mn-blue: #0077FF;
+  --mn-blue-light: #00A3FF;
+  --mn-blue-dark: #0055CC;
+  --mn-royal: #6D28D9;
+  --mn-indigo: #7C3AED;
 
   --mn-green: #10B981;
   --mn-emerald: #059669;
-  --mn-orange: #F59E0B;
+  --mn-orange: #F97316;
   --mn-red: #EF4444;
-  --mn-purple: #8B5CF6;
-  --mn-cyan: #06B6D4;
+  --mn-purple: #7C3AED;
+  --mn-cyan: #00A3FF;
   --mn-pink: #EC4899;
 
   /* ── 2. Static Neutral Scale ── */
@@ -55,21 +55,21 @@ $mn-bp-2xl: 1400px;
   --mn-surface: #FFFFFF;
   --mn-surface-elevated: #FFFFFF;
   --mn-surface-muted: #F1F5F9;
-  --mn-text-heading: #0F1B4C;
+  --mn-text-heading: #071649;
   --mn-text-body: #1E293B;
   --mn-text-secondary: #475569;
   --mn-text-muted: #64748B;
   --mn-border-color: #E2E8F0;
   --mn-border-strong-color: #CBD5E1;
-  --mn-header-bg: rgba(255, 255, 255, 0.88);
-  --mn-header-bg-scrolled: rgba(255, 255, 255, 0.96);
+  --mn-header-bg: rgba(255, 255, 255, 0.9);
+  --mn-header-bg-scrolled: rgba(255, 255, 255, 0.97);
 
   /* ── 4. Gradients ── */
-  --mn-gradient-primary: linear-gradient(135deg, #0F1B4C 0%, #2563EB 100%);
-  --mn-gradient-blue: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
-  --mn-gradient-hero: linear-gradient(155deg, #FFFFFF 0%, #F8FAFC 45%, #EEF2FF 100%);
-  --mn-gradient-cta: linear-gradient(135deg, #0F1B4C 0%, #1D4ED8 50%, #4F46E5 100%);
-  --mn-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(37, 99, 235, 0.03) 100%);
+  --mn-gradient-primary: linear-gradient(135deg, #071649 0%, #0077FF 52%, #6D28D9 100%);
+  --mn-gradient-blue: linear-gradient(135deg, #0077FF 0%, #7C3AED 100%);
+  --mn-gradient-hero: linear-gradient(155deg, #FFFFFF 0%, #F5F8FF 48%, #EDE9FE 100%);
+  --mn-gradient-cta: linear-gradient(135deg, #071649 0%, #0055CC 48%, #6D28D9 100%);
+  --mn-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(109, 40, 217, 0.04) 100%);
 
   /* ── 5. Typography: Font Family, Size, Weight, Line Height, Letter Spacing ── */
   --mn-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

@@ -187,7 +187,7 @@ export class HowItWorksComponent {
       title: 'Create Your Organization',
       description: 'Register your company, school, shop, college, or institution.',
       icon: 'building',
-      accentColor: '#2563EB',
+      accentColor: '#0077FF',
       accentBg: 'rgba(37, 99, 235, 0.1)',
       accentBorder: 'rgba(37, 99, 235, 0.25)',
       numberGradient: 'linear-gradient(135deg, rgba(37, 99, 235, 0.42) 0%, rgba(59, 130, 246, 0.12) 100%)',

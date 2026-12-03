@@ -63,13 +63,16 @@ app-testimonials {
   }
 
   .testimonial-card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     background: var(--mn-surface);
-    border: var(--mn-bw-1) solid var(--mn-border-color);
-    border-radius: var(--mn-radius-xl);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-top: 3px solid var(--mn-blue);
+    border-radius: var(--mn-radius-xl, 18px);
     padding: var(--mn-p-card-lg);
-    box-shadow: var(--mn-shadow-card);
+    box-shadow: 0 10px 28px rgba(7, 22, 73, 0.06);
     transition:
       transform var(--mn-duration-slow) var(--mn-ease-spring),
       box-shadow var(--mn-duration-slow) ease,
@@ -78,10 +81,11 @@ app-testimonials {
 
   .testimonial-card:hover {
     transform: translateY(-6px);
-    border-color: var(--mn-border-color);
+    border-color: rgba(109, 40, 217, 0.35);
+    border-top-color: var(--mn-royal);
     box-shadow:
-      0 0 0 1px rgba(37, 99, 235, 0.06),
-      0 12px 28px rgba(15, 27, 76, 0.08);
+      0 20px 40px rgba(7, 22, 73, 0.12),
+      0 6px 16px rgba(109, 40, 217, 0.12);
   }
 
   .card-top-row {
@@ -93,9 +97,9 @@ app-testimonials {
   }
 
   .quote-icon {
-    width: 48px;
-    height: 48px;
-    color: rgba(59, 130, 246, 0.22);
+    width: 44px;
+    height: 44px;
+    color: rgba(109, 40, 217, 0.28);
     flex-shrink: 0;
   }
 

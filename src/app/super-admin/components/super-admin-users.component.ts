@@ -104,7 +104,7 @@ import {
 
       <div class="mn-sa-table-wrap">
         @if (isLoading()) {
-          <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #6D28D9; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
             <span>Loading platform users...</span>
           </div>
         }

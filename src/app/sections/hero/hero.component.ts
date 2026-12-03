@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 interface DashboardStat {
@@ -37,11 +37,20 @@ interface ActivityItem {
             <span>One Platform. Unlimited Possibilities.</span>
           </div>
 
-          <h1 class="mn-hero-title mn-fade mn-delay-2">Manage Everything. From One Powerful Platform.</h1>
+          <h1 class="mn-hero-title mn-fade mn-delay-2">
+            Manage Everything. From
+            <span class="mn-hero-gradient-text">One Powerful Platform.</span>
+          </h1>
+
+          <div class="mn-hero-rotator mn-fade mn-delay-2" aria-live="polite">
+            <span class="mn-rotator-dot" aria-hidden="true"></span>
+            <span>Built for:</span>
+            <strong class="mn-rotator-word">{{ rotatingOrgs[activeOrgIndex] }}</strong>
+          </div>
 
           <p class="mn-hero-desc mn-fade mn-delay-3">
-            ManageZio brings your entire organization together. Manage employees, students, customers, operations,
-            attendance, finance, and more &mdash; all from one intelligent platform.
+            ManageZio brings your entire organization together across Healthcare &amp; Hospital, Retail &amp; Commerce,
+            Education, Company, Factory, and Other organizations &mdash; all from one intelligent platform.
           </p>
 
           <div class="mn-hero-actions mn-fade mn-delay-4">
@@ -93,10 +102,17 @@ interface ActivityItem {
                   <div class="mn-dash-brand">
                     <span class="mn-dash-logo" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="none">
-                        <rect width="24" height="24" rx="6" fill="#2563EB" />
+                        <rect width="24" height="24" rx="6" fill="#0077FF" />
                         <path
-                          d="M5 17V7L9.5 13L14 7V17M14 7L19 17V7"
+                          d="M4.5 16.5V8L8.5 12.5L12.5 8V16.5"
                           stroke="#FFFFFF"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M14.5 8.5H19.5L14.5 16.5H19.5"
+                          stroke="#C4B5FD"
                           stroke-width="1.9"
                           stroke-linecap="round"
                           stroke-linejoin="round"
@@ -331,8 +347,8 @@ interface ActivityItem {
                         <svg viewBox="0 0 260 112" fill="none" class="mn-revenue-svg" aria-hidden="true">
                           <defs>
                             <linearGradient id="mnAreaFill" x1="0" y1="8" x2="0" y2="96" gradientUnits="userSpaceOnUse">
-                              <stop offset="0%" stop-color="#2563EB" stop-opacity="0.28" />
-                              <stop offset="100%" stop-color="#2563EB" stop-opacity="0.01" />
+                              <stop offset="0%" stop-color="#0077FF" stop-opacity="0.28" />
+                              <stop offset="100%" stop-color="#0077FF" stop-opacity="0.01" />
                             </linearGradient>
                           </defs>
 
@@ -351,18 +367,18 @@ interface ActivityItem {
                           <!-- Smooth Line -->
                           <path
                             d="M14 82 C 42 78, 52 64, 62 62 C 84 58, 92 68, 110 54 C 128 40, 140 44, 158 35 C 176 26, 188 28, 206 20 C 222 13, 236 14, 248 10"
-                            stroke="#2563EB"
+                            stroke="#0077FF"
                             stroke-width="2.4"
                             stroke-linecap="round"
                           />
 
                           <!-- Data Dots -->
-                          <circle cx="14" cy="82" r="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
-                          <circle cx="62" cy="62" r="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
-                          <circle cx="110" cy="54" r="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
-                          <circle cx="158" cy="35" r="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
-                          <circle cx="206" cy="20" r="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
-                          <circle cx="248" cy="10" r="3.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.8" />
+                          <circle cx="14" cy="82" r="3" fill="#FFFFFF" stroke="#0077FF" stroke-width="2" />
+                          <circle cx="62" cy="62" r="3" fill="#FFFFFF" stroke="#0077FF" stroke-width="2" />
+                          <circle cx="110" cy="54" r="3" fill="#FFFFFF" stroke="#0077FF" stroke-width="2" />
+                          <circle cx="158" cy="35" r="3" fill="#FFFFFF" stroke="#0077FF" stroke-width="2" />
+                          <circle cx="206" cy="20" r="3" fill="#FFFFFF" stroke="#0077FF" stroke-width="2" />
+                          <circle cx="248" cy="10" r="3.5" fill="#0077FF" stroke="#FFFFFF" stroke-width="1.8" />
                         </svg>
 
                         <div class="mn-chart-labels">
@@ -407,7 +423,28 @@ interface ActivityItem {
     </section>
   `,
 })
-export class HeroComponent {
+export class HeroComponent implements OnInit, OnDestroy {
+  readonly rotatingOrgs: string[] = [
+    'Healthcare & Hospital',
+    'Retail & Commerce',
+    'Education',
+    'Company',
+    'Factory',
+    'Other Organizations',
+  ];
+  activeOrgIndex = 0;
+  private rotateTimer?: ReturnType<typeof setInterval>;
+
+  ngOnInit(): void {
+    this.rotateTimer = setInterval(() => {
+      this.activeOrgIndex = (this.activeOrgIndex + 1) % this.rotatingOrgs.length;
+    }, 2400);
+  }
+
+  ngOnDestroy(): void {
+    if (this.rotateTimer) clearInterval(this.rotateTimer);
+  }
+
   readonly trustBadges: string[] = ['No complexity', 'One unified platform', 'Built for every organization'];
 
   readonly months: string[] = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
@@ -419,7 +456,7 @@ export class HeroComponent {
       trend: '+12.5%',
       trendType: 'up',
       iconBg: 'rgba(37, 99, 235, 0.1)',
-      iconColor: '#2563EB',
+      iconColor: '#0077FF',
       icon: 'people',
     },
     {
@@ -446,7 +483,7 @@ export class HeroComponent {
       trend: 'Live rate',
       trendType: 'info',
       iconBg: 'rgba(59, 130, 246, 0.12)',
-      iconColor: '#2563EB',
+      iconColor: '#0077FF',
       icon: 'chart',
     },
   ];
@@ -455,7 +492,7 @@ export class HeroComponent {
     {
       initials: 'SR',
       avatarBg: 'rgba(37, 99, 235, 0.12)',
-      avatarColor: '#2563EB',
+      avatarColor: '#0077FF',
       text: 'Payroll batch approved for 420 staff',
       time: '2 min ago',
     },
