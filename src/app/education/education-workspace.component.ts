@@ -3297,8 +3297,8 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
       const ovPromise =
         force || !this.loadedTabs.size
           ? firstValueFrom(this.http.get<EducationOverview>(`${API_BASE_URL}/education/overview`)).then((ov) =>
-              this.overview.set(ov),
-            )
+            this.overview.set(ov),
+          )
           : Promise.resolve();
 
       let tabPromise: Promise<unknown> = Promise.resolve();
@@ -3312,8 +3312,8 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
             this.ensureRoster(force),
             this.mode === 'admin' || this.mode === 'parent'
               ? firstValueFrom(this.http.get<ParentLinkItem[]>(`${API_BASE_URL}/education/parent-links`)).then((links) =>
-                  this.parentLinks.set(links ?? []),
-                )
+                this.parentLinks.set(links ?? []),
+              )
               : Promise.resolve(),
           ]);
           break;
@@ -3409,8 +3409,8 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
           tabPromise =
             this.mode === 'admin' || this.mode === 'staff'
               ? firstValueFrom(this.http.get<AdmissionItem[]>(`${API_BASE_URL}/education/admissions`)).then((adms) =>
-                  this.admissions.set(adms ?? []),
-                )
+                this.admissions.set(adms ?? []),
+              )
               : Promise.resolve();
           break;
         case 'library':
