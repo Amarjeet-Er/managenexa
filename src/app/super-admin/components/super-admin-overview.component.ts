@@ -6,6 +6,7 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { SuperAdminAuditComponent } from './super-admin-audit.component';
 import { SuperAdminEducationComponent } from './super-admin-education.component';
+import { SuperAdminMessagesComponent } from './super-admin-messages.component';
 import { SuperAdminModulesComponent } from './super-admin-modules.component';
 import { SuperAdminOrganizationsComponent } from './super-admin-organizations.component';
 import { SuperAdminSettingsComponent } from './super-admin-settings.component';
@@ -16,6 +17,7 @@ export const SUPER_ADMIN_NAV_ITEMS = [
   'Organizations',
   'Education Hub',
   'Users & Roles',
+  'Contact Messages',
   'Modules & Permissions',
   'Platform Settings',
   'System & Audit Logs',
@@ -29,6 +31,7 @@ export const SUPER_ADMIN_NAV_ITEMS = [
     SuperAdminOrganizationsComponent,
     SuperAdminEducationComponent,
     SuperAdminUsersComponent,
+    SuperAdminMessagesComponent,
     SuperAdminModulesComponent,
     SuperAdminSettingsComponent,
     SuperAdminAuditComponent,
@@ -185,6 +188,10 @@ export const SUPER_ADMIN_NAV_ITEMS = [
 
       @if (activeSection === 'Users & Roles') {
         <app-super-admin-users />
+      }
+
+      @if (activeSection === 'Contact Messages') {
+        <app-super-admin-messages />
       }
 
       @if (activeSection === 'Modules & Permissions') {
