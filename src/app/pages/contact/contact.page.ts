@@ -1,9 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import type { OnDestroy } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { NgForm } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+
+import { API_ENDPOINTS } from '../../core/api-endpoints';
+import { ToastService } from '../../shared/services/toast.service';
 
 interface ContactInfoItem {
   title: string;
@@ -168,47 +172,7 @@ interface ContactFormModel {
           <!-- Right Column: Interactive Contact Form -->
           <div class="mn-contact-form-col">
             <div class="mn-contact-form-card">
-              @if (isSubmitted) {
-                <div class="mn-success-banner" role="status" aria-live="polite">
-                  <div class="mn-success-icon" aria-hidden="true">
-                    <svg
-                      width="28"
-                      height="28"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.3"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <polyline points="8 12.5 11 15.5 16.5 9.5" />
-                    </svg>
-                  </div>
-                  <h2 class="mn-success-title">Message Sent Successfully</h2>
-                  <p class="mn-success-message">
-                    Thank you! Your message has been received. Our team will respond shortly.
-                  </p>
-                  <button type="button" class="mn-btn-secondary" (click)="resetForm()">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                      <path d="M3 3v5h5" />
-                    </svg>
-                    Send Another Message
-                  </button>
-                </div>
-              } @else {
-                <div class="mn-form-header">
+              <div class="mn-form-header">
                   <h2 class="mn-form-title">Send Us a Message</h2>
                   <p class="mn-form-subtitle">
                     Tell us about your organization and requirements &mdash; our team will reply within 24 hours.
@@ -230,9 +194,9 @@ interface ContactFormModel {
                         required
                         [(ngModel)]="formModel.fullName"
                         #fullNameCtrl="ngModel"
-                        [class.is-invalid]="fullNameCtrl.invalid && (fullNameCtrl.touched || submittedAttempt)"
+                        [class.is-invalid]="fullNameCtrl.invalid && (fullNameCtrl.touched || submittedAttempt())"
                       />
-                      @if (fullNameCtrl.invalid && (fullNameCtrl.touched || submittedAttempt)) {
+                      @if (fullNameCtrl.invalid && (fullNameCtrl.touched || submittedAttempt())) {
                         <p class="mn-field-error" role="alert">Please enter your full name.</p>
                       }
                     </div>
@@ -251,9 +215,9 @@ interface ContactFormModel {
                         email
                         [(ngModel)]="formModel.workEmail"
                         #workEmailCtrl="ngModel"
-                        [class.is-invalid]="workEmailCtrl.invalid && (workEmailCtrl.touched || submittedAttempt)"
+                        [class.is-invalid]="workEmailCtrl.invalid && (workEmailCtrl.touched || submittedAttempt())"
                       />
-                      @if (workEmailCtrl.invalid && (workEmailCtrl.touched || submittedAttempt)) {
+                      @if (workEmailCtrl.invalid && (workEmailCtrl.touched || submittedAttempt())) {
                         <p class="mn-field-error" role="alert">
                           @if (workEmailCtrl.errors?.['required']) {
                             Please enter your work email address.
@@ -279,9 +243,9 @@ interface ContactFormModel {
                         required
                         [(ngModel)]="formModel.organizationName"
                         #orgNameCtrl="ngModel"
-                        [class.is-invalid]="orgNameCtrl.invalid && (orgNameCtrl.touched || submittedAttempt)"
+                        [class.is-invalid]="orgNameCtrl.invalid && (orgNameCtrl.touched || submittedAttempt())"
                       />
-                      @if (orgNameCtrl.invalid && (orgNameCtrl.touched || submittedAttempt)) {
+                      @if (orgNameCtrl.invalid && (orgNameCtrl.touched || submittedAttempt())) {
                         <p class="mn-field-error" role="alert">Please enter your organization name.</p>
                       }
                     </div>
@@ -326,17 +290,21 @@ interface ContactFormModel {
                       required
                       [(ngModel)]="formModel.message"
                       #messageCtrl="ngModel"
-                      [class.is-invalid]="messageCtrl.invalid && (messageCtrl.touched || submittedAttempt)"
+                      [class.is-invalid]="messageCtrl.invalid && (messageCtrl.touched || submittedAttempt())"
                     ></textarea>
-                    @if (messageCtrl.invalid && (messageCtrl.touched || submittedAttempt)) {
+                    @if (messageCtrl.invalid && (messageCtrl.touched || submittedAttempt())) {
                       <p class="mn-field-error" role="alert">Please include a brief message.</p>
                     }
                   </div>
 
-                  <button type="submit" class="mn-submit-btn" [disabled]="isSubmitting">
-                    @if (isSubmitting) {
+                  @if (errorMessage()) {
+                    <p class="mn-field-error" role="alert">{{ errorMessage() }}</p>
+                  }
+
+                  <button type="submit" class="mn-submit-btn" [disabled]="isSubmitting()">
+                    @if (isSubmitting()) {
                       <span class="mn-spinner" aria-hidden="true"></span>
-                      <span>Sending Message...</span>
+                      <span>Sending Message</span>
                     } @else {
                       <span>Send Message</span>
                       <svg
@@ -356,7 +324,6 @@ interface ContactFormModel {
                     }
                   </button>
                 </form>
-              }
             </div>
           </div>
         </div>
@@ -365,7 +332,7 @@ interface ContactFormModel {
     </section>
   `,
 })
-export class ContactPage implements OnDestroy {
+export class ContactPage {
   readonly onboardingPoints: string[] = [
     'Tailored modules for Healthcare, Retail, Education, Company & Factory',
     'Multi-branch & role setup completed in under 10 minutes',
@@ -403,39 +370,50 @@ export class ContactPage implements OnDestroy {
   ];
 
   formModel: ContactFormModel = this.createEmptyModel();
-  isSubmitting = false;
-  isSubmitted = false;
-  submittedAttempt = false;
+  readonly isSubmitting = signal(false);
+  readonly submittedAttempt = signal(false);
+  readonly errorMessage = signal('');
 
-  private submitTimer: ReturnType<typeof setTimeout> | null = null;
+  constructor(
+    private readonly http: HttpClient,
+    private readonly toast: ToastService,
+  ) { }
 
-  onSubmit(form: NgForm): void {
-    this.submittedAttempt = true;
+  async onSubmit(form: NgForm): Promise<void> {
+    this.submittedAttempt.set(true);
+    this.errorMessage.set('');
 
-    if (form.invalid || this.isSubmitting) {
+    if (form.invalid || this.isSubmitting()) {
       return;
     }
 
-    this.isSubmitting = true;
-    this.submitTimer = setTimeout(() => {
-      this.isSubmitting = false;
-      this.isSubmitted = true;
-      this.submittedAttempt = false;
-      this.submitTimer = null;
-    }, 550);
-  }
-
-  resetForm(): void {
-    this.formModel = this.createEmptyModel();
-    this.isSubmitted = false;
-    this.isSubmitting = false;
-    this.submittedAttempt = false;
-  }
-
-  ngOnDestroy(): void {
-    if (this.submitTimer !== null) {
-      clearTimeout(this.submitTimer);
-      this.submitTimer = null;
+    this.isSubmitting.set(true);
+    try {
+      await firstValueFrom(
+        this.http.post(API_ENDPOINTS.contact, {
+          fullName: this.formModel.fullName.trim(),
+          workEmail: this.formModel.workEmail.trim(),
+          organizationName: this.formModel.organizationName.trim() || undefined,
+          organizationType: this.formModel.organizationType || undefined,
+          subject: this.formModel.subject.trim() || 'General Inquiry',
+          message: this.formModel.message.trim(),
+        }),
+      );
+      this.formModel = this.createEmptyModel();
+      form.resetForm(this.formModel);
+      this.submittedAttempt.set(false);
+      this.toast.success('Your message has been sent to our Super Admin team.', 'Message Sent');
+    } catch (err) {
+      const msg =
+        err instanceof HttpErrorResponse && err.error?.message
+          ? Array.isArray(err.error.message)
+            ? err.error.message.join(', ')
+            : String(err.error.message)
+          : 'Could not send message. Please try again.';
+      this.errorMessage.set(msg);
+      this.toast.error(msg, 'Submission Failed');
+    } finally {
+      this.isSubmitting.set(false);
     }
   }
 

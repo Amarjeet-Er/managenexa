@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../auth/services/auth.service';
 import { API_BASE_URL } from '../core/api-endpoints';
 import { ToastService } from '../shared/services/toast.service';
+import { LiveClassroomModalComponent, LiveRoomJoinInfo } from './live-classroom-modal.component';
 
 export type EducationWorkspaceMode = 'admin' | 'teacher' | 'student' | 'parent' | 'accountant' | 'staff';
 
@@ -286,7 +287,7 @@ interface LibraryTxItem {
 @Component({
   selector: 'app-education-workspace',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LiveClassroomModalComponent],
   template: `
     @if (authService.currentUser(); as user) {
       <div class="mn-sa-workspace">
@@ -2225,8 +2226,8 @@ interface LibraryTxItem {
           <div class="mn-sa-card">
             <div class="mn-sa-card-head">
               <div>
-                <h3>Live Classes &amp; Virtual Classroom ({{ liveClasses().length }})</h3>
-                <p>Supports Jitsi, Zoom, Google Meet, and WebRTC with real meeting URLs.</p>
+                <h3>Live Classes ({{ liveClasses().length }})</h3>
+                <p>Live classroom between Host (Teacher) and enrolled Students — with auto-recording &amp; playback.</p>
               </div>
               @if (canManageAcademics) {
                 <button type="button" class="mn-sa-save-btn" (click)="openModal('liveClass')">
@@ -2241,7 +2242,7 @@ interface LibraryTxItem {
                     <th>Session &amp; Subject</th>
                     <th>{{ unitSingularLabel }}</th>
                     <th>Schedule</th>
-                    <th>Provider &amp; Status</th>
+                    <th>Room &amp; Status</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -2251,14 +2252,14 @@ interface LibraryTxItem {
                       <td>
                         <div class="mn-sa-org-cell">
                           <strong>{{ lc.title }}</strong>
-                          <span>{{ lc.subject }} &bull; {{ lc.teacher.fullName }}</span>
+                          <span>{{ lc.subject }} &bull; Host: {{ lc.teacher.fullName }}</span>
                         </div>
                       </td>
                       <td>{{ lc.academicUnit.name }}</td>
                       <td>{{ lc.scheduledDate }} &bull; {{ lc.startTime }} ({{ lc.durationMinutes }}m)</td>
                       <td>
                         <div class="mn-sa-org-cell">
-                          <span class="mn-sa-cat-badge">{{ lc.provider }}</span>
+                          <span class="mn-sa-cat-badge">Live Class</span>
                           <span class="mn-sa-status" [class.is-active]="lc.status === 'LIVE'" [class.is-pending]="lc.status === 'SCHEDULED'" [class.is-rejected]="lc.status === 'CANCELLED'">
                             {{ lc.status }}
                           </span>
@@ -2276,7 +2277,9 @@ interface LibraryTxItem {
                             }
                           }
                           @if (lc.recordingUrl) {
-                            <a [href]="lc.recordingUrl" target="_blank" rel="noopener" class="mn-sa-btn-view">Recording</a>
+                            <button type="button" class="mn-sa-btn-approve" (click)="watchRecording(lc)">
+                              Watch Recording
+                            </button>
                           }
                           @if (canManageAcademics) {
                             @if (lc.status === 'SCHEDULED') {
@@ -2553,13 +2556,8 @@ interface LibraryTxItem {
                     </select>
                   </div>
                   <div class="mn-sa-field">
-                    <label for="lc-prov">Provider</label>
-                    <select id="lc-prov" name="lcProvider" [(ngModel)]="lcProvider" class="mn-sa-select">
-                      <option value="JITSI">Jitsi Meet (Built-in Room)</option>
-                      <option value="ZOOM">Zoom</option>
-                      <option value="GOOGLE_MEET">Google Meet</option>
-                      <option value="WEBRTC">Custom WebRTC</option>
-                    </select>
+                    <label for="lc-dur">Duration (Minutes)</label>
+                    <input id="lc-dur" name="lcDuration" type="number" min="10" [(ngModel)]="lcDuration" class="mn-sa-input" />
                   </div>
                   <div class="mn-sa-field">
                     <label for="lc-title">Session Title</label>
@@ -2578,15 +2576,39 @@ interface LibraryTxItem {
                     <input id="lc-time" name="lcStartTime" type="time" [(ngModel)]="lcStartTime" class="mn-sa-input" />
                   </div>
                 </div>
-                <div class="mn-sa-field">
-                  <label for="lc-url">Meeting URL {{ lcProvider === 'JITSI' ? '(Optional - auto-generated if empty)' : '(Required)' }}</label>
-                  <input id="lc-url" name="lcUrl" [(ngModel)]="lcUrl" class="mn-sa-input" placeholder="https://..." />
-                </div>
+                <p class="mn-sa-muted-lbl" style="margin: 8px 0 0;">
+                  Host: <strong>You (Teacher ID)</strong> &bull; Enrolled students join directly inside ManageZio without any external link.
+                </p>
                 <div class="mn-sa-modal-actions">
                   <button type="button" class="mn-sa-btn-view" (click)="closeModal()">Cancel</button>
                   <button type="submit" class="mn-sa-save-btn">Schedule Session</button>
                 </div>
               </form>
+            </div>
+          </div>
+        }
+
+        @if (activeLiveRoom(); as liveRoom) {
+          <app-live-classroom-modal [room]="liveRoom" (closed)="onLiveRoomClosed($event)" />
+        }
+
+        @if (recordingPlayer(); as rec) {
+          <div class="mn-sa-modal-backdrop" role="dialog" aria-modal="true" (click)="closeRecordingPlayer()">
+            <div class="mn-sa-modal" style="max-width: 820px;" (click)="$event.stopPropagation()">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+                <div>
+                  <h3 style="margin: 0;">{{ rec.title }}</h3>
+                  <span class="mn-sa-muted-lbl">{{ rec.subject }} &bull; Host: {{ rec.teacherName }}</span>
+                </div>
+                <button type="button" class="mn-sa-btn-view" (click)="closeRecordingPlayer()">Close</button>
+              </div>
+              <video
+                [src]="rec.url"
+                controls
+                autoplay
+                playsinline
+                style="width: 100%; max-height: 70vh; border-radius: 12px; background: #000;"
+              ></video>
             </div>
           </div>
         }
@@ -2812,6 +2834,8 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   readonly myResponsibilityProfile = signal<RoleResponsibilitySummary | null>(null);
   readonly workTasks = signal<WorkTaskItem[]>([]);
   readonly liveClasses = signal<LiveClassItem[]>([]);
+  readonly activeLiveRoom = signal<LiveRoomJoinInfo | null>(null);
+  readonly recordingPlayer = signal<{ title: string; subject: string; teacherName: string; url: string } | null>(null);
   readonly admissions = signal<AdmissionItem[]>([]);
   readonly libraryBooks = signal<LibraryBookItem[]>([]);
   readonly libraryTransactions = signal<LibraryTxItem[]>([]);
@@ -2887,12 +2911,11 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   linkStudentId = '';
   taskStatusFilter = 'ALL';
   lcUnitId = '';
-  lcProvider: 'JITSI' | 'ZOOM' | 'GOOGLE_MEET' | 'WEBRTC' = 'JITSI';
+  lcDuration = 60;
   lcTitle = '';
   lcSubject = '';
   lcDate = new Date().toISOString().slice(0, 10);
   lcStartTime = '10:00';
-  lcUrl = '';
   tkAssignedToId = '';
   tkCategory = 'ADMINISTRATIVE';
   tkPriority = 'MEDIUM';
@@ -4429,12 +4452,59 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
     }
     try {
       const res = await firstValueFrom(
-        this.http.get<{ meetingUrl: string }>(`${API_BASE_URL}/education/live-classes/${lc.id}/join`),
+        this.http.get<Partial<LiveRoomJoinInfo>>(`${API_BASE_URL}/education/live-classes/${lc.id}/join`),
       );
-      window.open(res.meetingUrl, '_blank', 'noopener');
+      const currentUser = this.authService.currentUser();
+      const myUserId = res.myUserId || currentUser?.id || '';
+      const hostUserId = res.hostUserId || lc.teacher.id;
+      this.activeLiveRoom.set({
+        roomId: res.roomId || lc.id,
+        hostUserId,
+        isHost: res.isHost ?? (myUserId === hostUserId),
+        myUserId,
+        myName: res.myName || currentUser?.name || currentUser?.email || 'User',
+        status: res.status || lc.status,
+        startedAt: res.startedAt ?? null,
+        endsAt: res.endsAt ?? null,
+        durationMinutes: res.durationMinutes ?? lc.durationMinutes ?? 60,
+        title: res.title || lc.title,
+        subject: res.subject || lc.subject,
+        teacher: res.teacher || lc.teacher,
+        academicUnit: res.academicUnit || lc.academicUnit,
+      });
     } catch (err) {
       this.toast.error(this.extractErr(err, 'Cannot join live class yet.'));
     }
+  }
+
+  async onLiveRoomClosed(_event: { ended?: boolean }): Promise<void> {
+    this.activeLiveRoom.set(null);
+    await this.loadAll();
+  }
+
+  async watchRecording(lc: LiveClassItem): Promise<void> {
+    try {
+      const blob = await firstValueFrom(
+        this.http.get(`${API_BASE_URL}/education/live-classes/${lc.id}/recording`, { responseType: 'blob' }),
+      );
+      const url = URL.createObjectURL(blob);
+      this.recordingPlayer.set({
+        title: lc.title,
+        subject: lc.subject,
+        teacherName: lc.teacher.fullName,
+        url,
+      });
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Recorded video is not available yet.'));
+    }
+  }
+
+  closeRecordingPlayer(): void {
+    const current = this.recordingPlayer();
+    if (current?.url) {
+      URL.revokeObjectURL(current.url);
+    }
+    this.recordingPlayer.set(null);
   }
 
   async createLiveClass(): Promise<void> {
@@ -4457,16 +4527,17 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
           academicUnitId: this.lcUnitId,
           title: this.lcTitle.trim(),
           subject: this.lcSubject.trim(),
-          provider: this.lcProvider,
-          ...(this.lcUrl.trim() ? { meetingUrl: this.lcUrl.trim() } : {}),
+          provider: 'WEBRTC',
+          meetingUrl: 'in-app://managezio-classroom',
           scheduledDate: this.lcDate,
           startTime: this.lcStartTime,
+          durationMinutes: Number(this.lcDuration) || 60,
         }),
       );
-      this.toast.success('Live class scheduled.');
+      this.toast.success('In-app live class scheduled.');
       this.lcTitle = '';
       this.lcSubject = '';
-      this.lcUrl = '';
+      this.lcDuration = 60;
       this.closeModal();
       await this.loadAll();
     } catch (err) {

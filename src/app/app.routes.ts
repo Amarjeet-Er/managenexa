@@ -8,51 +8,63 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    canActivate: [guestGuard],
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
     path: 'home',
+    canActivate: [guestGuard],
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
     path: 'solutions',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/solutions/solutions.page').then((m) => m.SolutionsPage),
   },
   {
     path: 'industries',
+    canActivate: [guestGuard],
     loadComponent: () => import('./sections/industries/industries.component').then((m) => m.IndustriesComponent),
   },
   {
     path: 'features',
+    canActivate: [guestGuard],
     loadComponent: () => import('./sections/features/features.component').then((m) => m.FeaturesComponent),
   },
   {
     path: 'how-it-works',
+    canActivate: [guestGuard],
     loadComponent: () => import('./sections/how-it-works/how-it-works.component').then((m) => m.HowItWorksComponent),
   },
   {
     path: 'dashboard',
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./sections/dashboard-preview/dashboard-preview.component').then((m) => m.DashboardPreviewComponent),
   },
   {
     path: 'pricing',
+    canActivate: [guestGuard],
     loadComponent: () => import('./sections/pricing/pricing.component').then((m) => m.PricingComponent),
   },
   {
     path: 'about',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage),
   },
   {
     path: 'testimonials',
+    canActivate: [guestGuard],
     loadComponent: () => import('./sections/testimonials/testimonials.component').then((m) => m.TestimonialsComponent),
   },
   {
     path: 'faq',
+    canActivate: [guestGuard],
     loadComponent: () => import('./sections/faq/faq.component').then((m) => m.FaqComponent),
   },
   {
     path: 'contact',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/contact/contact.page').then((m) => m.ContactPage),
   },
 

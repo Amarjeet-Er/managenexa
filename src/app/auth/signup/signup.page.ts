@@ -184,7 +184,12 @@ import { AuthService } from '../services/auth.service';
             }
 
             <button type="submit" class="mn-auth-submit" [disabled]="isSubmitting() || !acceptTerms">
-              {{ isSubmitting() ? 'Registering...' : 'Register Organization (Owner)' }}
+              @if (isSubmitting()) {
+                <span class="mn-auth-spinner" aria-hidden="true"></span>
+                <span>Registering</span>
+              } @else {
+                <span>Register Organization</span>
+              }
             </button>
           </form>
 

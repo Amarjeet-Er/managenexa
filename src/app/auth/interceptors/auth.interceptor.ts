@@ -3,13 +3,16 @@ import {
   HttpErrorResponse,
   HttpInterceptorFn,
 } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { Injector, inject } from '@angular/core';
+import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
 
 import { API_BASE_URL, API_ENDPOINTS } from '../../core/api-endpoints';
+import { AuthService } from '../services/auth.service';
 
 const ACCESS_TOKEN_KEY = 'managenexa_access_token';
 const REFRESH_TOKEN_KEY = 'managenexa_refresh_token';
+
+let refreshInFlight$: Observable<{ accessToken: string; refreshToken: string }> | null = null;
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(API_BASE_URL)) {
@@ -32,6 +35,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       : req;
 
   const http = inject(HttpClient);
+  const injector = inject(Injector);
 
   return next(authedReq).pipe(
     catchError((err: unknown) => {
@@ -42,24 +46,39 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         typeof localStorage !== 'undefined'
       ) {
         const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-        if (refreshToken) {
-          return http
+        if (!refreshToken) {
+          injector.get(AuthService).handleSessionExpired();
+          return throwError(() => err);
+        }
+
+        if (!refreshInFlight$) {
+          refreshInFlight$ = http
             .post<{ accessToken: string; refreshToken: string }>(
               API_ENDPOINTS.auth.refresh,
               { refreshToken },
             )
             .pipe(
-              switchMap((res) => {
-                localStorage.setItem(ACCESS_TOKEN_KEY, res.accessToken);
-                localStorage.setItem(REFRESH_TOKEN_KEY, res.refreshToken);
-                const retried = req.clone({
-                  setHeaders: { Authorization: `Bearer ${res.accessToken}` },
-                });
-                return next(retried);
+              shareReplay(1),
+              finalize(() => {
+                refreshInFlight$ = null;
               }),
-              catchError((refreshErr) => throwError(() => refreshErr)),
             );
         }
+
+        return refreshInFlight$.pipe(
+          switchMap((res) => {
+            localStorage.setItem(ACCESS_TOKEN_KEY, res.accessToken);
+            localStorage.setItem(REFRESH_TOKEN_KEY, res.refreshToken);
+            const retried = req.clone({
+              setHeaders: { Authorization: `Bearer ${res.accessToken}` },
+            });
+            return next(retried);
+          }),
+          catchError((refreshErr) => {
+            injector.get(AuthService).handleSessionExpired();
+            return throwError(() => refreshErr);
+          }),
+        );
       }
       return throwError(() => err);
     }),

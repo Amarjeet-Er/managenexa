@@ -70,6 +70,29 @@ app-forgot-password-page {
     }
   }
 
+  .mn-auth-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .mn-auth-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: mnAuthSpin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes mnAuthSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   .mn-auth-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

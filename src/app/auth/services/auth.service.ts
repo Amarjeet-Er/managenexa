@@ -118,7 +118,26 @@ export class AuthService {
     private readonly router: Router,
     private readonly platformData: PlatformDataService,
     private readonly toast: ToastService,
-  ) {}
+  ) {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event: StorageEvent) => {
+        if (
+          event.key === SESSION_STORAGE_KEY ||
+          event.key === ACCESS_TOKEN_KEY ||
+          event.key === null
+        ) {
+          const updatedUser = this.loadStoredUser();
+          const hasToken = !!this.getAccessToken();
+          if (!updatedUser || !hasToken) {
+            this.currentUserSignal.set(null);
+            this.dashboardConfigSignal.set(null);
+          } else {
+            this.currentUserSignal.set(updatedUser);
+          }
+        }
+      });
+    }
+  }
 
   isAuthenticated(): boolean {
     return this.currentUserSignal() !== null && !!this.getAccessToken();
@@ -399,14 +418,39 @@ export class AuthService {
       ).catch(() => undefined);
     }
 
+    this.clearAuthStorage();
+    this.toast.info('You have been logged out.', 'Signed Out');
+    void this.router.navigate(['/login']);
+  }
+
+  handleSessionExpired(): void {
+    const hadSession =
+      this.currentUserSignal() !== null ||
+      !!this.getAccessToken() ||
+      (typeof localStorage !== 'undefined' && !!localStorage.getItem(REFRESH_TOKEN_KEY));
+
+    this.clearAuthStorage();
+    if (hadSession) {
+      this.toast.warning('Your session has expired. Please login again.', 'Session Expired');
+    }
+    if (!this.router.url.startsWith('/login')) {
+      void this.router.navigate(['/login']);
+    }
+  }
+
+  private clearAuthStorage(): void {
     this.currentUserSignal.set(null);
+    this.dashboardConfigSignal.set(null);
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       localStorage.removeItem(ACCESS_TOKEN_KEY);
       localStorage.removeItem(REFRESH_TOKEN_KEY);
     }
-    this.toast.info('You have been logged out.', 'Signed Out');
-    void this.router.navigate(['/login']);
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+      sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+    }
   }
 
   private mapBackendUser(backendUser: BackendLoginResponse['user']): AuthUser {

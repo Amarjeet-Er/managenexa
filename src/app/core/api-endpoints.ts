@@ -48,7 +48,10 @@ export const API_ENDPOINTS = {
     organizationById: (orgId: string) => `${API_BASE_URL}/super-admin/organizations/${orgId}`,
     organizationAction: (orgId: string, action: 'approve' | 'reject' | 'suspend' | 'activate') =>
       `${API_BASE_URL}/super-admin/organizations/${orgId}/${action}`,
+    contactMessages: `${API_BASE_URL}/super-admin/contact-messages`,
+    contactMessageStatus: (id: string) => `${API_BASE_URL}/super-admin/contact-messages/${id}/status`,
   },
+  contact: `${API_BASE_URL}/contact`,
   auditLogs: `${API_BASE_URL}/audit-logs`,
   notifications: `${API_BASE_URL}/notifications`,
   education: {
