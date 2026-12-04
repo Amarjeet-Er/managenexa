@@ -51,24 +51,6 @@ interface PerformanceMetric {
 
       <div class="dp-container">
         <header class="dp-header">
-          <span class="dp-badge">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-              <line x1="8" y1="21" x2="16" y2="21" />
-              <line x1="12" y1="17" x2="12" y2="21" />
-            </svg>
-            Dashboard Preview
-          </span>
           <h2 id="dp-heading" class="dp-title">Experience Smarter Management</h2>
           <p class="dp-subtitle">A glimpse into your ManageZio dashboard with real-time insights and analytics.</p>
         </header>
@@ -87,26 +69,17 @@ interface PerformanceMetric {
                 <span class="dot dot-green"></span>
               </div>
               <div class="dp-brand">
-                <span class="dp-brand-icon" aria-hidden="true">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                  </svg>
-                </span>
-                <span class="dp-brand-name">ManageZio Dashboard</span>
+                <div
+                  style="display: inline-flex; align-items: center; background: #ffffff; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.25);"
+                >
+                  <img
+                    src="assets/images/managezio-logo.png?v=5"
+                    alt="ManageZio"
+                    style="display: block; height: 22px; width: auto; max-width: 115px; object-fit: contain;"
+                  />
+                </div>
               </div>
-              <span class="dp-demo-pill">Demo Data</span>
+              <span class="dp-demo-pill">Live Workspace</span>
             </div>
 
             <div class="dp-topbar-right">
@@ -124,7 +97,7 @@ interface PerformanceMetric {
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
-                <span>Search employees, branches, reports...</span>
+                <span>Search patients, POS orders, staff, branches...</span>
               </div>
               <div class="dp-avatar-mock" aria-hidden="true">MZ</div>
             </div>
@@ -222,10 +195,10 @@ interface PerformanceMetric {
 
                     <!-- Y Axis Labels -->
                     <g fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">
-                      <text x="6" y="28">$100k</text>
-                      <text x="12" y="72">$75k</text>
-                      <text x="12" y="116">$50k</text>
-                      <text x="12" y="160">$25k</text>
+                      <text x="6" y="28">₹100k</text>
+                      <text x="12" y="72">₹75k</text>
+                      <text x="12" y="116">₹50k</text>
+                      <text x="12" y="160">₹25k</text>
                     </g>
 
                     <!-- Monthly Bars -->
@@ -396,7 +369,7 @@ interface PerformanceMetric {
 export class DashboardPreviewComponent {
   readonly stats: StatCard[] = [
     {
-      label: 'Total Employees',
+      label: 'OPD & Patients',
       value: '2,847',
       trend: '+12.4%',
       accent: '#0077FF',
@@ -405,7 +378,7 @@ export class DashboardPreviewComponent {
       type: 'sparkline',
     },
     {
-      label: 'Total Students',
+      label: 'POS & Orders',
       value: '15,230',
       trend: '+8.9%',
       accent: '#8B5CF6',
@@ -414,9 +387,9 @@ export class DashboardPreviewComponent {
       type: 'sparkline',
     },
     {
-      label: 'Organizations',
-      value: '24',
-      trend: '+4 new',
+      label: 'Organization Types',
+      value: '6+',
+      trend: 'All active',
       accent: '#F59E0B',
       sparklinePath: 'M2 29 L18 26 L34 24 L50 19 L66 16 L82 12 L94 8',
       sparklineFill: 'M2 29 L18 26 L34 24 L50 19 L66 16 L82 12 L94 8 L94 34 L2 34 Z',
@@ -435,36 +408,36 @@ export class DashboardPreviewComponent {
   ];
 
   readonly revenueMonths: RevenueMonth[] = [
-    { month: 'Jan', amount: '$48k', barHeight: 74, barY: 110, x: 60 },
-    { month: 'Feb', amount: '$56k', barHeight: 88, barY: 96, x: 124 },
-    { month: 'Mar', amount: '$64k', barHeight: 102, barY: 82, x: 188 },
-    { month: 'Apr', amount: '$76k', barHeight: 120, barY: 64, x: 252 },
-    { month: 'May', amount: '$82k', barHeight: 132, barY: 52, x: 316 },
-    { month: 'Jun', amount: '$92k', barHeight: 148, barY: 36, x: 380 },
+    { month: 'Jan', amount: '₹48k', barHeight: 74, barY: 110, x: 60 },
+    { month: 'Feb', amount: '₹56k', barHeight: 88, barY: 96, x: 124 },
+    { month: 'Mar', amount: '₹64k', barHeight: 102, barY: 82, x: 188 },
+    { month: 'Apr', amount: '₹76k', barHeight: 120, barY: 64, x: 252 },
+    { month: 'May', amount: '₹82k', barHeight: 132, barY: 52, x: 316 },
+    { month: 'Jun', amount: '₹92k', barHeight: 148, barY: 36, x: 380 },
   ];
 
   readonly transactions: TransactionItem[] = [
     {
-      title: 'Northside Academy — Tuition Batch',
-      amount: '$14,800',
+      title: 'City Care Hospital — OPD & Pharmacy',
+      amount: '₹14,800',
       date: 'Jun 24, 2026',
       status: 'Completed',
     },
     {
-      title: 'Apex Retail — Branch License Renewal',
-      amount: '$4,250',
+      title: 'Apex Retail Mart — POS Settlement',
+      amount: '₹42,500',
       date: 'Jun 23, 2026',
       status: 'Completed',
     },
     {
-      title: 'Metro Health — Payroll Settlement',
-      amount: '$28,900',
+      title: 'Sunrise Academy — Term Fee Batch',
+      amount: '₹28,900',
       date: 'Jun 22, 2026',
       status: 'Pending',
     },
     {
-      title: 'Horizon Corp — Enterprise Add-on',
-      amount: '$6,400',
+      title: 'Horizon Factory — Vendor Purchase Order',
+      amount: '₹64,000',
       date: 'Jun 20, 2026',
       status: 'Completed',
     },
@@ -472,22 +445,22 @@ export class DashboardPreviewComponent {
 
   readonly activities: ActivityItem[] = [
     {
-      text: '148 new student profiles synced to Main Campus',
+      text: '42 OPD tokens booked & synced at City Hospital',
       timestamp: '6 minutes ago',
       dotColor: '#0077FF',
     },
     {
-      text: 'Monthly payroll run approved by HR Admin',
+      text: 'POS Counter #1 & #2 closed with ₹42,500 sales',
       timestamp: '32 minutes ago',
       dotColor: '#10B981',
     },
     {
-      text: 'Branch #08 permissions updated for 12 managers',
+      text: 'Branch #08 RBAC permissions updated for 12 managers',
       timestamp: '2 hours ago',
       dotColor: '#8B5CF6',
     },
     {
-      text: 'Q2 attendance audit report exported as PDF',
+      text: 'Monthly payroll & attendance report exported',
       timestamp: '5 hours ago',
       dotColor: '#F59E0B',
     },

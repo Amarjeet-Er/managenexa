@@ -14,7 +14,6 @@ interface FaqItem {
     <section id="faq" class="faq-section">
       <div class="faq-container">
         <div class="section-header">
-          <span class="section-badge">FAQ</span>
           <h2 class="section-title">Frequently Asked Questions</h2>
           <p class="section-subtitle">
             Everything you need to know about ManageZio, organization setup, and platform capabilities.

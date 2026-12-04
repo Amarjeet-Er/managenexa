@@ -4,7 +4,7 @@ app-industries {
 
   .industries-section {
     background: var(--mn-bg);
-    padding: var(--mn-p-section) var(--mn-space-0);
+    padding: clamp(52px, 6vw, 76px) var(--mn-space-0);
   }
 
   .mn-container {
@@ -51,7 +51,7 @@ app-industries {
 
   .industries-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--mn-space-6);
   }
 

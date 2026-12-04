@@ -13,7 +13,7 @@ app-contact-page {
     position: relative;
     overflow: hidden;
     background: var(--mn-gradient-cta);
-    padding: 84px var(--mn-space-0) var(--mn-space-24);
+    padding: 72px var(--mn-space-0) 84px;
     text-align: center;
     color: var(--mn-white);
   }
@@ -85,24 +85,55 @@ app-contact-page {
     margin: var(--mn-space-0) auto;
   }
 
-  /* ── Main 2-Column Body ── */
+  /* ── Unified Split Card ── */
   .mn-contact-body {
     background: var(--mn-bg-subtle);
-    padding: 72px var(--mn-space-0) var(--mn-space-24);
+    padding: 56px var(--mn-space-0) 76px;
+  }
+
+  .mn-contact-shell-card {
+    position: relative;
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--mn-surface);
+    border: 1px solid var(--mn-border-color);
+    border-radius: var(--mn-radius-xl, 20px);
+    box-shadow: 0 4px 18px rgba(7, 22, 73, 0.05);
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0077ff 0%, #6d28d9 100%);
+      z-index: 1;
+    }
   }
 
   .mn-contact-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    gap: var(--mn-space-9);
-    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .mn-contact-form-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
 
   /* ── Info Cards Column ── */
   .mn-contact-info-col {
     display: flex;
     flex-direction: column;
-    gap: var(--mn-space-5);
+    gap: var(--mn-space-4);
+    height: 100%;
+    padding: var(--mn-space-7);
+    background: var(--mn-surface);
   }
 
   .mn-info-cards {
@@ -115,17 +146,17 @@ app-contact-page {
     display: flex;
     align-items: flex-start;
     gap: var(--mn-space-4);
-    padding: var(--mn-space-5) 22px;
-    background: var(--mn-surface);
-    border: var(--mn-border);
-    border-radius: var(--mn-radius-lg);
-    box-shadow: var(--mn-shadow-sm);
+    padding: var(--mn-space-4) 18px;
+    background: var(--mn-bg-subtle);
+    border: 1px solid var(--mn-border-color);
+    border-radius: var(--mn-radius-lg, 14px);
+    box-shadow: none;
     transition: var(--mn-transition);
 
     &:hover {
-      transform: translateY(-2px);
-      border-color: var(--mn-border-strong-color);
-      box-shadow: var(--mn-shadow-md);
+      transform: none;
+      border-color: rgba(0, 119, 255, 0.3);
+      box-shadow: none;
     }
   }
 
@@ -196,13 +227,45 @@ app-contact-page {
     margin: var(--mn-space-0);
   }
 
-  /* ── Free Forever Trust Card ── */
+  /* ── Quick Onboarding Trust Card ── */
   .mn-trust-card {
-    padding: 26px;
-    border-radius: var(--mn-radius-lg);
-    background: var(--mn-gradient-primary);
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px;
+    border-radius: var(--mn-radius-lg, 14px);
+    background: linear-gradient(135deg, #071649 0%, #0055cc 54%, #6d28d9 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--mn-white);
-    box-shadow: var(--mn-shadow-lg);
+    box-shadow: none;
+  }
+
+  .mn-trust-card::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 180px;
+    height: 180px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .mn-trust-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #6ee7b7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .mn-trust-card-header {
@@ -256,13 +319,17 @@ app-contact-page {
     }
   }
 
-  /* ── Form Card ── */
+  /* ── Form Card (Inside Unified Shell) ── */
   .mn-contact-form-card {
-    background: var(--mn-surface);
-    border: var(--mn-border);
-    border-radius: var(--mn-radius-xl);
-    box-shadow: var(--mn-shadow-card);
-    padding: var(--mn-space-9);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: var(--mn-space-7);
   }
 
   .mn-form-header {
@@ -284,9 +351,20 @@ app-contact-page {
   }
 
   .mn-contact-form {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: var(--mn-space-5);
+  }
+
+  .mn-form-field-grow {
+    flex: 1;
+  }
+
+  .mn-form-textarea {
+    flex: 1;
+    min-height: 135px;
+    resize: vertical;
   }
 
   .mn-form-row {
@@ -466,7 +544,7 @@ app-contact-page {
   @media (max-width: 992px) {
     .mn-contact-grid {
       grid-template-columns: 1fr;
-      gap: var(--mn-space-7);
+      gap: 0;
     }
   }
 

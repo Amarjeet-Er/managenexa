@@ -23,11 +23,9 @@ export interface IndustryItem {
     <section id="industries" class="industries-section">
       <div class="mn-container">
         <div class="mn-section-header">
-          <span class="mn-section-badge">Industries</span>
           <h2 class="mn-section-title">Built for Every Type of Organization</h2>
           <p class="mn-section-subtitle">
-            Tailored workflows and unified operations designed to adapt seamlessly to your organization's structure and
-            daily processes.
+            Choose your organization type and ManageZio automatically configures the exact modules, portals, and workflows your team needs.
           </p>
         </div>
 
@@ -130,73 +128,73 @@ export class IndustriesComponent {
       id: 'hospital',
       title: 'Healthcare & Hospital',
       tag: 'Healthcare',
-      description: 'Manage patients, doctors, OPD/IPD, emergency, ICU, OT, FEFO pharmacy, diagnostics, and billing.',
+      description: 'Patients, doctors, OPD/IPD, emergency, ICU/OT, FEFO pharmacy, diagnostic labs, and online token booking.',
       icon: 'heart-pulse',
       accentColor: '#0077FF',
       gradient: 'linear-gradient(135deg, #071649 0%, #0077FF 100%)',
       solutionTab: 'healthcare',
-      previewStat: 'OPD • IPD • OT',
-      previewLabel: 'Patients, Pharmacy & Labs',
+      previewStat: 'OPD • IPD • Lab',
+      previewLabel: 'Patients, Pharmacy & Tokens',
     },
     {
       id: 'business',
       title: 'Retail & Commerce',
       tag: 'Retail',
-      description: 'Manage fast POS billing, barcode/SKU inventory, purchase orders, suppliers, customers, and cash sessions.',
+      description: 'Fast POS billing, barcode/SKU inventory, purchase orders, suppliers, customer portals, and cash sessions.',
       icon: 'shopping-cart',
       accentColor: '#6D28D9',
       gradient: 'linear-gradient(135deg, #071649 0%, #6D28D9 100%)',
       solutionTab: 'retail',
       previewStat: 'POS & Stock',
-      previewLabel: 'Real-Time Inventory',
+      previewLabel: 'Billing, Suppliers & Orders',
     },
     {
       id: 'education',
       title: 'Education',
       tag: 'Education',
-      description: 'Manage students, teachers, classes, attendance, timetables, examinations, fees, and parent portals.',
+      description: 'Students, faculty, classes, timetables, daily attendance, exams, fee collection, and student portals.',
       icon: 'graduation-cap',
       accentColor: '#10B981',
       gradient: 'linear-gradient(135deg, #064E3B 0%, #10B981 100%)',
       solutionTab: 'education',
       previewStat: 'Campus Sync',
-      previewLabel: 'Faculty, Students & Exams',
+      previewLabel: 'Classes, Exams & Fees',
     },
     {
       id: 'company',
       title: 'Company',
       tag: 'Corporate',
-      description: 'Manage employees, HR operations, departments, branches, payroll, attendance, and business activities.',
+      description: 'Employees, HR onboarding, departments, multi-branch control, attendance, payroll, and live KPI reports.',
       icon: 'briefcase',
       accentColor: '#0077FF',
       gradient: 'linear-gradient(135deg, #071649 0%, #0055CC 100%)',
       solutionTab: 'corporate',
       previewStat: 'HR & Payroll',
-      previewLabel: 'Automated Operations',
+      previewLabel: 'Teams, Branches & Reports',
     },
     {
       id: 'factory',
       title: 'Factory',
       tag: 'Manufacturing',
-      description: 'Manage workers, shift rosters, production lines, inventory, departments, and plant operations.',
+      description: 'Workforce shifts, production lines, raw-material stock, purchase orders, departments, and plant operations.',
       icon: 'settings',
       accentColor: '#F97316',
       gradient: 'linear-gradient(135deg, #7C2D12 0%, #F97316 100%)',
       solutionTab: 'manufacturing',
       previewStat: '24/7 Shifts',
-      previewLabel: 'Workers & Stock',
+      previewLabel: 'Workers, Stock & Plant Ops',
     },
     {
       id: 'other',
       title: 'Other',
       tag: 'Custom',
-      description: 'Flexible multi-branch management workflows adaptable for NGOs, trusts, clubs, and custom organizations.',
+      description: 'Flexible multi-branch workspaces with custom roles, staff portals, billing, and reports for any organization.',
       icon: 'grid',
       accentColor: '#1E293B',
       gradient: 'linear-gradient(135deg, #0F172A 0%, #334155 100%)',
       solutionTab: 'corporate',
-      previewStat: 'Modular',
-      previewLabel: 'Adaptable Workflows',
+      previewStat: 'Custom Setup',
+      previewLabel: 'Roles, Portals & Reports',
     },
   ];
 }

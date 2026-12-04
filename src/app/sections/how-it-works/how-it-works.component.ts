@@ -20,26 +20,9 @@ interface ProcessStep {
     <section id="how-it-works" class="hiw-section" aria-labelledby="hiw-heading">
       <div class="hiw-container">
         <header class="hiw-header">
-          <span class="hiw-badge">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            How It Works
-          </span>
           <h2 id="hiw-heading" class="hiw-title">Get Started in 4 Simple Steps</h2>
           <p class="hiw-subtitle">
-            Launch your unified workspace in minutes with an intuitive onboarding flow designed for teams of every size.
+            Select your organization type and go live in minutes — ManageZio automatically sets up your modules, portals, and roles.
           </p>
         </header>
 
@@ -184,8 +167,8 @@ export class HowItWorksComponent {
   readonly steps: ProcessStep[] = [
     {
       number: '01',
-      title: 'Create Your Organization',
-      description: 'Register your company, school, shop, college, or institution.',
+      title: 'Choose Organization Type',
+      description: 'Sign up and pick Healthcare, Retail, Education, Company, Factory, or Other.',
       icon: 'building',
       accentColor: '#0077FF',
       accentBg: 'rgba(37, 99, 235, 0.1)',
@@ -194,8 +177,8 @@ export class HowItWorksComponent {
     },
     {
       number: '02',
-      title: 'Set Up Your Workspace',
-      description: 'Configure your departments, branches, and organization details.',
+      title: 'Configure Branches',
+      description: 'Set up your branches, departments, and industry-specific modules in one click.',
       icon: 'settings',
       accentColor: '#8B5CF6',
       accentBg: 'rgba(139, 92, 246, 0.1)',
@@ -204,8 +187,8 @@ export class HowItWorksComponent {
     },
     {
       number: '03',
-      title: 'Add Your Team',
-      description: 'Invite administrators, managers, employees, teachers, students, and other users.',
+      title: 'Invite Team & Portals',
+      description: 'Add admins, managers, doctors, teachers, or staff with role-based access (RBAC).',
       icon: 'user-plus',
       accentColor: '#10B981',
       accentBg: 'rgba(16, 185, 129, 0.1)',
@@ -214,8 +197,8 @@ export class HowItWorksComponent {
     },
     {
       number: '04',
-      title: 'Manage Everything',
-      description: 'Access your personalized dashboard and manage daily operations from one place.',
+      title: 'Run Daily Operations',
+      description: 'Manage OPD/POS, stock, attendance, payroll, and live reports from one dashboard.',
       icon: 'layout-dashboard',
       accentColor: '#F59E0B',
       accentBg: 'rgba(245, 158, 11, 0.1)',

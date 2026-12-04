@@ -17,7 +17,6 @@ interface TestimonialItem {
     <section id="testimonials" class="testimonials-section">
       <div class="testimonials-container">
         <div class="section-header">
-          <span class="section-badge">Testimonials</span>
           <h2 class="section-title">What Our Users Say</h2>
           <p class="section-subtitle">
             Discover how organizations streamline employees, students, patients, and daily operations with ManageZio.

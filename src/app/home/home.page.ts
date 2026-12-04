@@ -9,7 +9,6 @@ import { HeroComponent } from '../sections/hero/hero.component';
 import { HowItWorksComponent } from '../sections/how-it-works/how-it-works.component';
 import { IndustriesComponent } from '../sections/industries/industries.component';
 import { PricingComponent } from '../sections/pricing/pricing.component';
-import { SocialProofComponent } from '../sections/social-proof/social-proof.component';
 import { TestimonialsComponent } from '../sections/testimonials/testimonials.component';
 import { WhyChooseComponent } from '../sections/why-choose/why-choose.component';
 
@@ -18,7 +17,6 @@ import { WhyChooseComponent } from '../sections/why-choose/why-choose.component'
   standalone: true,
   imports: [
     HeroComponent,
-    SocialProofComponent,
     IndustriesComponent,
     FeaturesComponent,
     HowItWorksComponent,
@@ -32,7 +30,6 @@ import { WhyChooseComponent } from '../sections/why-choose/why-choose.component'
   ],
   template: `
     <app-hero />
-    <app-social-proof />
     <app-about-preview />
     <app-industries />
     <app-features />

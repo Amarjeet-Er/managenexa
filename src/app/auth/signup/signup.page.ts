@@ -17,18 +17,9 @@ import { AuthService } from '../services/auth.service';
       <div class="mn-auth-signup-wrap">
         <div class="mn-auth-card">
           <div class="mn-auth-header">
-            <a routerLink="/" class="mn-auth-brand" aria-label="ManageZio Home">
-              <img
-                src="assets/images/managezio-logo.png?v=5"
-                alt="ManageZio"
-                style="height: 48px; width: auto; max-width: 220px; object-fit: contain; background: #fff; padding: 6px 14px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.25);"
-              />
-            </a>
-
-            <span class="mn-demo-badge">Organization Owner Registration</span>
             <h1 class="mn-auth-title">Register Your Organization</h1>
             <p class="mn-auth-subtitle">
-              Only Organization Owners can register publicly. New organizations require Super Admin approval before dashboard access.
+              Create your free ManageZio workspace — select your organization type to unlock tailored modules, portals, and roles.
             </p>
           </div>
 

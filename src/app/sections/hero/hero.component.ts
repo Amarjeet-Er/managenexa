@@ -100,26 +100,15 @@ interface ActivityItem {
                 <!-- Dark Sidebar -->
                 <aside class="mn-dash-sidebar">
                   <div class="mn-dash-brand">
-                    <span class="mn-dash-logo" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <rect width="24" height="24" rx="6" fill="#0077FF" />
-                        <path
-                          d="M4.5 16.5V8L8.5 12.5L12.5 8V16.5"
-                          stroke="#FFFFFF"
-                          stroke-width="1.9"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                        <path
-                          d="M14.5 8.5H19.5L14.5 16.5H19.5"
-                          stroke="#C4B5FD"
-                          stroke-width="1.9"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    </span>
-                    <span class="mn-dash-brand-text">ManageZio</span>
+                    <div
+                      style="display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.96); padding: 5px 10px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);"
+                    >
+                      <img
+                        src="assets/images/managezio-logo.png?v=5"
+                        alt="ManageZio"
+                        style="display: block; height: 22px; width: auto; max-width: 120px; object-fit: contain;"
+                      />
+                    </div>
                   </div>
 
                   <div class="mn-dash-nav">
@@ -150,7 +139,7 @@ interface ActivityItem {
                           stroke-linecap="round"
                         />
                       </svg>
-                      <span>Employees</span>
+                      <span>Staff &amp; HR</span>
                     </div>
 
                     <div class="mn-dash-nav-item">
@@ -168,7 +157,7 @@ interface ActivityItem {
                           stroke-linecap="round"
                         />
                       </svg>
-                      <span>Students</span>
+                      <span>OPD &amp; POS</span>
                     </div>
 
                     <div class="mn-dash-nav-item">
@@ -181,7 +170,7 @@ interface ActivityItem {
                           stroke-linecap="round"
                         />
                       </svg>
-                      <span>Analytics</span>
+                      <span>Reports</span>
                     </div>
                   </div>
 
@@ -196,8 +185,8 @@ interface ActivityItem {
                   <!-- Top Bar -->
                   <div class="mn-dash-topbar">
                     <div>
-                      <div class="mn-dash-heading">Dashboard Overview</div>
-                      <div class="mn-dash-sub">Live organizational metrics</div>
+                      <div class="mn-dash-heading">Organization Workspace</div>
+                      <div class="mn-dash-sub">Healthcare • Retail • Education • Corporate</div>
                     </div>
 
                     <div class="mn-dash-tools">
@@ -451,7 +440,7 @@ export class HeroComponent implements OnInit, OnDestroy {
 
   readonly stats: DashboardStat[] = [
     {
-      label: 'Total Employees',
+      label: 'Staff & Portals',
       value: '2,847',
       trend: '+12.5%',
       trendType: 'up',
@@ -460,9 +449,9 @@ export class HeroComponent implements OnInit, OnDestroy {
       icon: 'people',
     },
     {
-      label: 'Total Students',
-      value: '15,230',
-      trend: '+8.3%',
+      label: 'Active Branches',
+      value: '6+',
+      trend: 'All synced',
       trendType: 'up',
       iconBg: 'rgba(139, 92, 246, 0.12)',
       iconColor: '#8B5CF6',
@@ -470,7 +459,7 @@ export class HeroComponent implements OnInit, OnDestroy {
     },
     {
       label: 'Revenue',
-      value: '$284,500',
+      value: '₹2,84,500',
       trend: '+15.2%',
       trendType: 'up',
       iconBg: 'rgba(16, 185, 129, 0.12)',
@@ -490,31 +479,31 @@ export class HeroComponent implements OnInit, OnDestroy {
 
   readonly activities: ActivityItem[] = [
     {
-      initials: 'SR',
+      initials: 'OP',
       avatarBg: 'rgba(37, 99, 235, 0.12)',
       avatarColor: '#0077FF',
-      text: 'Payroll batch approved for 420 staff',
+      text: 'OPD Token #42 checked in — City Hospital',
       time: '2 min ago',
     },
     {
-      initials: 'MK',
+      initials: 'PO',
       avatarBg: 'rgba(16, 185, 129, 0.14)',
       avatarColor: '#10B981',
-      text: '128 student enrollments verified',
+      text: 'POS Invoice #1084 billed — Retail Branch',
       time: '14 min ago',
     },
     {
-      initials: 'AP',
+      initials: 'ED',
       avatarBg: 'rgba(139, 92, 246, 0.14)',
       avatarColor: '#8B5CF6',
-      text: 'Q2 finance report exported',
+      text: '128 student fee receipts verified',
       time: '38 min ago',
     },
     {
-      initials: 'DL',
+      initials: 'HR',
       avatarBg: 'rgba(245, 158, 11, 0.15)',
       avatarColor: '#F59E0B',
-      text: 'Shift schedule synced across 4 branches',
+      text: 'Payroll & shifts synced across 6 branches',
       time: '1 hr ago',
     },
   ];

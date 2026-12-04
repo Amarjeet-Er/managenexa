@@ -88,7 +88,7 @@ app-about-page {
   /* ── Story & Mission 2-Column Section ── */
   .mn-story-section {
     background: var(--mn-bg);
-    padding: 88px var(--mn-space-0);
+    padding: 52px var(--mn-space-0) 36px;
   }
 
   .mn-story-grid {
@@ -123,18 +123,30 @@ app-about-page {
   }
 
   .mn-pillar-card {
-    padding: var(--mn-space-6) 22px;
-    background: var(--mn-bg-subtle);
-    border: var(--mn-border);
-    border-radius: var(--mn-radius-lg);
-    box-shadow: var(--mn-shadow-sm);
+    position: relative;
+    overflow: hidden;
+    padding: 24px 22px;
+    background: var(--mn-surface);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: var(--mn-radius-xl, 16px);
+    box-shadow: 0 6px 20px rgba(7, 22, 73, 0.05);
     transition: var(--mn-transition);
 
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0077ff 0%, #6d28d9 100%);
+    }
+
     &:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       background: var(--mn-surface-elevated);
-      box-shadow: var(--mn-shadow-lg);
-      border-color: var(--mn-border-strong-color);
+      box-shadow: 0 14px 28px rgba(7, 22, 73, 0.09);
+      border-color: rgba(0, 119, 255, 0.35);
     }
 
     &.is-blue .mn-pillar-stat {

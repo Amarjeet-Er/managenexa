@@ -16,14 +16,6 @@ import { AuthService } from '../services/auth.service';
       <div class="mn-auth-single">
         <div class="mn-auth-card">
           <div class="mn-auth-header">
-            <a routerLink="/" class="mn-auth-brand" aria-label="ManageZio Home">
-              <img
-                src="assets/images/managezio-logo.png?v=5"
-                alt="ManageZio"
-                style="height: 48px; width: auto; max-width: 220px; object-fit: contain; background: #fff; padding: 6px 14px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.25);"
-              />
-            </a>
-
             <h1 class="mn-auth-title">Welcome back</h1>
             <p class="mn-auth-subtitle">One common login for Super Admin, Owners, Admins, and all Organization Users.</p>
           </div>
