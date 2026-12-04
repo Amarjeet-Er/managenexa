@@ -4,7 +4,7 @@ app-faq {
 
   .faq-section {
     background: var(--mn-bg-subtle);
-    padding: var(--mn-p-section) var(--mn-space-0);
+    padding: clamp(48px, 5.5vw, 68px) var(--mn-space-0);
   }
 
   .faq-container {
@@ -15,7 +15,7 @@ app-faq {
 
   .section-header {
     text-align: center;
-    margin-bottom: 52px;
+    margin-bottom: clamp(28px, 4vw, 40px);
   }
 
   .section-badge {

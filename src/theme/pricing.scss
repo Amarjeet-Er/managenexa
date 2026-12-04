@@ -4,7 +4,7 @@ app-pricing {
 
   .pricing-section {
     background: var(--mn-bg-subtle);
-    padding: var(--mn-p-section) var(--mn-space-0);
+    padding: clamp(48px, 5.5vw, 68px) var(--mn-space-0);
   }
 
   .pricing-container {
@@ -128,10 +128,10 @@ app-pricing {
     display: flex;
     flex-direction: column;
     background: var(--mn-surface);
-    border: var(--mn-border);
-    border-radius: var(--mn-radius-xl);
-    padding: var(--mn-space-9) var(--mn-space-8);
-    box-shadow: var(--mn-shadow-card);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: var(--mn-radius-xl, 18px);
+    padding: var(--mn-space-8) var(--mn-space-7);
+    box-shadow: 0 6px 20px rgba(7, 22, 73, 0.05);
     transition:
       transform var(--mn-duration-slow) var(--mn-ease-spring),
       box-shadow var(--mn-duration-slow) ease,
@@ -139,37 +139,38 @@ app-pricing {
 
     &:hover {
       transform: translateY(-4px);
-      border-color: var(--mn-border-strong-color);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+      border-color: rgba(0, 119, 255, 0.35);
+      box-shadow: 0 14px 30px rgba(7, 22, 73, 0.09);
     }
 
     &.featured-card {
-      border: var(--mn-border-accent);
-      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.14), 0 4px 12px rgba(15, 27, 76, 0.06);
-      transform: scale(1.04);
+      border: 1.5px solid var(--mn-blue, #0077ff);
+      transform: translateY(-6px);
+      box-shadow: 0 16px 36px rgba(0, 119, 255, 0.14), 0 4px 12px rgba(7, 22, 73, 0.06);
       z-index: 2;
 
       &:hover {
-        transform: scale(1.04) translateY(-4px);
-        border-color: var(--mn-blue);
+        transform: translateY(-9px);
+        border-color: var(--mn-blue, #0077ff);
       }
     }
   }
 
   .featured-badge {
     position: absolute;
-    top: -14px;
+    top: -13px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(135deg, var(--mn-blue), var(--mn-blue-light));
+    z-index: 3;
+    background: linear-gradient(135deg, #0088ff, #0066e0);
     color: var(--mn-white);
     font-size: var(--mn-text-xs);
     font-weight: var(--mn-fw-bold);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 5px var(--mn-space-4);
     border-radius: var(--mn-radius-full);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 6px 16px rgba(0, 119, 255, 0.28);
     white-space: nowrap;
   }
 
@@ -185,6 +186,7 @@ app-pricing {
 
   .card-header {
     margin-bottom: var(--mn-space-5);
+    min-height: 76px;
   }
 
   .plan-name {
@@ -202,8 +204,8 @@ app-pricing {
   }
 
   .price-block {
-    padding-bottom: var(--mn-space-6);
-    margin-bottom: var(--mn-space-6);
+    padding-bottom: var(--mn-space-5);
+    margin-bottom: var(--mn-space-5);
     border-bottom: var(--mn-bw-1) solid var(--mn-border-color);
     display: flex;
     flex-direction: column;
@@ -211,17 +213,30 @@ app-pricing {
   }
 
   .price-value {
-    font-size: 36px;
+    font-size: 28px;
     font-weight: var(--mn-fw-extrabold);
     color: var(--mn-green);
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 
   .price-label {
     font-size: var(--mn-text-sm);
     font-weight: var(--mn-fw-medium);
     color: var(--mn-text-muted);
+  }
+
+  .features-divider {
+    margin-bottom: var(--mn-space-4);
+  }
+
+  .features-heading {
+    display: inline-block;
+    font-size: var(--mn-text-xs);
+    font-weight: var(--mn-fw-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mn-blue);
   }
 
   .features-list {
@@ -241,12 +256,25 @@ app-pricing {
     font-size: 14.5px;
     color: var(--mn-text-body);
     line-height: 1.45;
+
+    &.feature-excluded {
+      color: var(--mn-text-muted);
+      opacity: 0.72;
+    }
   }
 
   .check-icon {
     width: var(--mn-w-icon-md);
     height: var(--mn-w-icon-md);
     color: var(--mn-green);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .cross-icon {
+    width: var(--mn-w-icon-md);
+    height: var(--mn-w-icon-md);
+    color: #ef4444;
     flex-shrink: 0;
     margin-top: 1px;
   }

@@ -23,71 +23,35 @@ interface CoreValue {
   standalone: true,
   imports: [CommonModule, RouterModule, WhyChooseComponent],
   template: `
-    <!-- Top Hero Banner -->
-    <section class="mn-about-hero" aria-labelledby="about-hero-title">
-      <div class="mn-about-hero-pattern" aria-hidden="true">
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="mn-about-dots" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.4" fill="white" fill-opacity="0.1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#mn-about-dots)" />
-        </svg>
-      </div>
-      <div class="mn-about-hero-orb mn-orb-left" aria-hidden="true"></div>
-      <div class="mn-about-hero-orb mn-orb-right" aria-hidden="true"></div>
-
-      <div class="mn-container mn-about-hero-inner">
-        <span class="mn-about-badge">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4" />
-            <path d="M12 8h.01" />
-          </svg>
-          About ManageZio
-        </span>
-        <h1 id="about-hero-title" class="mn-about-hero-title">
-          One Platform. Every Organization. Complete Management.
-        </h1>
-        <p class="mn-about-hero-subtitle">
-          Our mission is to eliminate fragmented tools and empower organizations of all sizes with modern, unified
-          management software &mdash; completely free forever.
-        </p>
-      </div>
-    </section>
-
     <!-- Story & Mission Section -->
     <section class="mn-story-section" aria-labelledby="story-heading">
       <div class="mn-container">
+        <header class="mn-section-header" style="margin-bottom: 40px;">
+          <h1 id="story-heading" class="mn-section-title">About ManageZio</h1>
+          <p class="mn-section-subtitle" style="max-width: 820px;">
+            One unified, industry-aware management platform built for modern organizations.
+          </p>
+        </header>
+
         <div class="mn-story-grid">
           <div class="mn-story-copy">
-            <span class="mn-section-badge">Our Story &amp; Mission</span>
-            <h2 id="story-heading" class="mn-section-title">Built to Replace Fragmented Tools With Clarity</h2>
+            <h2 class="mn-section-title" style="font-size: clamp(22px, 2.5vw, 28px); margin-bottom: 14px;">
+              One Platform for Every Industry
+            </h2>
             <p class="mn-story-paragraph">
-              Every day, companies, shops, schools, colleges, coaching institutes, factories, and hospitals lose
-              valuable time juggling disconnected spreadsheets, paper registers, and overpriced software that only
-              solves one piece of the puzzle.
+              Managing staff, patients, customers, students, inventory, and billing across disconnected apps wastes
+              hours every day and leads to costly manual errors. ManageZio brings every core operation together inside
+              one fast, secure cloud workspace.
             </p>
             <p class="mn-story-paragraph">
-              We created ManageZio to change that reality. Instead of forcing teams to stitch together separate apps
-              for HR, attendance, payroll, student records, fee tracking, inventory, and branch oversight, ManageZio
-              brings every core operation into one intuitive, cloud-ready platform.
+              Built around an industry-aware architecture, ManageZio adapts to your exact organization type &mdash;
+              whether you run Healthcare &amp; Hospital, Retail &amp; Commerce, Education, Company, Factory, or Other
+              organizations. Each industry gets its own dedicated modules, dashboards, and workflows without clutter.
             </p>
             <p class="mn-story-paragraph">
-              Whether you operate a single retail storefront or coordinate multiple campuses and factory branches, our
-              mission remains the same: make complete organizational management accessible, reliable, and free for
-              everyone.
+              With strict tenant isolation, multi-branch control, and granular role-based access for Owners, Admins,
+              Managers, Staff, Doctors, Patients, and Students, your entire organization stays connected and
+              audit-ready from day one.
             </p>
           </div>
 
@@ -100,126 +64,6 @@ interface CoreValue {
               </article>
             }
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Core Values Grid -->
-    <section class="mn-values-section" aria-labelledby="values-heading">
-      <div class="mn-container">
-        <header class="mn-section-header">
-          <span class="mn-section-badge">What Drives Us</span>
-          <h2 id="values-heading" class="mn-section-title">Our Core Values</h2>
-          <p class="mn-section-subtitle">
-            Six guiding principles that shape every feature, workflow, and security decision inside ManageZio.
-          </p>
-        </header>
-
-        <div class="mn-values-grid">
-          @for (value of coreValues; track value.title) {
-            <article class="mn-value-card">
-              <div class="mn-value-icon" [ngClass]="'is-' + value.accent" aria-hidden="true">
-                @if (value.icon === 'sparkles') {
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
-                    />
-                  </svg>
-                }
-                @if (value.icon === 'layers') {
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                    <polyline points="2 17 12 22 22 17" />
-                    <polyline points="2 12 12 17 22 12" />
-                  </svg>
-                }
-                @if (value.icon === 'shield') {
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <polyline points="9 12 11 14 15 10" />
-                  </svg>
-                }
-                @if (value.icon === 'gift') {
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <polyline points="20 12 20 22 4 22 4 12" />
-                    <rect x="2" y="7" width="20" height="5" />
-                    <line x1="12" y1="22" x2="12" y2="7" />
-                    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
-                    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
-                  </svg>
-                }
-                @if (value.icon === 'trending') {
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                    <polyline points="17 6 23 6 23 12" />
-                  </svg>
-                }
-                @if (value.icon === 'eye') {
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                }
-              </div>
-
-              <h3 class="mn-value-title">{{ value.title }}</h3>
-              <p class="mn-value-desc">{{ value.description }}</p>
-            </article>
-          }
         </div>
       </div>
     </section>
@@ -265,27 +109,27 @@ interface CoreValue {
 export class AboutPage {
   readonly pillars: MissionPillar[] = [
     {
-      stat: '8+',
-      label: 'Industries Supported',
-      detail: 'Tailored workflows for companies, shops, schools, colleges, factories, and hospitals.',
+      stat: '6+',
+      label: 'Organization Types',
+      detail: 'Healthcare & Hospital, Retail & Commerce, Education, Company, Factory, and Other.',
       accent: 'blue',
     },
     {
-      stat: '16+',
-      label: 'Core Modules',
-      detail: 'Attendance, payroll, fees, inventory, CRM, scheduling, and live analytics unified.',
+      stat: '30+',
+      label: 'Integrated Modules',
+      detail: 'OPD/IPD, Pharmacy, Lab, POS Billing, Inventory, Attendance, Exams, Payroll & Reports.',
       accent: 'indigo',
     },
     {
-      stat: '100%',
-      label: 'Free Forever',
-      detail: 'Zero license fees or paywalls blocking essential organizational operations.',
+      stat: 'Role-Based',
+      label: 'Access Control',
+      detail: 'Separate secure portals for Owners, Admins, Managers, Staff, Doctors, Patients & Students.',
       accent: 'emerald',
     },
     {
       stat: 'Multi-Branch',
-      label: 'Ready',
-      detail: 'Oversee one location or dozens of branches from one centralized command center.',
+      label: 'Cloud Ready',
+      detail: 'Manage a single branch or multiple locations from one unified dashboard.',
       accent: 'cyan',
     },
   ];

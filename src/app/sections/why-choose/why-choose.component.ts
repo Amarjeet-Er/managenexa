@@ -19,24 +19,6 @@ interface BenefitCard {
     <section id="why-choose" class="wc-section" aria-labelledby="wc-heading">
       <div class="wc-container">
         <header class="wc-header">
-          <span class="wc-badge">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <polygon
-                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-              />
-            </svg>
-            Why ManageZio
-          </span>
           <h2 id="wc-heading" class="wc-title">Why Choose ManageZio?</h2>
           <p class="wc-subtitle">
             Built for clarity, speed, and control—giving every organization the unified tools needed to operate smarter
@@ -217,66 +199,66 @@ export class WhyChooseComponent {
   readonly benefits: BenefitCard[] = [
     {
       title: 'All-in-One Platform',
-      description: 'Everything you need in a single platform. No switching between tools.',
+      description: 'Run daily operations, billing, staff, and records in one unified workspace without switching apps.',
       icon: 'layers',
       accentColor: '#0077FF',
-      softBg: 'rgba(37, 99, 235, 0.1)',
+      softBg: 'rgba(0, 119, 255, 0.1)',
     },
     {
-      title: 'Multiple Industry Support',
-      description: 'Purpose-built for companies, schools, hospitals, shops, and more.',
+      title: 'Industry-Aware Architecture',
+      description: 'Tailored modules for Healthcare & Hospital, Retail & Commerce, Education, Company, Factory & Other.',
       icon: 'globe',
-      accentColor: '#8B5CF6',
-      softBg: 'rgba(139, 92, 246, 0.1)',
+      accentColor: '#6D28D9',
+      softBg: 'rgba(109, 40, 217, 0.1)',
     },
     {
       title: 'Easy-to-Use Interface',
-      description: 'Intuitive design that requires minimal training to get started.',
+      description: 'Clean, modern workflows designed so your team can get started in minutes with minimal training.',
       icon: 'smile',
       accentColor: '#10B981',
       softBg: 'rgba(16, 185, 129, 0.1)',
     },
     {
       title: 'Centralized Management',
-      description: 'Manage all operations from one unified dashboard.',
+      description: 'Monitor appointments, POS sales, inventory, attendance, and approvals from one command center.',
       icon: 'target',
-      accentColor: '#3B82F6',
-      softBg: 'rgba(59, 130, 246, 0.1)',
+      accentColor: '#0077FF',
+      softBg: 'rgba(0, 119, 255, 0.1)',
     },
     {
-      title: 'Role-Based Access',
-      description: 'Control who sees what with granular permissions.',
+      title: 'Role-Based Access (RBAC)',
+      description: 'Separate secure portals and granular permissions for Owners, Admins, Staff, Doctors, Patients & Students.',
       icon: 'shield',
-      accentColor: '#F59E0B',
-      softBg: 'rgba(245, 158, 11, 0.12)',
+      accentColor: '#F97316',
+      softBg: 'rgba(249, 115, 22, 0.12)',
     },
     {
       title: 'Multi-Branch Support',
-      description: 'Manage multiple locations and branches effortlessly.',
+      description: 'Manage a single location or dozens of branches and departments effortlessly under one roof.',
       icon: 'git-branch',
       accentColor: '#06B6D4',
       softBg: 'rgba(6, 182, 212, 0.1)',
     },
     {
       title: 'Real-Time Insights',
-      description: 'Live analytics and reports for data-driven decisions.',
+      description: 'Live PostgreSQL dashboards, financial summaries, and operational reports for faster decisions.',
       icon: 'zap',
-      accentColor: '#EC4899',
-      softBg: 'rgba(236, 72, 153, 0.1)',
+      accentColor: '#7C3AED',
+      softBg: 'rgba(124, 58, 237, 0.1)',
     },
     {
-      title: 'Scalable Solutions',
-      description: 'Grows with your organization, from 10 to 10,000+ users.',
+      title: 'Scalable Performance',
+      description: 'Built to grow smoothly with your organization from 10 users to 10,000+ active members.',
       icon: 'trending-up',
-      accentColor: '#4F46E5',
-      softBg: 'rgba(79, 70, 229, 0.1)',
+      accentColor: '#0055CC',
+      softBg: 'rgba(0, 85, 204, 0.1)',
     },
     {
-      title: 'Secure User Experience',
-      description: 'Enterprise-grade security protecting your data.',
+      title: 'Strict Tenant Security',
+      description: 'Organization-level data isolation, encrypted auth, and full audit logs protect every record.',
       icon: 'lock',
       accentColor: '#071649',
-      softBg: 'rgba(15, 27, 76, 0.08)',
+      softBg: 'rgba(7, 22, 73, 0.08)',
     },
   ];
 }

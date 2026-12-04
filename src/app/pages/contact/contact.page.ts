@@ -28,48 +28,11 @@ interface ContactFormModel {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   template: `
-    <section class="mn-contact-hero" aria-labelledby="contact-hero-title">
-      <div class="mn-contact-hero-pattern" aria-hidden="true">
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="mn-contact-dots" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.4" fill="white" fill-opacity="0.1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#mn-contact-dots)" />
-        </svg>
-      </div>
-      <div class="mn-contact-hero-glow mn-glow-left" aria-hidden="true"></div>
-      <div class="mn-contact-hero-glow mn-glow-right" aria-hidden="true"></div>
-
-      <div class="mn-container mn-contact-hero-inner">
-        <span class="mn-contact-badge">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-          Contact Us
-        </span>
-        <h1 id="contact-hero-title" class="mn-contact-hero-title">Get in Touch With ManageZio</h1>
-        <p class="mn-contact-hero-subtitle">
-          Have questions about setting up your organization, branches, or custom workflows? Our team is here to help.
-        </p>
-      </div>
-    </section>
-
     <section class="mn-contact-body" aria-label="Contact details and inquiry form">
       <div class="mn-container">
-        <div class="mn-contact-grid">
-          <!-- Left Column: Info Cards & Trust Banner -->
+        <div class="mn-contact-shell-card">
+          <div class="mn-contact-grid">
+          <!-- Left Column: Info Cards & Onboarding Card -->
           <div class="mn-contact-info-col">
             <div class="mn-info-cards">
               @for (item of contactInfo; track item.title) {
@@ -153,7 +116,7 @@ interface ContactFormModel {
               }
             </div>
 
-            <aside class="mn-trust-card" aria-label="Free Forever Platform promise">
+            <aside class="mn-trust-card" aria-label="Quick Onboarding promise">
               <div class="mn-trust-card-header">
                 <span class="mn-trust-pill">
                   <svg
@@ -170,63 +133,34 @@ interface ContactFormModel {
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     <polyline points="9 12 11 14 15 10" />
                   </svg>
-                  Free Forever Platform
+                  ManageZio Onboarding
                 </span>
               </div>
               <h3 class="mn-trust-card-title">Zero Cost. Quick Onboarding.</h3>
               <p class="mn-trust-card-text">
-                Launch your complete organizational workspace in minutes with zero subscription fees, no hidden
-                per-branch charges, and guided setup support whenever you need it.
+                Launch your complete organizational workspace in minutes with guided branch, role, and workflow setup
+                whenever you need it.
               </p>
               <ul class="mn-trust-highlights">
-                <li>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  100% free core modules for every organization
-                </li>
-                <li>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  Multi-branch &amp; role setup in under 10 minutes
-                </li>
-                <li>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  Fast human support for migrations &amp; workflows
-                </li>
+                @for (point of onboardingPoints; track point) {
+                  <li>
+                    <span class="mn-trust-check" aria-hidden="true">
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                    <span>{{ point }}</span>
+                  </li>
+                }
               </ul>
             </aside>
           </div>
@@ -277,7 +211,7 @@ interface ContactFormModel {
                 <div class="mn-form-header">
                   <h2 class="mn-form-title">Send Us a Message</h2>
                   <p class="mn-form-subtitle">
-                    Tell us a little about your organization and how we can help you get started.
+                    Tell us about your organization and requirements &mdash; our team will reply within 24 hours.
                   </p>
                 </div>
 
@@ -379,7 +313,7 @@ interface ContactFormModel {
                     />
                   </div>
 
-                  <div class="mn-form-field">
+                  <div class="mn-form-field mn-form-field-grow">
                     <label for="contact-message" class="mn-form-label">
                       Message <span class="mn-required" aria-hidden="true">*</span>
                     </label>
@@ -388,7 +322,7 @@ interface ContactFormModel {
                       name="message"
                       rows="5"
                       class="mn-form-control mn-form-textarea"
-                      placeholder="Share details about your team size, branches, or what you'd like to manage..."
+                      placeholder="Describe your organization, number of branches or staff, and what you'd like to manage..."
                       required
                       [(ngModel)]="formModel.message"
                       #messageCtrl="ngModel"
@@ -426,11 +360,21 @@ interface ContactFormModel {
             </div>
           </div>
         </div>
+        </div>
       </div>
     </section>
   `,
 })
 export class ContactPage implements OnDestroy {
+  readonly onboardingPoints: string[] = [
+    'Tailored modules for Healthcare, Retail, Education, Company & Factory',
+    'Multi-branch & role setup completed in under 10 minutes',
+    'Strict role-based access control (RBAC) & tenant data isolation',
+    'Live dashboards, operational reports & full audit history',
+    'Cloud-ready access across desktop, tablet & mobile',
+    'Fast human support for data migration & custom workflows',
+  ];
+
   readonly organizationTypes: string[] = [
     'Healthcare & Hospital',
     'Retail & Commerce',
@@ -450,26 +394,11 @@ export class ContactPage implements OnDestroy {
       accent: 'blue',
     },
     {
-      title: 'Sales & Onboarding',
-      value: 'hello@managezio.com',
-      description: 'Get guided help configuring branches, roles, and custom workflows.',
-      href: 'mailto:hello@managezio.com',
-      icon: 'briefcase',
-      accent: 'indigo',
-    },
-    {
       title: 'Support Hours',
       value: 'Mon - Sat, 9:00 AM - 7:00 PM',
       description: 'Dedicated team responding quickly across working days.',
       icon: 'clock',
       accent: 'emerald',
-    },
-    {
-      title: 'Global Availability',
-      value: 'Built for Organizations Worldwide',
-      description: 'Cloud-ready architecture accessible across teams and regions.',
-      icon: 'globe',
-      accent: 'cyan',
     },
   ];
 

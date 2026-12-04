@@ -114,7 +114,7 @@ app-solutions-page {
   /* ── Interactive Tabs Section ── */
   .mn-sol-tabs-section {
     background: var(--mn-bg);
-    padding: var(--mn-p-section) var(--mn-space-0);
+    padding: clamp(36px, 4vw, 52px) var(--mn-space-0) clamp(20px, 3vw, 32px);
   }
 
   .mn-sol-section-head {
@@ -154,10 +154,10 @@ app-solutions-page {
     }
 
     &.is-active {
-      background: var(--mn-gradient-blue);
+      background: linear-gradient(135deg, #0077ff, #6d28d9);
       border-color: transparent;
       color: var(--mn-white);
-      box-shadow: var(--mn-shadow-btn);
+      box-shadow: 0 8px 20px rgba(0, 119, 255, 0.25);
 
       .mn-sol-tab-dot {
         background: var(--mn-white);
@@ -176,10 +176,10 @@ app-solutions-page {
   /* ── Active Tab Panel ── */
   .mn-sol-panel {
     background: var(--mn-surface);
-    border: var(--mn-border);
-    border-radius: var(--mn-radius-xl);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: var(--mn-radius-xl, 18px);
     padding: var(--mn-space-9);
-    box-shadow: var(--mn-shadow-card);
+    box-shadow: 0 12px 32px rgba(7, 22, 73, 0.06);
     animation: mnSolFade 0.3s var(--mn-ease-spring) forwards;
   }
 
@@ -333,13 +333,14 @@ app-solutions-page {
     }
   }
 
-  /* ── Preview Card (Right Side) ── */
+  /* ── Preview Card (Right Side - Navy Glass SaaS Card) ── */
   .mn-sol-preview-card {
-    background: var(--mn-bg-subtle);
-    border: var(--mn-border);
-    border-radius: var(--mn-radius-lg);
+    background: linear-gradient(155deg, #071649 0%, #0d256e 58%, #1d3b96 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
     overflow: hidden;
-    box-shadow: var(--mn-shadow-lg);
+    box-shadow: 0 22px 48px rgba(7, 22, 73, 0.22);
+    color: #ffffff;
   }
 
   .mn-sol-preview-topbar {
@@ -347,39 +348,37 @@ app-solutions-page {
     align-items: center;
     justify-content: space-between;
     gap: var(--mn-space-3);
-    padding: var(--mn-space-3) var(--mn-space-4);
-    background: var(--mn-surface);
-    border-bottom: var(--mn-border);
+    padding: 14px var(--mn-space-5);
+    background: rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   }
 
-  .mn-sol-dots {
+  .mn-sol-preview-brand {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
+  }
 
-    span {
-      width: 8px;
-      height: 8px;
-      border-radius: var(--mn-radius-full);
-      background: var(--mn-border-strong-color);
-
-      &:first-child { background: #f87171; }
-      &:nth-child(2) { background: #fbbf24; }
-      &:last-child { background: #34d399; }
-    }
+  .mn-sol-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
   }
 
   .mn-sol-preview-title {
     font-size: var(--mn-text-xs);
     font-weight: var(--mn-fw-bold);
-    color: var(--mn-text-heading);
+    color: #ffffff;
   }
 
   .mn-sol-preview-tag {
-    padding: 3px var(--mn-space-2);
+    padding: 3px 10px;
     border-radius: var(--mn-radius-full);
-    background: rgba(37, 99, 235, 0.12);
-    color: var(--mn-blue-light);
+    background: rgba(96, 165, 250, 0.2);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: #bfdbfe;
     font-size: var(--mn-text-2xs);
     font-weight: var(--mn-fw-bold);
   }
@@ -403,49 +402,49 @@ app-solutions-page {
     align-items: center;
     justify-content: space-between;
     gap: var(--mn-space-3);
-    padding: var(--mn-space-3);
+    padding: 11px 14px;
     border-radius: var(--mn-radius-md);
-    background: var(--mn-surface);
-    border: var(--mn-border);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .mn-sol-row-name {
     font-size: var(--mn-text-sm);
     font-weight: var(--mn-fw-semibold);
-    color: var(--mn-text-heading);
+    color: #ffffff;
   }
 
   .mn-sol-row-meta {
     font-size: var(--mn-text-2xs);
-    color: var(--mn-text-muted);
+    color: rgba(226, 232, 240, 0.75);
   }
 
   .mn-sol-row-badge {
-    padding: 3px var(--mn-space-2);
+    padding: 3px 10px;
     border-radius: var(--mn-radius-full);
     font-size: var(--mn-text-2xs);
     font-weight: var(--mn-fw-bold);
     white-space: nowrap;
 
     &.is-green {
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--mn-green);
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
     }
 
     &.is-blue {
-      background: rgba(37, 99, 235, 0.14);
-      color: var(--mn-blue-light);
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
     }
 
     &.is-orange {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--mn-orange);
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
     }
   }
 
   .mn-sol-metric-box {
-    background: var(--mn-surface);
-    border: var(--mn-border);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: var(--mn-radius-md);
     padding: var(--mn-space-3);
     text-align: center;
@@ -463,15 +462,21 @@ app-solutions-page {
   .mn-sol-metric-label {
     font-size: var(--mn-text-2xs);
     font-weight: var(--mn-fw-medium);
-    color: var(--mn-text-muted);
+    color: rgba(226, 232, 240, 0.78);
   }
 
   /* ── Bottom CTA ── */
   .mn-sol-bottom-cta {
-    background: var(--mn-gradient-cta);
-    color: var(--mn-white);
-    padding: var(--mn-space-20) var(--mn-space-0);
+    padding: clamp(20px, 3vw, 36px) var(--mn-p-container) clamp(56px, 7vw, 84px);
     text-align: center;
+
+    .mn-sol-container {
+      background: linear-gradient(135deg, #071649 0%, #0066e0 55%, #6d28d9 100%);
+      color: var(--mn-white);
+      border-radius: 24px;
+      padding: clamp(40px, 5vw, 60px) clamp(24px, 4vw, 48px);
+      box-shadow: 0 20px 48px rgba(7, 22, 73, 0.16);
+    }
 
     h2 {
       font-size: clamp(26px, 3.6vw, 36px);
@@ -482,7 +487,7 @@ app-solutions-page {
 
     p {
       font-size: var(--mn-text-lg);
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
       max-width: var(--mn-w-prose);
       margin: var(--mn-space-0) auto var(--mn-space-7);
     }

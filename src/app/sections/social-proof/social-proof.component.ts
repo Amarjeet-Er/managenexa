@@ -21,7 +21,6 @@ interface IndustryItem {
       <div class="mn-sp-container">
         <div class="mn-section-header" style="margin-bottom: 24px;">
           <span class="mn-section-badge">Organization Types</span>
-          <h2 class="mn-section-title">Choose Your Organization Workspace</h2>
           <p class="mn-section-subtitle">
             Select an organization type to preview its dedicated modules, roles, and workflows.
           </p>

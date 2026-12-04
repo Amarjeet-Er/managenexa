@@ -1,13 +1,19 @@
 app-cta {
   display: block;
   font-family: var(--mn-font-sans);
+  background: var(--mn-bg);
+  padding: clamp(20px, 3vw, 36px) var(--mn-p-container) clamp(56px, 7vw, 84px);
 
   .cta-section {
     position: relative;
     overflow: hidden;
-    background: var(--mn-gradient-cta);
-    padding: var(--mn-space-28) var(--mn-space-6);
+    max-width: var(--mn-container);
+    margin: 0 auto;
+    background: linear-gradient(135deg, #071649 0%, #0066e0 55%, #6d28d9 100%);
+    border-radius: 24px;
+    padding: clamp(44px, 5.5vw, 68px) var(--mn-space-6);
     text-align: center;
+    box-shadow: 0 20px 48px rgba(7, 22, 73, 0.16);
   }
 
   .cta-bg-decor {

@@ -33,11 +33,9 @@ export interface FeatureItem {
     <section id="features" class="features-section">
       <div class="mn-container">
         <div class="mn-section-header">
-          <span class="mn-section-badge">Features</span>
           <h2 class="mn-section-title">Everything You Need to Run Your Organization</h2>
           <p class="mn-section-subtitle">
-            Modular, intuitive tools designed to streamline daily workflows, automate records, and keep every department
-            aligned.
+            Industry-aware modules built for hospitals, retail stores, schools, offices, and factories — all unified in one workspace.
           </p>
         </div>
 
@@ -290,116 +288,88 @@ export interface FeatureItem {
 export class FeaturesComponent {
   readonly features: FeatureItem[] = [
     {
-      title: 'Employee Management',
-      description: 'Centralize staff profiles, onboarding, departments, and HR records in one place.',
-      icon: 'people',
+      title: 'Healthcare OPD & IPD',
+      description: 'Manage patient registration, appointments, live token queues, doctor portals, and admissions.',
+      icon: 'activity',
       color: '#0077FF',
-      bgColor: 'rgba(37, 99, 235, 0.1)',
+      bgColor: 'rgba(0, 119, 255, 0.1)',
     },
     {
-      title: 'Student Management',
-      description: 'Track admissions, academic profiles, class assignments, and student progress.',
+      title: 'Pharmacy & Lab Suite',
+      description: 'Track FEFO batch expiry, prescriptions, diagnostic lab tests, and verified patient reports.',
+      icon: 'file-text',
+      color: '#6D28D9',
+      bgColor: 'rgba(109, 40, 217, 0.1)',
+    },
+    {
+      title: 'Retail POS & Billing',
+      description: 'Run fast checkout billing, GST invoices, returns, and daily counter summaries effortlessly.',
+      icon: 'credit-card',
+      color: '#059669',
+      bgColor: 'rgba(5, 150, 105, 0.1)',
+    },
+    {
+      title: 'Inventory & Purchase Orders',
+      description: 'Monitor stock levels, suppliers, purchase orders, GRN receiving, and low-stock alerts.',
+      icon: 'package',
+      color: '#D97706',
+      bgColor: 'rgba(217, 119, 6, 0.1)',
+    },
+    {
+      title: 'Education & Fee Suite',
+      description: 'Organize admissions, classes, exams, grades, fee invoicing, and student portals in one place.',
       icon: 'graduation',
       color: '#4F46E5',
       bgColor: 'rgba(79, 70, 229, 0.1)',
     },
     {
-      title: 'Attendance Management',
-      description: 'Automate daily attendance logs, shift tracking, and real-time presence reports.',
+      title: 'Employee & HR Records',
+      description: 'Centralize staff profiles, onboarding, departments, and shift assignments across teams.',
+      icon: 'people',
+      color: '#0284C7',
+      bgColor: 'rgba(2, 132, 199, 0.1)',
+    },
+    {
+      title: 'Attendance & Leave Tracking',
+      description: 'Automate daily attendance logs, shift presence, leave requests, and approval workflows.',
       icon: 'calendar-check',
       color: '#10B981',
       bgColor: 'rgba(16, 185, 129, 0.1)',
     },
     {
-      title: 'Payroll Management',
-      description: 'Calculate salaries, deductions, and bonuses while generating payslips effortlessly.',
+      title: 'Payroll & Finance',
+      description: 'Calculate salaries, deductions, and payslips while tracking revenue and expenses accurately.',
       icon: 'dollar',
       color: '#059669',
       bgColor: 'rgba(5, 150, 105, 0.1)',
     },
     {
-      title: 'Leave Management',
-      description: 'Streamline time-off requests, approval workflows, and live leave balance tracking.',
-      icon: 'calendar-off',
-      color: '#F59E0B',
-      bgColor: 'rgba(245, 158, 11, 0.1)',
-    },
-    {
-      title: 'Inventory Management',
-      description: 'Monitor stock levels, suppliers, purchase orders, and automated low-stock alerts.',
-      icon: 'package',
-      color: '#8B5CF6',
-      bgColor: 'rgba(139, 92, 246, 0.1)',
-    },
-    {
-      title: 'Fee Management',
-      description: 'Automate fee invoicing, online collections, due reminders, and digital receipts.',
-      icon: 'credit-card',
-      color: '#EC4899',
-      bgColor: 'rgba(236, 72, 153, 0.1)',
-    },
-    {
-      title: 'Customer Management',
-      description: 'Organize client details, interaction history, and follow-ups to boost retention.',
+      title: 'Customer & Patient Portals',
+      description: 'Give patients, customers, and students dedicated portals for bookings, orders, and records.',
       icon: 'users',
-      color: '#06B6D4',
-      bgColor: 'rgba(6, 182, 212, 0.1)',
+      color: '#7C3AED',
+      bgColor: 'rgba(124, 58, 237, 0.1)',
     },
     {
-      title: 'Role & Permission Management',
-      description: 'Protect sensitive data with granular role-based access control across teams.',
+      title: 'Role & Permission Control',
+      description: 'Protect sensitive data with granular role-based access (RBAC) for every staff member.',
       icon: 'shield',
       color: '#EF4444',
       bgColor: 'rgba(239, 68, 68, 0.1)',
     },
     {
-      title: 'Branch Management',
-      description: 'Oversee multiple offices, campuses, or retail locations from a single dashboard.',
+      title: 'Multi-Branch Management',
+      description: 'Oversee multiple clinics, retail stores, campuses, offices, or factories from one dashboard.',
       icon: 'building',
       color: '#071649',
-      bgColor: 'rgba(15, 27, 76, 0.1)',
+      bgColor: 'rgba(7, 22, 73, 0.08)',
     },
     {
-      title: 'Reports & Analytics',
-      description: 'Turn operational data into actionable KPIs and exportable custom reports.',
+      title: 'Live Reports & Audit Logs',
+      description: 'Turn daily operations into actionable KPIs, exportable reports, and full audit trails.',
       icon: 'bar-chart',
       color: '#0077FF',
-      bgColor: 'rgba(37, 99, 235, 0.1)',
-    },
-    {
-      title: 'Financial Management',
-      description: 'Track revenue, expenses, budgets, and cash flow with complete accuracy.',
-      icon: 'trending-up',
-      color: '#10B981',
-      bgColor: 'rgba(16, 185, 129, 0.1)',
-    },
-    {
-      title: 'Task Management',
-      description: 'Assign tasks, set deadlines, and monitor team milestones in real time.',
-      icon: 'check-square',
-      color: '#D97706',
-      bgColor: 'rgba(217, 119, 6, 0.1)',
-    },
-    {
-      title: 'Document Management',
-      description: 'Store, organize, and securely share contracts, records, and official files.',
-      icon: 'file-text',
-      color: '#475569',
-      bgColor: 'rgba(71, 85, 105, 0.1)',
-    },
-    {
-      title: 'Notification Management',
-      description: 'Deliver instant alerts and announcements across email, SMS, and in-app feeds.',
-      icon: 'bell',
-      color: '#7C3AED',
-      bgColor: 'rgba(124, 58, 237, 0.1)',
-    },
-    {
-      title: 'Performance Tracking',
-      description: 'Evaluate goals, appraisals, and productivity metrics with structured reviews.',
-      icon: 'activity',
-      color: '#F43F5E',
-      bgColor: 'rgba(244, 63, 94, 0.1)',
+      bgColor: 'rgba(0, 119, 255, 0.1)',
     },
   ];
 }
