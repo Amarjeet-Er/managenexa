@@ -92,7 +92,12 @@ import { AuthService } from '../services/auth.service';
             </div>
 
             <button type="submit" class="mn-auth-submit" [disabled]="isRedirecting() || !rememberMe">
-              {{ isRedirecting() ? 'Signing in...' : 'Login' }}
+              @if (isRedirecting()) {
+                <span class="mn-auth-spinner" aria-hidden="true"></span>
+                <span>Signing in</span>
+              } @else {
+                <span>Login</span>
+              }
             </button>
           </form>
 
@@ -162,10 +167,8 @@ export class LoginPage implements OnInit {
 
       this.successMessage.set(result.message);
       const targetRoute = result.user.dashboardRoute;
-      setTimeout(() => {
-        void this.router.navigate([targetRoute]);
-      }, 350);
-    } catch {
+      void this.router.navigate([targetRoute]);
+    } finally {
       this.isRedirecting.set(false);
     }
   }
