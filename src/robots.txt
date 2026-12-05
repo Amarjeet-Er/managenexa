@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+Disallow: /super-admin/
+Disallow: /owner/
+Disallow: /admin/
+Disallow: /manager/
+Disallow: /staff/
+Disallow: /teacher/
+Disallow: /student/
+Disallow: /parent/
+Disallow: /employee/
+Disallow: /customer/
+
+Sitemap: https://managezio.com/sitemap.xml

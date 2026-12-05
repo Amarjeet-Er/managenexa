@@ -34,12 +34,12 @@ interface ActivityItem {
         <div class="mn-hero-content">
           <div class="mn-hero-badge mn-fade mn-delay-1">
             <span class="mn-badge-star" aria-hidden="true">&#10022;</span>
-            <span>One Platform. Unlimited Possibilities.</span>
+            <span>ManageZio &bull; All-in-One Management Platform</span>
           </div>
 
           <h1 class="mn-hero-title mn-fade mn-delay-2">
-            Manage Everything. From
-            <span class="mn-hero-gradient-text">One Powerful Platform.</span>
+            ManageZio &mdash; All-in-One
+            <span class="mn-hero-gradient-text">Management Platform.</span>
           </h1>
 
           <div class="mn-hero-rotator mn-fade mn-delay-2" aria-live="polite">

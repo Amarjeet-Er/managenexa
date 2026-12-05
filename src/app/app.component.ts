@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { AuthService } from './auth/services/auth.service';
+import { SeoService } from './core/seo.service';
 import { FooterComponent } from './sections/footer/footer.component';
 import { HeaderComponent } from './sections/header/header.component';
 import { ActionLoaderComponent } from './shared/components/action-loader.component';
@@ -30,6 +31,13 @@ import { ToastContainerComponent } from './shared/components/toast-container.com
     }
   `,
 })
-export class AppComponent {
-  constructor(readonly authService: AuthService) {}
+export class AppComponent implements OnInit {
+  constructor(
+    readonly authService: AuthService,
+    private readonly seoService: SeoService,
+  ) {}
+
+  ngOnInit(): void {
+    this.seoService.init();
+  }
 }
