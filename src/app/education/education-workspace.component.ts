@@ -359,18 +359,16 @@ interface LibraryTxItem {
                   [(ngModel)]="searchUnitTerm"
                   placeholder="Search class, code, teacher..."
                 />
-                @if (canManageAcademics && !isFinanceOrStaff) {
+                @if (mode === 'admin') {
                   <button type="button" class="mn-sa-btn-view" (click)="openModal('enroll')">
                     + Enroll Student
                   </button>
-                  @if (mode === 'admin') {
-                    <button type="button" class="mn-sa-btn-view" (click)="openModal('parentLink')">
-                      Parent Links ({{ parentLinks().length }})
-                    </button>
-                    <button type="button" class="mn-sa-save-btn" (click)="openModal('unit')">
-                      + Create {{ unitSingularLabel }}
-                    </button>
-                  }
+                  <button type="button" class="mn-sa-btn-view" (click)="openModal('parentLink')">
+                    Parent Links ({{ parentLinks().length }})
+                  </button>
+                  <button type="button" class="mn-sa-save-btn" (click)="openModal('unit')">
+                    + Create {{ unitSingularLabel }}
+                  </button>
                 }
               </div>
             </div>
@@ -1398,7 +1396,7 @@ interface LibraryTxItem {
                     <tr>
                       <th>Student</th>
                       <th>Email</th>
-                      @if (canManageAcademics) {
+                      @if (mode === 'admin') {
                         <th>Action</th>
                       }
                     </tr>
@@ -1408,7 +1406,7 @@ interface LibraryTxItem {
                       <tr>
                         <td><strong>{{ enr.student.fullName }}</strong></td>
                         <td>{{ enr.student.email }}</td>
-                        @if (canManageAcademics) {
+                        @if (mode === 'admin') {
                           <td>
                             <button type="button" class="mn-sa-btn-suspend" (click)="unenrollStudent(enr.id)">
                               Remove
@@ -1418,7 +1416,7 @@ interface LibraryTxItem {
                       </tr>
                     } @empty {
                       <tr>
-                        <td [attr.colspan]="canManageAcademics ? 3 : 2" class="mn-sa-empty">
+                        <td [attr.colspan]="mode === 'admin' ? 3 : 2" class="mn-sa-empty">
                           No students enrolled in {{ rUnit.name }} yet.
                         </td>
                       </tr>
@@ -2275,6 +2273,7 @@ interface LibraryTxItem {
                             </button>
                           }
                           @if (canManageAcademics) {
+                            <button type="button" class="mn-sa-btn-view" (click)="openLiveAttendance(lc.id)">Attendance</button>
                             @if (lc.status === 'SCHEDULED') {
                               <button type="button" class="mn-sa-btn-view" (click)="setLiveClassStatus(lc.id, 'LIVE')">Go Live</button>
                             }
@@ -2532,6 +2531,334 @@ interface LibraryTxItem {
           </div>
         }
 
+        <!-- TAB: Doubts & Q&A -->
+        @if (activeTab() === 'doubts') {
+          <div class="mn-sa-card">
+            <div class="mn-sa-card-head">
+              <div>
+                <h3>Student Doubts &amp; Q&amp;A ({{ doubts().length }})</h3>
+                <p>Subject doubts asked by students and answered by teachers.</p>
+              </div>
+            </div>
+
+            @if (mode === 'student') {
+              <form class="mn-sa-form" style="margin-bottom: 16px;" (ngSubmit)="submitDoubt()">
+                <div class="mn-sa-form-grid">
+                  <div class="mn-sa-field">
+                    <label for="dbt-subj">Subject</label>
+                    <input id="dbt-subj" name="doubtSubject" [(ngModel)]="doubtSubject" class="mn-sa-input" placeholder="e.g. Mathematics" />
+                  </div>
+                  <div class="mn-sa-field">
+                    <label for="dbt-q">Your Question</label>
+                    <input id="dbt-q" name="doubtQuestion" [(ngModel)]="doubtQuestion" class="mn-sa-input" placeholder="Describe your doubt..." />
+                  </div>
+                </div>
+                <div class="mn-sa-action-row" style="margin-top: 8px;">
+                  <button type="submit" class="mn-sa-save-btn">Ask Doubt</button>
+                </div>
+              </form>
+            }
+
+            <div class="mn-sa-audit-list">
+              @for (d of doubts(); track d.id) {
+                <div class="mn-sa-audit-item">
+                  <div class="mn-sa-audit-top">
+                    <strong>{{ d.subject }} &mdash; {{ d.student?.fullName || 'Student' }}</strong>
+                    <span class="mn-sa-status" [class.is-active]="d.status === 'ANSWERED'" [class.is-pending]="d.status !== 'ANSWERED'">
+                      {{ d.status }}
+                    </span>
+                  </div>
+                  <p class="mn-sa-audit-action" style="margin: 6px 0;">{{ d.question }}</p>
+                  @if (d.answer) {
+                    <div style="padding: 8px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); font-size: 13px;">
+                      <strong>Answer:</strong> {{ d.answer }}
+                    </div>
+                  } @else if (canManageAcademics) {
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                      <input
+                        type="text"
+                        class="mn-sa-input"
+                        [(ngModel)]="doubtAnswerDrafts[d.id]"
+                        [name]="'ans-' + d.id"
+                        placeholder="Write answer..."
+                      />
+                      <button type="button" class="mn-sa-btn-approve" (click)="answerDoubt(d.id)">Reply</button>
+                    </div>
+                  }
+                </div>
+              } @empty {
+                <p class="mn-sa-empty">No doubts posted yet.</p>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- TAB: Staff & Teacher Attendance -->
+        @if (activeTab() === 'staffAttendance') {
+          <div class="mn-sa-card">
+            <div class="mn-sa-card-head">
+              <div>
+                <h3>{{ mode === 'teacher' ? 'My Official Attendance' : 'Teacher & Staff Attendance' }}</h3>
+                <p>{{ mode === 'teacher' ? 'Official attendance recorded by Admin/HR (read-only).' : 'Record official attendance for teachers and staff (no self-marking).' }}</p>
+              </div>
+            </div>
+
+            @if (mode === 'admin') {
+              <form class="mn-sa-form" style="margin-bottom: 16px;" (ngSubmit)="markStaffAttendance()">
+                <div class="mn-sa-form-grid">
+                  <div class="mn-sa-field">
+                    <label for="sa-user">Teacher / Staff</label>
+                    <select id="sa-user" name="staffAttUserId" [(ngModel)]="staffAttUserId" class="mn-sa-select">
+                      <option value="">Select Member</option>
+                      @for (t of teachers(); track t.userId) {
+                        <option [value]="t.userId">{{ t.fullName }} ({{ t.email }})</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="mn-sa-field">
+                    <label for="sa-date">Date</label>
+                    <input id="sa-date" name="staffAttDate" type="date" [(ngModel)]="staffAttDate" class="mn-sa-input" />
+                  </div>
+                  <div class="mn-sa-field">
+                    <label for="sa-status">Status</label>
+                    <select id="sa-status" name="staffAttStatus" [(ngModel)]="staffAttStatus" class="mn-sa-select">
+                      <option value="PRESENT">PRESENT</option>
+                      <option value="ABSENT">ABSENT</option>
+                      <option value="LATE">LATE</option>
+                      <option value="LEAVE">LEAVE</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mn-sa-action-row" style="margin-top: 8px;">
+                  <button type="submit" class="mn-sa-save-btn">Save Attendance</button>
+                </div>
+              </form>
+            }
+
+            <div class="mn-sa-table-wrap">
+              <table class="mn-sa-table">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (rec of staffAttendances(); track rec.id) {
+                    <tr>
+                      <td><strong>{{ rec.member?.fullName || '-' }}</strong></td>
+                      <td>{{ rec.date }}</td>
+                      <td>
+                        <span class="mn-sa-status" [class.is-active]="rec.status === 'PRESENT'" [class.is-pending]="rec.status === 'LATE' || rec.status === 'LEAVE'">
+                          {{ rec.status }}
+                        </span>
+                      </td>
+                      <td>{{ rec.notes || '-' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="4" class="mn-sa-empty">No staff attendance records yet.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- TAB: Campus Operations & Institutional Expenses -->
+        @if (activeTab() === 'campusOps') {
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            @if (mode === 'admin' || mode === 'accountant') {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head">
+                  <div>
+                    <h3>Institutional Expenses ({{ expenses().length }})</h3>
+                    <p>Track campus operational, salary, and utility expenses.</p>
+                  </div>
+                </div>
+                <form class="mn-sa-form" style="margin-bottom: 14px;" (ngSubmit)="addExpense()">
+                  <div class="mn-sa-form-grid">
+                    <div class="mn-sa-field">
+                      <label for="exp-title">Title</label>
+                      <input id="exp-title" name="expTitle" [(ngModel)]="expTitle" class="mn-sa-input" placeholder="e.g. Lab Equipment" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="exp-cat">Category</label>
+                      <input id="exp-cat" name="expCategory" [(ngModel)]="expCategory" class="mn-sa-input" placeholder="OPERATIONAL" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="exp-amt">Amount</label>
+                      <input id="exp-amt" name="expAmount" type="number" min="1" [(ngModel)]="expAmount" class="mn-sa-input" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="exp-date">Date</label>
+                      <input id="exp-date" name="expDate" type="date" [(ngModel)]="expDate" class="mn-sa-input" />
+                    </div>
+                  </div>
+                  <div class="mn-sa-action-row" style="margin-top: 8px;">
+                    <button type="submit" class="mn-sa-save-btn">+ Record Expense</button>
+                  </div>
+                </form>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th></tr></thead>
+                    <tbody>
+                      @for (ex of expenses(); track ex.id) {
+                        <tr>
+                          <td><strong>{{ ex.title }}</strong></td>
+                          <td>{{ ex.category }}</td>
+                          <td>{{ ex.amount | number: '1.0-2' }}</td>
+                          <td>{{ ex.expenseDate }}</td>
+                        </tr>
+                      } @empty {
+                        <tr><td colspan="4" class="mn-sa-empty">No expenses recorded yet.</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (mode === 'admin' || mode === 'staff') {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head">
+                  <div>
+                    <h3>Transport Routes ({{ transportRoutes().length }})</h3>
+                    <p>Campus bus routes, drivers, and vehicle capacities.</p>
+                  </div>
+                </div>
+                <form class="mn-sa-form" style="margin-bottom: 14px;" (ngSubmit)="addTransportRoute()">
+                  <div class="mn-sa-form-grid">
+                    <div class="mn-sa-field">
+                      <label for="tr-name">Route Name</label>
+                      <input id="tr-name" name="trName" [(ngModel)]="trName" class="mn-sa-input" placeholder="e.g. Route A - North" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="tr-veh">Vehicle No.</label>
+                      <input id="tr-veh" name="trVehicle" [(ngModel)]="trVehicle" class="mn-sa-input" placeholder="e.g. DL-01-AB-1234" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="tr-drv">Driver Name</label>
+                      <input id="tr-drv" name="trDriver" [(ngModel)]="trDriver" class="mn-sa-input" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="tr-cap">Capacity</label>
+                      <input id="tr-cap" name="trCapacity" type="number" min="1" [(ngModel)]="trCapacity" class="mn-sa-input" />
+                    </div>
+                  </div>
+                  <div class="mn-sa-action-row" style="margin-top: 8px;">
+                    <button type="submit" class="mn-sa-save-btn">+ Add Route</button>
+                  </div>
+                </form>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Route</th><th>Vehicle</th><th>Driver</th><th>Capacity</th></tr></thead>
+                    <tbody>
+                      @for (r of transportRoutes(); track r.id) {
+                        <tr><td><strong>{{ r.routeName }}</strong></td><td>{{ r.vehicleNumber }}</td><td>{{ r.driverName }}</td><td>{{ r.capacity }}</td></tr>
+                      } @empty {
+                        <tr><td colspan="4" class="mn-sa-empty">No transport routes added yet.</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head">
+                  <div>
+                    <h3>Hostel Rooms ({{ hostelRooms().length }})</h3>
+                    <p>Hostel blocks, room numbers, and bed capacity.</p>
+                  </div>
+                </div>
+                <form class="mn-sa-form" style="margin-bottom: 14px;" (ngSubmit)="addHostelRoom()">
+                  <div class="mn-sa-form-grid">
+                    <div class="mn-sa-field">
+                      <label for="hr-blk">Hostel / Block</label>
+                      <input id="hr-blk" name="hrBlock" [(ngModel)]="hrBlock" class="mn-sa-input" placeholder="e.g. Boys Block A" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="hr-num">Room No.</label>
+                      <input id="hr-num" name="hrRoom" [(ngModel)]="hrRoom" class="mn-sa-input" placeholder="e.g. 101" />
+                    </div>
+                    <div class="mn-sa-field">
+                      <label for="hr-cap">Beds</label>
+                      <input id="hr-cap" name="hrCapacity" type="number" min="1" [(ngModel)]="hrCapacity" class="mn-sa-input" />
+                    </div>
+                  </div>
+                  <div class="mn-sa-action-row" style="margin-top: 8px;">
+                    <button type="submit" class="mn-sa-save-btn">+ Add Room</button>
+                  </div>
+                </form>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Block</th><th>Room</th><th>Capacity</th><th>Occupied</th></tr></thead>
+                    <tbody>
+                      @for (h of hostelRooms(); track h.id) {
+                        <tr><td><strong>{{ h.blockName }}</strong></td><td>{{ h.roomNumber }}</td><td>{{ h.capacity }}</td><td>{{ h.occupied }}</td></tr>
+                      } @empty {
+                        <tr><td colspan="4" class="mn-sa-empty">No hostel rooms added yet.</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- MODAL: Live Class Automatic Online Attendance -->
+        @if (liveAttendanceModal(); as la) {
+          <div class="mn-sa-modal-backdrop" role="dialog" aria-modal="true" (click)="liveAttendanceModal.set(null)">
+            <div class="mn-sa-modal" style="max-width: 720px;" (click)="$event.stopPropagation()">
+              <h3>Online Attendance &mdash; {{ la.liveClass?.title }}</h3>
+              <p class="mn-sa-muted-lbl" style="margin-bottom: 12px;">
+                Enrolled: {{ la.summary?.totalEnrolled }} &bull;
+                Joined: {{ la.summary?.totalJoined }} &bull;
+                Present: {{ la.summary?.presentCount }} &bull;
+                Late: {{ la.summary?.lateCount }} &bull;
+                Absent: {{ la.summary?.absentCount }} ({{ la.summary?.attendancePercentage }}%)
+              </p>
+              <div class="mn-sa-table-wrap" style="max-height: 360px; overflow-y: auto;">
+                <table class="mn-sa-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Joined At</th>
+                      <th>Duration</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of la.participants; track p.studentId) {
+                      <tr>
+                        <td><strong>{{ p.fullName }}</strong><br /><small>{{ p.email }}</small></td>
+                        <td>{{ p.joinedAt ? (p.joinedAt | date: 'shortTime') : 'Not joined' }}</td>
+                        <td>{{ p.durationSeconds }}s</td>
+                        <td>
+                          <span
+                            class="mn-sa-status"
+                            [class.is-active]="p.attendanceStatus === 'PRESENT'"
+                            [class.is-pending]="p.attendanceStatus === 'LATE' || p.attendanceStatus === 'PARTIAL'"
+                          >
+                            {{ p.attendanceStatus }}
+                          </span>
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="4" class="mn-sa-empty">No enrolled students found for this class.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <div class="mn-sa-modal-actions" style="margin-top: 14px;">
+                <button type="button" class="mn-sa-btn-view" (click)="liveAttendanceModal.set(null)">Close</button>
+              </div>
+            </div>
+          </div>
+        }
+
         <!-- MODAL: Schedule Live Class -->
         @if (activeModal() === 'liveClass') {
           <div class="mn-sa-modal-backdrop" role="dialog" aria-modal="true" (click)="closeModal()">
@@ -2775,7 +3102,7 @@ interface LibraryTxItem {
 export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   @ViewChild('proctorVideo') proctorVideoRef?: ElementRef<HTMLVideoElement>;
   @Input() mode: EducationWorkspaceMode = 'admin';
-  @Input() set initialTab(tab: 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | undefined) {
+  @Input() set initialTab(tab: 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'doubts' | 'staffAttendance' | 'campusOps' | undefined) {
     if (tab) {
       this.switchTab(tab);
     }
@@ -2785,6 +3112,9 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
     const s = section.toLowerCase();
     if (s.includes('approv')) this.switchTab('approvals');
     else if (s.includes('live')) this.switchTab('liveClasses');
+    else if (s.includes('doubt') || s.includes('q&a')) this.switchTab('doubts');
+    else if (s.includes('staff attend') || (s.includes('my attend') && this.mode === 'teacher')) this.switchTab('staffAttendance');
+    else if (s.includes('expense') || s.includes('transport') || s.includes('hostel') || s.includes('campus')) this.switchTab('campusOps');
     else if (s.includes('work') || s.includes('task')) this.switchTab('tasks');
     else if (s.includes('admis')) this.switchTab('admissions');
     else if (s.includes('librar')) this.switchTab('library');
@@ -2803,7 +3133,7 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
     }
   }
 
-  readonly activeTab = signal<'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library'>('overview');
+  readonly activeTab = signal<'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library' | 'doubts' | 'staffAttendance' | 'campusOps'>('overview');
   readonly isLoading = signal(false);
   private initialized = false;
   private readonly loadedTabs = new Set<string>();
@@ -2843,6 +3173,29 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   readonly assignments = signal<AssignmentItem[]>([]);
   readonly materials = signal<StudyMaterialItem[]>([]);
   readonly notices = signal<EducationNoticeItem[]>([]);
+  readonly doubts = signal<any[]>([]);
+  readonly staffAttendances = signal<any[]>([]);
+  readonly expenses = signal<any[]>([]);
+  readonly transportRoutes = signal<any[]>([]);
+  readonly hostelRooms = signal<any[]>([]);
+  readonly liveAttendanceModal = signal<any | null>(null);
+  doubtSubject = '';
+  doubtQuestion = '';
+  doubtAnswerDrafts: Record<string, string> = {};
+  staffAttUserId = '';
+  staffAttDate = new Date().toLocaleDateString('en-CA');
+  staffAttStatus: 'PRESENT' | 'ABSENT' | 'LATE' | 'LEAVE' = 'PRESENT';
+  expTitle = '';
+  expCategory = 'OPERATIONAL';
+  expAmount = 0;
+  expDate = new Date().toLocaleDateString('en-CA');
+  trName = '';
+  trVehicle = '';
+  trDriver = '';
+  trCapacity = 40;
+  hrBlock = '';
+  hrRoom = '';
+  hrCapacity = 2;
   readonly selectedExam = signal<ExamItem | null>(null);
   readonly rosterUnit = signal<AcademicUnit | null>(null);
   readonly questionModalExam = signal<ExamItem | null>(null);
@@ -2983,7 +3336,7 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
     void this.loadTabData(this.activeTab(), true);
   }
 
-  switchTab(tab: 'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library'): void {
+  switchTab(tab: 'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library' | 'doubts' | 'staffAttendance' | 'campusOps'): void {
     this.activeTab.set(tab);
     if (this.initialized) {
       void this.loadTabData(tab);
@@ -3279,7 +3632,7 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   }
 
   async loadTabData(
-    tab: 'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library',
+    tab: 'overview' | 'units' | 'attendance' | 'exams' | 'fees' | 'timetable' | 'assignments' | 'materials' | 'notices' | 'approvals' | 'responsibilities' | 'liveClasses' | 'tasks' | 'admissions' | 'library' | 'doubts' | 'staffAttendance' | 'campusOps',
     force = false,
   ): Promise<void> {
     if (!force && this.loadedTabs.has(tab)) {
@@ -3415,6 +3768,38 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
             firstValueFrom(this.http.get<LibraryTxItem[]>(`${API_BASE_URL}/education/library/transactions`)).then(
               (txs) => this.libraryTransactions.set(txs ?? []),
             ),
+          ]);
+          break;
+        case 'doubts':
+          tabPromise = firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/doubts`)).then((res) =>
+            this.doubts.set(res ?? []),
+          );
+          break;
+        case 'staffAttendance':
+          tabPromise = Promise.all([
+            this.ensureRoster(force),
+            firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/staff-attendance`)).then((res) =>
+              this.staffAttendances.set(res ?? []),
+            ),
+          ]);
+          break;
+        case 'campusOps':
+          tabPromise = Promise.all([
+            this.mode === 'admin' || this.mode === 'accountant'
+              ? firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/expenses`)).then((res) =>
+                  this.expenses.set(res ?? []),
+                )
+              : Promise.resolve(),
+            this.mode === 'admin' || this.mode === 'staff'
+              ? Promise.all([
+                  firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/transport`)).then((res) =>
+                    this.transportRoutes.set(res ?? []),
+                  ),
+                  firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/hostel`)).then((res) =>
+                    this.hostelRooms.set(res ?? []),
+                  ),
+                ])
+              : Promise.resolve(),
           ]);
           break;
       }
@@ -4563,6 +4948,145 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
       await this.loadAll();
     } catch (err) {
       this.toast.error(this.extractErr(err, 'Failed to delete live class.'));
+    }
+  }
+
+  async openLiveAttendance(liveClassId: string): Promise<void> {
+    try {
+      const res = await firstValueFrom(
+        this.http.get(`${API_BASE_URL}/education/live-classes/${liveClassId}/attendance`),
+      );
+      this.liveAttendanceModal.set(res);
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Failed to load live class attendance.'));
+    }
+  }
+
+  async submitDoubt(): Promise<void> {
+    if (!this.doubtSubject.trim() || !this.doubtQuestion.trim()) {
+      this.toast.error('Please enter both subject and question.');
+      return;
+    }
+    try {
+      await firstValueFrom(
+        this.http.post(`${API_BASE_URL}/education/doubts`, {
+          subject: this.doubtSubject.trim(),
+          question: this.doubtQuestion.trim(),
+        }),
+      );
+      this.doubtSubject = '';
+      this.doubtQuestion = '';
+      this.toast.success('Doubt submitted.');
+      await this.loadAll();
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Failed to submit doubt.'));
+    }
+  }
+
+  async answerDoubt(id: string): Promise<void> {
+    const answer = (this.doubtAnswerDrafts[id] || '').trim();
+    if (!answer) {
+      this.toast.error('Please enter an answer.');
+      return;
+    }
+    try {
+      await firstValueFrom(
+        this.http.patch(`${API_BASE_URL}/education/doubts/${id}/answer`, { answer }),
+      );
+      this.doubtAnswerDrafts[id] = '';
+      this.toast.success('Doubt answered.');
+      await this.loadAll();
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Failed to reply to doubt.'));
+    }
+  }
+
+  async markStaffAttendance(): Promise<void> {
+    if (!this.staffAttUserId || !this.staffAttDate) {
+      this.toast.error('Select a staff/teacher and date.');
+      return;
+    }
+    try {
+      await firstValueFrom(
+        this.http.post(`${API_BASE_URL}/education/staff-attendance`, {
+          memberId: this.staffAttUserId,
+          date: this.staffAttDate,
+          status: this.staffAttStatus,
+        }),
+      );
+      this.toast.success('Staff attendance recorded.');
+      await this.loadAll();
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Failed to save staff attendance.'));
+    }
+  }
+
+  async addExpense(): Promise<void> {
+    if (!this.expTitle.trim() || !this.expAmount) {
+      this.toast.error('Enter expense title and amount.');
+      return;
+    }
+    try {
+      await firstValueFrom(
+        this.http.post(`${API_BASE_URL}/education/expenses`, {
+          title: this.expTitle.trim(),
+          category: this.expCategory.trim() || 'OPERATIONAL',
+          amount: Number(this.expAmount),
+          expenseDate: this.expDate,
+        }),
+      );
+      this.expTitle = '';
+      this.expAmount = 0;
+      this.toast.success('Expense recorded.');
+      await this.loadAll();
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Failed to record expense.'));
+    }
+  }
+
+  async addTransportRoute(): Promise<void> {
+    if (!this.trName.trim() || !this.trVehicle.trim()) {
+      this.toast.error('Enter route name and vehicle number.');
+      return;
+    }
+    try {
+      await firstValueFrom(
+        this.http.post(`${API_BASE_URL}/education/transport`, {
+          routeName: this.trName.trim(),
+          vehicleNumber: this.trVehicle.trim(),
+          driverName: this.trDriver.trim() || 'Assigned Driver',
+          capacity: Number(this.trCapacity) || 40,
+        }),
+      );
+      this.trName = '';
+      this.trVehicle = '';
+      this.trDriver = '';
+      this.toast.success('Transport route added.');
+      await this.loadAll();
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Failed to add transport route.'));
+    }
+  }
+
+  async addHostelRoom(): Promise<void> {
+    if (!this.hrBlock.trim() || !this.hrRoom.trim()) {
+      this.toast.error('Enter block name and room number.');
+      return;
+    }
+    try {
+      await firstValueFrom(
+        this.http.post(`${API_BASE_URL}/education/hostel`, {
+          blockName: this.hrBlock.trim(),
+          roomNumber: this.hrRoom.trim(),
+          capacity: Number(this.hrCapacity) || 2,
+        }),
+      );
+      this.hrBlock = '';
+      this.hrRoom = '';
+      this.toast.success('Hostel room added.');
+      await this.loadAll();
+    } catch (err) {
+      this.toast.error(this.extractErr(err, 'Failed to add hostel room.'));
     }
   }
 

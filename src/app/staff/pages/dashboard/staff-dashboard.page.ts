@@ -41,8 +41,8 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
   `,
 })
 export class StaffDashboardPage {
-  readonly accountantNavItems = ['Fees & Billing', 'Student Directory', 'My Work', 'Notices', 'Approvals', 'My Responsibilities'];
-  readonly staffNavItems = ['Admissions', 'Library', 'Notices', 'Timetable', 'Student Directory', 'Fees & Billing', 'My Work', 'Approvals', 'My Responsibilities'];
+  readonly accountantNavItems = ['Fees & Billing', 'Expenses', 'Student Directory', 'My Work', 'Notices', 'Approvals', 'My Responsibilities'];
+  readonly staffNavItems = ['Admissions', 'Library', 'Transport & Hostel', 'Notices', 'Timetable', 'Student Directory', 'Fees & Billing', 'My Work', 'Approvals', 'My Responsibilities'];
   readonly activeSection = signal('');
 
   constructor(readonly authService: AuthService) {}

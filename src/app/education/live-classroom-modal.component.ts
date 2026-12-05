@@ -440,9 +440,9 @@ interface SignalPayload {
     }
     .mz-lc-video-card.is-student { height: 175px; }
     .mz-lc-video-card.has-hand { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
-    .mz-lc-video-card video { width: 100%; height: 100%; object-fit: cover; }
+    .mz-lc-video-card video { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
     .mz-lc-video-card video.is-hidden { opacity: 0; position: absolute; width: 1px; height: 1px; pointer-events: none; }
-    .mz-lc-relay-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mz-lc-relay-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 12px; }
     .mz-lc-avatar-fallback {
       display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 16px;
     }
@@ -980,7 +980,9 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
 
   private async replaceTrackByKind(kind: 'audio' | 'video', track: MediaStreamTrack | null): Promise<void> {
     for (const [peerId, pc] of this.peers.entries()) {
-      const transceiver = pc.getTransceivers().find((t) => t.receiver.track?.kind === kind);
+      const transceiver = pc
+        .getTransceivers()
+        .find((t) => t.sender?.track?.kind === kind || t.receiver?.track?.kind === kind);
       if (transceiver?.sender && track) {
         await transceiver.sender.replaceTrack(track);
       } else if (track && this.localStream) {

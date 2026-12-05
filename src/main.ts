@@ -4,6 +4,7 @@ import {
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withNavigationErrorHandler,
 } from '@angular/router';
 
 import { AppComponent } from './app/app.component';
@@ -17,6 +18,20 @@ bootstrapApplication(AppComponent, {
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      withNavigationErrorHandler((event) => {
+        const msg = String((event?.error as any)?.message ?? event?.error ?? '');
+        if (
+          typeof window !== 'undefined' &&
+          (msg.includes('dynamically imported module') || msg.includes('ChunkLoadError'))
+        ) {
+          const targetUrl = (event as any)?.url;
+          if (typeof targetUrl === 'string' && targetUrl.startsWith('/')) {
+            window.location.assign(targetUrl);
+          } else {
+            window.location.reload();
+          }
+        }
+      }),
     ),
   ],
 });

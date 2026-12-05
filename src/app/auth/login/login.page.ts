@@ -167,7 +167,10 @@ export class LoginPage implements OnInit {
 
       this.successMessage.set(result.message);
       const targetRoute = result.user.dashboardRoute;
-      void this.router.navigate([targetRoute]);
+      const navigated = await this.router.navigateByUrl(targetRoute).catch(() => false);
+      if (!navigated && typeof window !== 'undefined') {
+        window.location.assign(targetRoute);
+      }
     } finally {
       this.isRedirecting.set(false);
     }
