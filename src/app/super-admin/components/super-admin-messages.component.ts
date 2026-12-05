@@ -123,9 +123,9 @@ export interface ContactMessageItem {
             </div>
           </div>
         } @empty {
-          <p class="mn-sa-empty">
-            {{ isLoading() ? 'Loading contact messages...' : 'No contact messages found.' }}
-          </p>
+          @if (!isLoading()) {
+            <p class="mn-sa-empty">No contact messages found.</p>
+          }
         }
       </div>
     </div>

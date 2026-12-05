@@ -55,10 +55,6 @@ type HealthcareTab =
         <div class="mn-hw-alert mn-hw-alert-ok">{{ successMsg }}</div>
       }
 
-      @if (loading) {
-        <div class="mn-hw-loading">Loading {{ activeTabLabel }} data...</div>
-      }
-
       <!-- OVERVIEW: Cards only -->
       @if (activeTab === 'overview' && overview) {
         <div class="mn-sa-kpi-grid">

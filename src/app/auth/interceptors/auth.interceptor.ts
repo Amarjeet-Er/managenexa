@@ -7,6 +7,7 @@ import { Injector, inject } from '@angular/core';
 import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
 
 import { API_BASE_URL, API_ENDPOINTS } from '../../core/api-endpoints';
+import { ActionLoaderService } from '../../shared/services/action-loader.service';
 import { AuthService } from '../services/auth.service';
 
 const ACCESS_TOKEN_KEY = 'managenexa_access_token';
@@ -36,8 +37,34 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const http = inject(HttpClient);
   const injector = inject(Injector);
+  const actionLoader = inject(ActionLoaderService);
+
+  const isBackgroundOrInlineRequest =
+    isPublicAuth ||
+    req.url.includes('/auth/logout') ||
+    req.url.includes('/contact') ||
+    req.url.includes('/room/') ||
+    req.url.includes('/recording');
+  const shouldShowLoader = !isBackgroundOrInlineRequest;
+
+  if (shouldShowLoader) {
+    const label =
+      req.method === 'GET'
+        ? 'Loading...'
+        : req.method === 'DELETE'
+          ? 'Deleting...'
+          : req.method === 'PATCH' || req.method === 'PUT'
+            ? 'Updating...'
+            : 'Saving...';
+    actionLoader.show(label);
+  }
 
   return next(authedReq).pipe(
+    finalize(() => {
+      if (shouldShowLoader) {
+        actionLoader.hide();
+      }
+    }),
     catchError((err: unknown) => {
       if (
         err instanceof HttpErrorResponse &&

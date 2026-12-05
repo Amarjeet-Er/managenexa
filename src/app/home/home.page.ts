@@ -34,12 +34,36 @@ import { WhyChooseComponent } from '../sections/why-choose/why-choose.component'
     <app-industries />
     <app-features />
     <app-how-it-works />
-    <app-dashboard-preview />
-    <app-why-choose />
-    <app-pricing />
-    <app-testimonials />
-    <app-faq />
-    <app-cta />
+    @defer (on viewport) {
+      <app-dashboard-preview />
+    } @placeholder {
+      <div style="min-height: 240px;"></div>
+    }
+    @defer (on viewport) {
+      <app-why-choose />
+    } @placeholder {
+      <div style="min-height: 200px;"></div>
+    }
+    @defer (on viewport) {
+      <app-pricing />
+    } @placeholder {
+      <div style="min-height: 240px;"></div>
+    }
+    @defer (on viewport) {
+      <app-testimonials />
+    } @placeholder {
+      <div style="min-height: 200px;"></div>
+    }
+    @defer (on viewport) {
+      <app-faq />
+    } @placeholder {
+      <div style="min-height: 200px;"></div>
+    }
+    @defer (on viewport) {
+      <app-cta />
+    } @placeholder {
+      <div style="min-height: 160px;"></div>
+    }
   `,
 })
 export class HomePage {}

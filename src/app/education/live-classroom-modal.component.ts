@@ -856,7 +856,10 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
   }
 
   private async initLocalMedia(): Promise<void> {
-    if (!navigator.mediaDevices?.getUserMedia) return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      this.toast.info('Camera/Microphone requires an HTTPS connection.');
+      return;
+    }
     const wantOn = this.room.isHost;
     try {
       this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
@@ -976,10 +979,25 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
   }
 
   private async replaceTrackByKind(kind: 'audio' | 'video', track: MediaStreamTrack | null): Promise<void> {
-    for (const pc of this.peers.values()) {
+    for (const [peerId, pc] of this.peers.entries()) {
       const transceiver = pc.getTransceivers().find((t) => t.receiver.track?.kind === kind);
       if (transceiver?.sender && track) {
         await transceiver.sender.replaceTrack(track);
+      } else if (track && this.localStream) {
+        pc.addTrack(track, this.localStream);
+        try {
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await firstValueFrom(
+            this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/signal`, {
+              toUserId: peerId,
+              type: 'offer',
+              payload: { sdp: offer.sdp, type: offer.type },
+            }),
+          );
+        } catch {
+          // ignore if peer is not ready for renegotiation
+        }
       }
     }
   }
