@@ -16,11 +16,11 @@ import {
 } from '../models/auth.model';
 import { OwnerRegistrationPayload, PlatformDataService } from './platform-data.service';
 
-const SESSION_STORAGE_KEY = 'managenexa_auth_user_v2';
-const ACCESS_TOKEN_KEY = 'managenexa_access_token';
-const REFRESH_TOKEN_KEY = 'managenexa_refresh_token';
-const REMEMBER_EMAIL_KEY = 'managenexa_remembered_email';
-const STATUS_CONTEXT_KEY = 'managenexa_status_context';
+const SESSION_STORAGE_KEY = 'managezio_auth_user_v2';
+const ACCESS_TOKEN_KEY = 'managezio_access_token';
+const REFRESH_TOKEN_KEY = 'managezio_refresh_token';
+const REMEMBER_EMAIL_KEY = 'managezio_remembered_email';
+const STATUS_CONTEXT_KEY = 'managezio_status_context';
 
 export interface StatusContext {
   organizationName: string;

@@ -14,9 +14,9 @@ import {
   UserRole,
 } from '../models/auth.model';
 
-const ACCESS_TOKEN_KEY = 'managenexa_access_token';
-const ORGS_STORAGE_KEY = 'managenexa_mock_organizations_v2';
-const USERS_STORAGE_KEY = 'managenexa_mock_users_v2';
+const ACCESS_TOKEN_KEY = 'managezio_access_token';
+const ORGS_STORAGE_KEY = 'managezio_mock_organizations_v2';
+const USERS_STORAGE_KEY = 'managezio_mock_users_v2';
 
 export interface OwnerRegistrationPayload {
   fullName: string;
