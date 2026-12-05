@@ -20,7 +20,7 @@ import { AuthService } from '../services/auth.service';
             <p class="mn-auth-subtitle">One common login for Super Admin, Owners, Admins, and all Organization Users.</p>
           </div>
 
-          <form class="mn-auth-form" (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
+          <form class="mn-auth-form" (ngSubmit)="onSubmit()" #loginForm="ngForm" autocomplete="off" novalidate>
             <div class="mn-auth-field">
               <label for="login-email">Email Address</label>
               <div class="mn-auth-input-wrap">
@@ -61,14 +61,15 @@ import { AuthService } from '../services/auth.service';
                 </span>
                 <input
                   id="login-password"
-                  name="password"
-                  [type]="showPassword ? 'text' : 'password'"
+                  name="loginSecret"
+                  type="text"
+                  [style.-webkit-text-security]="showPassword ? 'none' : 'disc'"
                   required
                   minlength="4"
                   [(ngModel)]="password"
                   #passModel="ngModel"
                   placeholder="Enter your password"
-                  autocomplete="current-password"
+                  autocomplete="off"
                 />
                 <button
                   type="button"
@@ -168,7 +169,7 @@ export class LoginPage implements OnInit {
       this.successMessage.set(result.message);
       const targetRoute = result.user.dashboardRoute;
       const navigated = await this.router.navigateByUrl(targetRoute).catch(() => false);
-      if (!navigated && typeof window !== 'undefined') {
+      if ((!navigated || this.router.url.startsWith('/login')) && typeof window !== 'undefined') {
         window.location.assign(targetRoute);
       }
     } finally {

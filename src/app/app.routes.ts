@@ -1,7 +1,19 @@
 import type { Routes } from '@angular/router';
 
+import { ADMIN_ROUTES } from './admin/admin.routes';
 import { authGuard, guestGuard } from './auth/guards/auth.guard';
 import { roleGuard } from './auth/guards/role.guard';
+import { LoginPage } from './auth/login/login.page';
+import { SignupPage } from './auth/signup/signup.page';
+import { CUSTOMER_ROUTES } from './customer/customer.routes';
+import { EMPLOYEE_ROUTES } from './employee/employee.routes';
+import { MANAGER_ROUTES } from './manager/manager.routes';
+import { OWNER_ROUTES } from './owner/owner.routes';
+import { PARENT_ROUTES } from './parent/parent.routes';
+import { STAFF_ROUTES } from './staff/staff.routes';
+import { STUDENT_ROUTES } from './student/student.routes';
+import { SUPER_ADMIN_ROUTES } from './super-admin/super-admin.routes';
+import { TEACHER_ROUTES } from './teacher/teacher.routes';
 
 export const routes: Routes = [
   /* ── Public Landing & Marketing Routes ── */
@@ -72,12 +84,12 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
-    loadComponent: () => import('./auth/login/login.page').then((m) => m.LoginPage),
+    component: LoginPage,
   },
   {
     path: 'signup',
     canActivate: [guestGuard],
-    loadComponent: () => import('./auth/signup/signup.page').then((m) => m.SignupPage),
+    component: SignupPage,
   },
   {
     path: 'registration-success',
@@ -96,61 +108,61 @@ export const routes: Routes = [
     path: 'super-admin',
     canActivate: [authGuard, roleGuard],
     data: { role: 'super-admin' },
-    loadChildren: () => import('./super-admin/super-admin.routes').then((m) => m.SUPER_ADMIN_ROUTES),
+    children: SUPER_ADMIN_ROUTES,
   },
   {
     path: 'owner',
     canActivate: [authGuard, roleGuard],
     data: { role: 'owner' },
-    loadChildren: () => import('./owner/owner.routes').then((m) => m.OWNER_ROUTES),
+    children: OWNER_ROUTES,
   },
   {
     path: 'admin',
     canActivate: [authGuard, roleGuard],
     data: { role: 'admin' },
-    loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+    children: ADMIN_ROUTES,
   },
   {
     path: 'manager',
     canActivate: [authGuard, roleGuard],
     data: { role: 'manager' },
-    loadChildren: () => import('./manager/manager.routes').then((m) => m.MANAGER_ROUTES),
+    children: MANAGER_ROUTES,
   },
   {
     path: 'employee',
     canActivate: [authGuard, roleGuard],
     data: { role: 'employee' },
-    loadChildren: () => import('./employee/employee.routes').then((m) => m.EMPLOYEE_ROUTES),
+    children: EMPLOYEE_ROUTES,
   },
   {
     path: 'teacher',
     canActivate: [authGuard, roleGuard],
     data: { role: 'teacher' },
-    loadChildren: () => import('./teacher/teacher.routes').then((m) => m.TEACHER_ROUTES),
+    children: TEACHER_ROUTES,
   },
   {
     path: 'student',
     canActivate: [authGuard, roleGuard],
     data: { role: 'student' },
-    loadChildren: () => import('./student/student.routes').then((m) => m.STUDENT_ROUTES),
+    children: STUDENT_ROUTES,
   },
   {
     path: 'parent',
     canActivate: [authGuard, roleGuard],
     data: { role: 'parent' },
-    loadChildren: () => import('./parent/parent.routes').then((m) => m.PARENT_ROUTES),
+    children: PARENT_ROUTES,
   },
   {
     path: 'staff',
     canActivate: [authGuard, roleGuard],
     data: { role: 'staff' },
-    loadChildren: () => import('./staff/staff.routes').then((m) => m.STAFF_ROUTES),
+    children: STAFF_ROUTES,
   },
   {
     path: 'customer',
     canActivate: [authGuard, roleGuard],
     data: { role: 'customer' },
-    loadChildren: () => import('./customer/customer.routes').then((m) => m.CUSTOMER_ROUTES),
+    children: CUSTOMER_ROUTES,
   },
 
   /* ── Common Status & Error Pages ── */
