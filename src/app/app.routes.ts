@@ -21,62 +21,146 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'ManageZio — All-in-One Management Platform for Every Organization',
+        description:
+          'ManageZio is an all-in-one management platform for hospitals, schools, colleges, coaching institutes, retail shops, factories, and companies.',
+      },
+    },
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
     path: 'home',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'ManageZio — All-in-One Management Platform for Every Organization',
+        description:
+          'ManageZio is an all-in-one management platform for hospitals, schools, colleges, coaching institutes, retail shops, factories, and companies.',
+      },
+    },
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
     path: 'solutions',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'Solutions | ManageZio All-in-One Management Platform',
+        description:
+          'Explore ManageZio industry solutions for Healthcare & Hospitals, Education, Retail POS, Factories, and Corporate teams.',
+      },
+    },
     loadComponent: () => import('./pages/solutions/solutions.page').then((m) => m.SolutionsPage),
   },
   {
     path: 'industries',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'Industries | ManageZio All-in-One Management Platform',
+        description:
+          'See how ManageZio adapts to Hospitals, Schools, Colleges, Coaching Centers, Retail Stores, and Manufacturing Factories.',
+      },
+    },
     loadComponent: () => import('./sections/industries/industries.component').then((m) => m.IndustriesComponent),
   },
   {
     path: 'features',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'Features | ManageZio All-in-One Management Platform',
+        description:
+          'Multi-tenant RBAC, Hospital HMS, School & College LMS, Retail Billing, Analytics, and Audit Logs in ManageZio.',
+      },
+    },
     loadComponent: () => import('./sections/features/features.component').then((m) => m.FeaturesComponent),
   },
   {
     path: 'how-it-works',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'How It Works | ManageZio All-in-One Management Platform',
+        description:
+          'Launch your organization workspace on ManageZio in minutes with automated roles, branches, and industry modules.',
+      },
+    },
     loadComponent: () => import('./sections/how-it-works/how-it-works.component').then((m) => m.HowItWorksComponent),
   },
   {
     path: 'dashboard',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'Dashboard Preview | ManageZio All-in-One Management Platform',
+        description:
+          'Preview ManageZio live dashboards for Owners, Admins, Doctors, Teachers, Students, and Staff.',
+      },
+    },
     loadComponent: () =>
       import('./sections/dashboard-preview/dashboard-preview.component').then((m) => m.DashboardPreviewComponent),
   },
   {
     path: 'pricing',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'Pricing | ManageZio All-in-One Management Platform',
+        description:
+          'Transparent plans for ManageZio all-in-one management platform across hospitals, schools, retail, and enterprises.',
+      },
+    },
     loadComponent: () => import('./sections/pricing/pricing.component').then((m) => m.PricingComponent),
   },
   {
     path: 'about',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'About ManageZio | All-in-One Management Platform',
+        description:
+          'Learn how ManageZio unifies operations, billing, staff, and analytics for organizations worldwide.',
+      },
+    },
     loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage),
   },
   {
     path: 'testimonials',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'Testimonials | ManageZio All-in-One Management Platform',
+        description:
+          'Customer stories from hospitals, schools, and businesses running on ManageZio.',
+      },
+    },
     loadComponent: () => import('./sections/testimonials/testimonials.component').then((m) => m.TestimonialsComponent),
   },
   {
     path: 'faq',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'FAQ | ManageZio All-in-One Management Platform',
+        description:
+          'Frequently asked questions about ManageZio setup, security, multi-branch support, and industry modules.',
+      },
+    },
     loadComponent: () => import('./sections/faq/faq.component').then((m) => m.FaqComponent),
   },
   {
     path: 'contact',
     canActivate: [guestGuard],
+    data: {
+      seo: {
+        title: 'Contact ManageZio | All-in-One Management Platform',
+        description:
+          'Contact the ManageZio team for demos, onboarding, and custom enterprise deployments.',
+      },
+    },
     loadComponent: () => import('./pages/contact/contact.page').then((m) => m.ContactPage),
   },
 

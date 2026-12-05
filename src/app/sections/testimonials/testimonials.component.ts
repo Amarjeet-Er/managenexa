@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 
 interface TestimonialItem {
-  avatar: string;
+  initials: string;
+  accent: string;
   name: string;
   role: string;
   quote: string;
@@ -61,14 +62,14 @@ interface TestimonialItem {
               </div>
 
               <div class="author-row">
-                <img
-                  [src]="item.avatar"
-                  [alt]="item.name + ' avatar'"
+                <span
                   class="avatar-img"
-                  width="48"
-                  height="48"
-                  loading="lazy"
-                />
+                  [style.background]="item.accent"
+                  style="display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;border-radius:50%;width:48px;height:48px;flex-shrink:0;"
+                  aria-hidden="true"
+                >
+                  {{ item.initials }}
+                </span>
                 <div class="author-meta">
                   <span class="author-name">{{ item.name }}</span>
                   <span class="author-separator" aria-hidden="true">·</span>
@@ -87,7 +88,8 @@ export class TestimonialsComponent {
 
   readonly testimonials: TestimonialItem[] = [
     {
-      avatar: 'https://i.pravatar.cc/80?img=11',
+      initials: 'RK',
+      accent: 'linear-gradient(135deg, #0077FF, #2563EB)',
       name: 'R.K.',
       role: 'Operations Director',
       quote:
@@ -95,7 +97,8 @@ export class TestimonialsComponent {
       rating: 5,
     },
     {
-      avatar: 'https://i.pravatar.cc/80?img=32',
+      initials: 'SP',
+      accent: 'linear-gradient(135deg, #059669, #10B981)',
       name: 'S.P.',
       role: 'School Administrator',
       quote:
@@ -103,7 +106,8 @@ export class TestimonialsComponent {
       rating: 5,
     },
     {
-      avatar: 'https://i.pravatar.cc/80?img=47',
+      initials: 'AM',
+      accent: 'linear-gradient(135deg, #7C3AED, #6366F1)',
       name: 'A.M.',
       role: 'Business Owner',
       quote:
