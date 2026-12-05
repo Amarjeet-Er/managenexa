@@ -8,8 +8,11 @@ export const ADMIN_SIDEBAR_LINKS: Array<{ label: string; route: string; industri
   { label: 'Roles & Permissions', route: '/admin/roles' },
   { label: 'Classes & Students', route: '/admin/education', industries: ['education'] },
   { label: 'Attendance', route: '/admin/education/attendance', industries: ['education'] },
+  { label: 'Staff Attendance', route: '/admin/education/staff-attendance', industries: ['education'] },
   { label: 'Exams & Tests', route: '/admin/education/exams', industries: ['education'] },
   { label: 'Fees & Billing', route: '/admin/education/fees', industries: ['education'] },
+  { label: 'Doubts & Q&A', route: '/admin/education/doubts', industries: ['education'] },
+  { label: 'Campus & Expenses', route: '/admin/education/campus-ops', industries: ['education'] },
 ];
 
 export const ADMIN_ROUTES: Routes = [
@@ -62,6 +65,24 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: 'education/fees',
     data: { tab: 'fees' },
+    loadComponent: () =>
+      import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
+  },
+  {
+    path: 'education/staff-attendance',
+    data: { tab: 'staffAttendance' },
+    loadComponent: () =>
+      import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
+  },
+  {
+    path: 'education/doubts',
+    data: { tab: 'doubts' },
+    loadComponent: () =>
+      import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
+  },
+  {
+    path: 'education/campus-ops',
+    data: { tab: 'campusOps' },
     loadComponent: () =>
       import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
   },

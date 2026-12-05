@@ -166,12 +166,7 @@ export class AuthService {
   hasValidRoleAndOrg(): boolean {
     const user = this.currentUserSignal();
     if (!user) return false;
-    const validBase = VALID_ROLES.includes(user.role) && VALID_ORG_TYPES.includes(user.organizationType);
-    if (!validBase) return false;
-    if (user.organizationType === 'education') {
-      return !!user.institutionType && VALID_INSTITUTION_TYPES.includes(user.institutionType);
-    }
-    return true;
+    return VALID_ROLES.includes(user.role) && VALID_ORG_TYPES.includes(user.organizationType);
   }
 
   getAccessBlockRoute(): string | null {
