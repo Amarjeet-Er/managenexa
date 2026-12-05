@@ -80,7 +80,7 @@ interface SignalPayload {
             <h2>{{ room.title }}</h2>
             <span>
               {{ room.subject }}
-              @if (room.academicUnit?.name) { &bull; {{ room.academicUnit?.name }} }
+              @if (room.academicUnit?.name) { &bull; {{ room.academicUnit.name }} }
               &bull; Host: {{ room.teacher?.fullName || 'Teacher' }}
             </span>
           </div>
@@ -592,7 +592,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     private readonly http: HttpClient,
     private readonly authService: AuthService,
     private readonly toast: ToastService,
-  ) {}
+  ) { }
 
   async ngOnInit(): Promise<void> {
     this.durationMinutes.set(this.room.durationMinutes ?? 60);
