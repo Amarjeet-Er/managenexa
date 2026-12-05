@@ -475,7 +475,7 @@ export class AuthService {
       id: backendUser.id,
       email: backendUser.email,
       role,
-      roleLabel: this.formatRoleLabel(role),
+      roleLabel: this.formatRoleLabel(role, backendUser.isSuperAdmin ? [] : backendUser.roles),
       name: backendUser.fullName,
       organizationId: backendUser.organization?.id ?? 'PLATFORM',
       organizationType: orgType,
@@ -495,7 +495,7 @@ export class AuthService {
     if (normalized.includes('admin') || normalized.includes('branch_admin')) return 'admin';
     const first = normalized[0] ?? 'employee';
     if (['manager', 'hr_manager', 'department_manager', 'supervisor'].includes(first)) return 'manager';
-    if (['accountant', 'cashier', 'receptionist', 'staff'].includes(first)) return 'staff';
+    if (['accountant', 'cashier', 'receptionist', 'compounder', 'staff'].includes(first)) return 'staff';
     if (['patient', 'customer'].includes(first)) return 'customer';
     if (['teacher', 'student', 'parent', 'employee'].includes(first)) return first as UserRole;
     return 'employee';
@@ -517,8 +517,10 @@ export class AuthService {
       : undefined;
   }
 
-  private formatRoleLabel(role: UserRole): string {
-    return role
+  private formatRoleLabel(role: UserRole, backendRoles: string[] = []): string {
+    const raw = backendRoles[0]?.trim();
+    const source = raw ? raw.toLowerCase().replace(/_/g, '-') : role;
+    return source
       .split('-')
       .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
       .join(' ');

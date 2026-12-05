@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 
 import { AuthUser, OrgDashboardConfig } from '../../models/auth.model';
 import { AuthService } from '../../services/auth.service';
@@ -20,13 +20,12 @@ import { AuthService } from '../../services/auth.service';
         <!-- Responsive Sidebar -->
         <aside class="mn-app-sidebar" [class.is-open]="mobileSidebarOpen" aria-label="Workspace sidebar">
           <div class="mn-app-sidebar-top">
-            <div class="mn-app-brand" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+            <div class="mn-app-brand">
               <img
                 src="assets/images/managezio-logo.png?v=5"
                 alt="ManageZio"
-                style="display: block; height: 38px; width: auto; max-width: 100%; object-fit: contain; background: rgba(255,255,255,0.96); padding: 4px 10px; border-radius: 10px;"
+                class="mn-app-brand-logo"
               />
-              <div class="mn-app-brand-sub">{{ u.role === 'super-admin' ? 'Platform Control' : orgConfig.label }}</div>
             </div>
 
             <!-- Organization Card in Sidebar -->
@@ -43,19 +42,57 @@ import { AuthService } from '../../services/auth.service';
             <!-- Dynamic Organization-Specific Sidebar Navigation -->
             <nav class="mn-app-nav" aria-label="Dynamic role navigation">
               @if (visibleSidebarLinks.length) {
-                @for (link of visibleSidebarLinks; track link.route) {
-                  <a
-                    class="mn-app-nav-item"
-                    [routerLink]="link.route"
-                    routerLinkActive="is-active"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                    (click)="mobileSidebarOpen = false"
-                  >
-                    <span class="mn-app-nav-dot" [style.background]="orgConfig.accentColor"></span>
-                    <span>{{ link.label }}</span>
-                  </a>
+                @for (section of sidebarSections; track section.id) {
+                  @if (!section.group) {
+                    @for (link of section.links; track link.route) {
+                      <a
+                        class="mn-app-nav-item"
+                        [routerLink]="link.route"
+                        routerLinkActive="is-active"
+                        [routerLinkActiveOptions]="{ exact: link.exact ?? true }"
+                        (click)="mobileSidebarOpen = false"
+                      >
+                        <span class="mn-app-nav-dot" [style.background]="orgConfig.accentColor"></span>
+                        <span>{{ link.label }}</span>
+                      </a>
+                    }
+                  } @else {
+                    <div class="mn-app-nav-group">
+                      <button
+                        type="button"
+                        class="mn-app-nav-group-btn"
+                        [class.is-open]="isGroupOpen(section.group)"
+                        (click)="toggleGroup(section.group)"
+                      >
+                        <span style="display: inline-flex; align-items: center; gap: 10px;">
+                          <span class="mn-app-nav-dot" [style.background]="orgConfig.accentColor"></span>
+                          <span>{{ section.group }}</span>
+                        </span>
+                        <svg class="mn-app-nav-chevron" [class.is-open]="isGroupOpen(section.group)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+                      @if (isGroupOpen(section.group)) {
+                        <div class="mn-app-nav-sublist">
+                          @for (link of section.links; track link.route) {
+                            <a
+                              class="mn-app-nav-item"
+                              [routerLink]="link.route"
+                              routerLinkActive="is-active"
+                              [routerLinkActiveOptions]="{ exact: link.exact ?? true }"
+                              (click)="mobileSidebarOpen = false"
+                            >
+                              <span class="mn-app-nav-dot" [style.background]="orgConfig.accentColor"></span>
+                              <span>{{ link.label }}</span>
+                            </a>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
                 }
-              } @else {
+              }
+              @if (customNavItems?.length) {
                 @for (item of navItems; track item) {
                   <button
                     type="button"
@@ -67,22 +104,56 @@ import { AuthService } from '../../services/auth.service';
                     <span>{{ item }}</span>
                   </button>
                 }
+              } @else if (!visibleSidebarLinks.length) {
+                @for (section of customNavSections; track section.id) {
+                  @if (!section.group) {
+                    @for (item of section.items; track item) {
+                      <button
+                        type="button"
+                        class="mn-app-nav-item"
+                        [class.is-active]="activeNav === item"
+                        (click)="selectNav(item)"
+                      >
+                        <span class="mn-app-nav-dot" [style.background]="activeNav === item ? '#FFFFFF' : orgConfig.accentColor"></span>
+                        <span>{{ item }}</span>
+                      </button>
+                    }
+                  } @else {
+                    <div class="mn-app-nav-group">
+                      <button
+                        type="button"
+                        class="mn-app-nav-group-btn"
+                        [class.is-open]="isGroupOpen(section.group)"
+                        (click)="toggleGroup(section.group)"
+                      >
+                        <span style="display: inline-flex; align-items: center; gap: 10px;">
+                          <span class="mn-app-nav-dot" [style.background]="orgConfig.accentColor"></span>
+                          <span>{{ section.group }}</span>
+                        </span>
+                        <svg class="mn-app-nav-chevron" [class.is-open]="isGroupOpen(section.group)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+                      @if (isGroupOpen(section.group)) {
+                        <div class="mn-app-nav-sublist">
+                          @for (item of section.items; track item) {
+                            <button
+                              type="button"
+                              class="mn-app-nav-item"
+                              [class.is-active]="activeNav === item"
+                              (click)="selectNav(item)"
+                            >
+                              <span class="mn-app-nav-dot" [style.background]="activeNav === item ? '#FFFFFF' : orgConfig.accentColor"></span>
+                              <span>{{ item }}</span>
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                }
               }
             </nav>
-          </div>
-
-          <div class="mn-app-sidebar-foot">
-            <div class="mn-app-mock-note">
-              Live Workspace &bull; {{ u.roleLabel }}
-            </div>
-            <button type="button" class="mn-app-sidebar-logout" (click)="authService.logout()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-              <span>Logout</span>
-            </button>
           </div>
         </aside>
 
@@ -323,6 +394,11 @@ import { AuthService } from '../../services/auth.service';
               <ng-content />
             </div>
           </div>
+
+          <footer class="mn-app-footer">
+            <span>&copy; {{ currentYear }} {{ u.role === 'super-admin' ? 'ManageZio' : u.organizationName }} &bull; {{ u.role === 'super-admin' ? 'Platform Control' : orgConfig.label }}. All rights reserved.</span>
+            <span>Powered by <a href="https://managezio.com" target="_blank" rel="noopener">managezio.com</a></span>
+          </footer>
         </div>
       </div>
     }
@@ -330,7 +406,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class RoleDashboardShellComponent implements OnInit {
   @Input() roleSubtitle = '';
-  @Input() sidebarLinks?: { label: string; route: string; industries?: string[] }[];
+  @Input() sidebarLinks?: { label: string; route: string; industries?: string[]; group?: string; exact?: boolean }[];
   @Input() customNavItems: string[] | null = null;
   @Input() activeNav = 'Overview';
   @Input() hideDefaultOrgPanels = false;
@@ -340,25 +416,128 @@ export class RoleDashboardShellComponent implements OnInit {
   notificationsOpen = false;
   profileOpen = false;
   isDark = false;
+  readonly currentYear = new Date().getFullYear();
+  private openGroup: string | null = null;
 
-  constructor(readonly authService: AuthService) {
+  constructor(
+    readonly authService: AuthService,
+    private readonly router: Router,
+  ) {
     if (typeof document !== 'undefined') {
       this.isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     }
   }
+
+  private readonly customNavGroupMap: Record<string, string> = {
+    'Organizations': 'Tenants & Hub',
+    'Education Hub': 'Tenants & Hub',
+    'Contact Messages': 'Tenants & Hub',
+    'Users & Roles': 'Platform & Access',
+    'Modules & Permissions': 'Platform & Access',
+    'Platform Settings': 'Platform & Access',
+    'System & Audit Logs': 'Platform & Access',
+    'My Classes': 'Academics',
+    'Classes & Batches': 'Academics',
+    'Live Classes': 'Academics',
+    'Timetable': 'Academics',
+    'Assignments': 'Academics',
+    'Study Materials': 'Academics',
+    'My Attendance': 'Exams & Library',
+    'Attendance': 'Exams & Library',
+    'Exams & Results': 'Exams & Library',
+    'Exams & Tests': 'Exams & Library',
+    'Doubts & Q&A': 'Exams & Library',
+    'Library': 'Exams & Library',
+    'My Fees': 'Campus & Finance',
+    'Fees & Billing': 'Campus & Finance',
+    'Expenses': 'Campus & Finance',
+    'Transport & Hostel': 'Campus & Finance',
+    'Admissions': 'Campus & Finance',
+    'Student Directory': 'Campus & Finance',
+    'My Work': 'Workspace & Tasks',
+    'Notices': 'Workspace & Tasks',
+    'Approvals': 'Workspace & Tasks',
+    'My Responsibilities': 'Workspace & Tasks',
+  };
 
   ngOnInit(): void {
     const items = this.navItems;
     if (items.length && !items.includes(this.activeNav)) {
       this.activeNav = items[0];
     }
+    const url = this.router.url;
+    for (const section of this.sidebarSections) {
+      if (section.group && section.links.some((l) => url.startsWith(l.route))) {
+        this.openGroup = section.group;
+        break;
+      }
+    }
+    if (!this.openGroup && this.activeNav && this.customNavGroupMap[this.activeNav]) {
+      this.openGroup = this.customNavGroupMap[this.activeNav];
+    }
   }
 
-  get visibleSidebarLinks(): { label: string; route: string; industries?: string[] }[] {
+  get visibleSidebarLinks(): { label: string; route: string; industries?: string[]; group?: string; exact?: boolean }[] {
     const orgType = this.authService.currentUser()?.organizationType;
     return (this.sidebarLinks || []).filter(
       (link) => !link.industries?.length || (!!orgType && link.industries.includes(orgType)),
     );
+  }
+
+  get sidebarSections(): Array<{ id: string; group?: string; links: { label: string; route: string; industries?: string[]; group?: string; exact?: boolean }[] }> {
+    const sections: Array<{ id: string; group?: string; links: { label: string; route: string; industries?: string[]; group?: string; exact?: boolean }[] }> = [];
+    const groupMap = new Map<string, { id: string; group?: string; links: { label: string; route: string; industries?: string[]; group?: string; exact?: boolean }[] }>();
+    for (const link of this.visibleSidebarLinks) {
+      if (!link.group) {
+        sections.push({ id: `single-${link.route}`, links: [link] });
+      } else {
+        let sec = groupMap.get(link.group);
+        if (!sec) {
+          sec = { id: `group-${link.group}`, group: link.group, links: [] };
+          groupMap.set(link.group, sec);
+          sections.push(sec);
+        }
+        sec.links.push(link);
+      }
+    }
+    return sections;
+  }
+
+  get customNavSections(): Array<{ id: string; group?: string; items: string[] }> {
+    const items = this.navItems;
+    if (items.length <= 5) {
+      return items.map((item) => ({ id: `c-single-${item}`, items: [item] }));
+    }
+    const sections: Array<{ id: string; group?: string; items: string[] }> = [];
+    const groupMap = new Map<string, { id: string; group?: string; items: string[] }>();
+    for (const item of items) {
+      const group = this.customNavGroupMap[item];
+      if (!group) {
+        sections.push({ id: `c-single-${item}`, items: [item] });
+      } else {
+        let sec = groupMap.get(group);
+        if (!sec) {
+          sec = { id: `c-group-${group}`, group, items: [] };
+          groupMap.set(group, sec);
+          sections.push(sec);
+        }
+        sec.items.push(item);
+      }
+    }
+    return sections;
+  }
+
+  isGroupOpen(group: string): boolean {
+    if (this.openGroup !== null) return this.openGroup === group;
+    const url = this.router.url;
+    return (
+      this.sidebarSections.some((s) => s.group === group && s.links.some((l) => url.startsWith(l.route))) ||
+      this.customNavSections.some((s) => s.group === group && s.items.includes(this.activeNav))
+    );
+  }
+
+  toggleGroup(group: string): void {
+    this.openGroup = this.isGroupOpen(group) ? '' : group;
   }
 
   get navItems(): string[] {

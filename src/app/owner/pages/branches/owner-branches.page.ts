@@ -19,12 +19,10 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
           <div class="mn-sa-card">
             <div class="mn-sa-card-head">
               <div>
-                <h3>Branches / Campuses ({{ platformData.orgBranches().length }})</h3>
-                <p>Active locations for {{ owner.organizationName }}.</p>
+                <h3>Branches / Campuses History ({{ platformData.orgBranches().length }})</h3>
+                <p>All branches created &amp; managed by Admin for {{ owner.organizationName }}.</p>
               </div>
-              <button type="button" class="mn-sa-save-btn" (click)="modalOpen.set(true)">
-                + Add Branch
-              </button>
+              <button type="button" class="mn-sa-btn-view" (click)="platformData.loadBranchesApi()">Sync</button>
             </div>
 
             <div class="mn-sa-table-wrap">
@@ -48,38 +46,12 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
                       </td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="4" class="mn-sa-empty">No branches created yet. Click "+ Add Branch" to create one.</td></tr>
+                    <tr><td colspan="4" class="mn-sa-empty">No branches created by Admin yet.</td></tr>
                   }
                 </tbody>
               </table>
             </div>
           </div>
-
-          <!-- Modal: Add Branch -->
-          @if (modalOpen()) {
-            <div class="mn-sa-modal-backdrop" role="dialog" aria-modal="true" (click)="modalOpen.set(false)">
-              <div class="mn-sa-modal" style="max-width: 500px;" (click)="$event.stopPropagation()">
-                <h3>Add New Branch</h3>
-                <p>Create a new location or campus for {{ owner.organizationName }}.</p>
-                <form class="mn-sa-form" (ngSubmit)="addBranch()" style="margin-top: 12px;">
-                  <div class="mn-sa-field">
-                    <label for="br-name">Branch Name</label>
-                    <input id="br-name" type="text" class="mn-sa-input" name="newBranch" [(ngModel)]="newBranch" placeholder="Enter branch name" />
-                  </div>
-                  <div class="mn-sa-field">
-                    <label for="br-code">Branch Code (Optional)</label>
-                    <input id="br-code" type="text" class="mn-sa-input" name="newBranchCode" [(ngModel)]="newBranchCode" placeholder="Enter branch code" />
-                  </div>
-                  <div class="mn-sa-modal-actions" style="margin-top: 16px;">
-                    <button type="button" class="mn-sa-btn-view" (click)="modalOpen.set(false)">Cancel</button>
-                    <button type="submit" class="mn-sa-save-btn" [disabled]="isAddingBranch()">
-                      {{ isAddingBranch() ? 'Adding...' : 'Add Branch' }}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          }
         </div>
       </app-role-dashboard-shell>
     }

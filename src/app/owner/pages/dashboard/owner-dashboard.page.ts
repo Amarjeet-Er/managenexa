@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 
 import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
 import { AuthService } from '../../../auth/services/auth.service';
+import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
 import { HealthcareWorkspaceComponent } from '../../../healthcare/healthcare-workspace.component';
 import { RetailWorkspaceComponent } from '../../../retail/retail-workspace.component';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -12,12 +13,14 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
 @Component({
   selector: 'app-owner-dashboard-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, RoleDashboardShellComponent, HealthcareWorkspaceComponent, RetailWorkspaceComponent],
+  imports: [CommonModule, RouterModule, RoleDashboardShellComponent, EducationWorkspaceComponent, HealthcareWorkspaceComponent, RetailWorkspaceComponent],
   template: `
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell [sidebarLinks]="sidebarLinks" [hideDefaultOrgPanels]="true">
         @if (user.organizationType === 'hospital') {
           <app-healthcare-workspace />
+        } @else if (user.organizationType === 'education') {
+          <app-education-workspace mode="admin" />
         } @else if (user.organizationType === 'business') {
           <app-retail-workspace />
         } @else {

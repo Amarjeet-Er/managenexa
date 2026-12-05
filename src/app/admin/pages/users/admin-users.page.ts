@@ -13,6 +13,7 @@ import { ADMIN_SIDEBAR_LINKS } from '../../admin.routes';
 interface MemberRoleOption {
   label: string;
   roleKey: string;
+  description?: string;
 }
 
 const ADMIN_CREATABLE_ROLES: Record<OrganizationType, MemberRoleOption[]> = {
@@ -54,12 +55,19 @@ const ADMIN_CREATABLE_ROLES: Record<OrganizationType, MemberRoleOption[]> = {
     { label: 'Staff', roleKey: 'STAFF' },
   ],
   hospital: [
-    { label: 'Manager', roleKey: 'MANAGER' },
     { label: 'Doctor', roleKey: 'DOCTOR' },
-    { label: 'Patient', roleKey: 'PATIENT' },
+    { label: 'Nurse', roleKey: 'NURSE' },
+    { label: 'Compounder', roleKey: 'COMPOUNDER' },
     { label: 'Receptionist', roleKey: 'RECEPTIONIST' },
+    { label: 'Pharmacist', roleKey: 'PHARMACIST' },
+    { label: 'Lab Technician', roleKey: 'LAB_TECHNICIAN' },
+    { label: 'Radiologist', roleKey: 'RADIOLOGIST' },
     { label: 'Accountant', roleKey: 'ACCOUNTANT' },
-    { label: 'Staff', roleKey: 'STAFF' },
+    { label: 'Cashier', roleKey: 'CASHIER' },
+    { label: 'HR Manager', roleKey: 'HR_MANAGER' },
+    { label: 'Hospital Manager', roleKey: 'MANAGER' },
+    { label: 'Staff / Employee', roleKey: 'STAFF' },
+    { label: 'Patient', roleKey: 'PATIENT' },
   ],
   other: [
     { label: 'Manager', roleKey: 'MANAGER' },
@@ -194,6 +202,9 @@ const ADMIN_CREATABLE_ROLES: Record<OrganizationType, MemberRoleOption[]> = {
                           <option [value]="opt.roleKey">{{ opt.label }}</option>
                         }
                       </select>
+                      @if (selectedRoleDescription) {
+                        <small class="mn-sa-muted-lbl" style="display: block; margin-top: 6px;">{{ selectedRoleDescription }}</small>
+                      }
                     </div>
 
                     <div class="mn-sa-field">
@@ -342,6 +353,10 @@ export class AdminUsersPage implements OnInit {
     if (t === 'hospital') return 'Doctors, Patients & Staff';
     if (t === 'factory') return 'Supervisors & Workers';
     return 'Employees & Staff';
+  }
+
+  get selectedRoleDescription(): string {
+    return this.roleOptions.find((o) => o.roleKey === this.createRoleKey)?.description ?? '';
   }
 
   get filteredMembers(): OrgUserItem[] {

@@ -1,11 +1,27 @@
 import type { Routes } from '@angular/router';
 
-export const OWNER_SIDEBAR_LINKS = [
-  { label: 'Overview', route: '/owner/dashboard' },
-  { label: 'Organization Users', route: '/owner/users' },
-  { label: 'Branches', route: '/owner/branches' },
-  { label: 'Departments', route: '/owner/departments' },
-  { label: 'Organization Profile', route: '/owner/profile' },
+export const OWNER_SIDEBAR_LINKS: Array<{ label: string; route: string; industries?: string[]; group?: string }> = [
+  { label: 'Dashboard', route: '/owner/dashboard' },
+  { label: 'Organization Users', route: '/owner/users', group: 'Organization' },
+  { label: 'Branches History', route: '/owner/branches', group: 'Organization' },
+  { label: 'Departments History', route: '/owner/departments', group: 'Organization' },
+  { label: 'Organization Profile', route: '/owner/profile', group: 'Organization' },
+  { label: 'Classes & Students', route: '/owner/education', industries: ['education'], group: 'Academics' },
+  { label: 'Attendance', route: '/owner/education/attendance', industries: ['education'], group: 'Academics' },
+  { label: 'Staff Attendance', route: '/owner/education/staff-attendance', industries: ['education'], group: 'Academics' },
+  { label: 'Exams & Tests', route: '/owner/education/exams', industries: ['education'], group: 'Academics' },
+  { label: 'Fees & Billing', route: '/owner/education/fees', industries: ['education'], group: 'Finance & Ops' },
+  { label: 'Doubts & Q&A', route: '/owner/education/doubts', industries: ['education'], group: 'Academics' },
+  { label: 'Campus & Expenses', route: '/owner/education/campus-ops', industries: ['education'], group: 'Finance & Ops' },
+  { label: 'Patients & MRN', route: '/owner/hospital/patients', industries: ['hospital'], group: 'Patient Care & OPD' },
+  { label: 'Appointments & Queue', route: '/owner/hospital/appointments', industries: ['hospital'], group: 'Patient Care & OPD' },
+  { label: 'OPD / Emergency / ICU', route: '/owner/hospital/clinical', industries: ['hospital'], group: 'Patient Care & OPD' },
+  { label: 'IPD & Wards', route: '/owner/hospital/ipd', industries: ['hospital'], group: 'IPD & Surgery' },
+  { label: 'Operation Theatre', route: '/owner/hospital/ot', industries: ['hospital'], group: 'IPD & Surgery' },
+  { label: 'Pharmacy (FEFO)', route: '/owner/hospital/pharmacy', industries: ['hospital'], group: 'Pharmacy & Lab' },
+  { label: 'Lab & Radiology', route: '/owner/hospital/diagnostics', industries: ['hospital'], group: 'Pharmacy & Lab' },
+  { label: 'Blood Bank & Ops', route: '/owner/hospital/support', industries: ['hospital'], group: 'Pharmacy & Lab' },
+  { label: 'Billing & TPA', route: '/owner/hospital/billing', industries: ['hospital'], group: 'Billing & Finance' },
 ];
 
 export const OWNER_ROUTES: Routes = [
@@ -33,6 +49,86 @@ export const OWNER_ROUTES: Routes = [
   {
     path: 'profile',
     loadComponent: () => import('./pages/profile/owner-profile.page').then((m) => m.OwnerProfilePage),
+  },
+  {
+    path: 'education',
+    data: { tab: 'units' },
+    loadComponent: () => import('./pages/education/owner-education.page').then((m) => m.OwnerEducationPage),
+  },
+  {
+    path: 'education/attendance',
+    data: { tab: 'attendance' },
+    loadComponent: () => import('./pages/education/owner-education.page').then((m) => m.OwnerEducationPage),
+  },
+  {
+    path: 'education/staff-attendance',
+    data: { tab: 'staffAttendance' },
+    loadComponent: () => import('./pages/education/owner-education.page').then((m) => m.OwnerEducationPage),
+  },
+  {
+    path: 'education/exams',
+    data: { tab: 'exams' },
+    loadComponent: () => import('./pages/education/owner-education.page').then((m) => m.OwnerEducationPage),
+  },
+  {
+    path: 'education/fees',
+    data: { tab: 'fees' },
+    loadComponent: () => import('./pages/education/owner-education.page').then((m) => m.OwnerEducationPage),
+  },
+  {
+    path: 'education/doubts',
+    data: { tab: 'doubts' },
+    loadComponent: () => import('./pages/education/owner-education.page').then((m) => m.OwnerEducationPage),
+  },
+  {
+    path: 'education/campus-ops',
+    data: { tab: 'campusOps' },
+    loadComponent: () => import('./pages/education/owner-education.page').then((m) => m.OwnerEducationPage),
+  },
+  {
+    path: 'hospital/patients',
+    data: { tab: 'patients' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/appointments',
+    data: { tab: 'appointments' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/clinical',
+    data: { tab: 'clinical' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/ipd',
+    data: { tab: 'ipd' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/ot',
+    data: { tab: 'ot' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/pharmacy',
+    data: { tab: 'pharmacy' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/diagnostics',
+    data: { tab: 'diagnostics' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/billing',
+    data: { tab: 'billing' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/support',
+    data: { tab: 'support' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
   },
   {
     path: '',

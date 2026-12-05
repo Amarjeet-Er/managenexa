@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 
 import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
 import { AuthService } from '../../../auth/services/auth.service';
+import { getHospitalSidebarLinks } from '../../../healthcare/hospital-sidebar.util';
 import { IndustryRoleWorkspaceComponent } from '../../../shared/components/industry-role-workspace.component';
 
 @Component({
@@ -10,10 +11,11 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
   standalone: true,
   imports: [CommonModule, RoleDashboardShellComponent, IndustryRoleWorkspaceComponent],
   template: `
-    @if (authService.currentUser()) {
+    @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell
         [hideDefaultOrgPanels]="true"
-        [customNavItems]="customNavItems"
+        [sidebarLinks]="user.organizationType === 'hospital' ? hospitalLinks(user) : []"
+        [customNavItems]="user.organizationType === 'hospital' ? null : customNavItems"
         [activeNav]="activeNav"
         (activeNavChange)="activeNav = $event"
       >
@@ -38,9 +40,29 @@ export class EmployeeDashboardPage {
     }
   }
 
+  hospitalLinks(user: any) {
+    return getHospitalSidebarLinks(user);
+  }
+
   get customNavItems(): string[] | null {
     const user = this.authService.currentUser();
     if (user?.organizationType === 'hospital') {
+      const label = (user.roleLabel || '').toUpperCase().replace(/\s+/g, '_');
+      if (label === 'DOCTOR') {
+        return ['Overview', 'Appointments & Queue', 'OPD / Emergency / ICU', 'IPD & Wards', 'Operation Theatre', 'Lab & Radiology', 'Patients & MRN'];
+      }
+      if (label === 'NURSE') {
+        return ['Overview', 'Patients & MRN', 'Appointments & Queue', 'OPD / Emergency / ICU', 'IPD & Wards', 'Blood Bank & Ops'];
+      }
+      if (label === 'PHARMACIST') {
+        return ['Overview', 'Pharmacy (FEFO)', 'Patients & MRN', 'Billing & TPA'];
+      }
+      if (label === 'LAB_TECHNICIAN' || label === 'RADIOLOGIST') {
+        return ['Overview', 'Lab & Radiology', 'Patients & MRN'];
+      }
+      if (label === 'STAFF') {
+        return ['Overview', 'IPD & Wards', 'Blood Bank & Ops', 'Appointments & Queue'];
+      }
       return [
         'Overview',
         'Patients & MRN',

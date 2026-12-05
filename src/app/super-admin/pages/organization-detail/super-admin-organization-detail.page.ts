@@ -1,12 +1,15 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
 import { OrganizationRecord } from '../../../auth/models/auth.model';
 import { AuthService } from '../../../auth/services/auth.service';
 import { OrgUserItem, PlatformDataService } from '../../../auth/services/platform-data.service';
+import { API_BASE_URL } from '../../../core/api-endpoints';
 import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
 
 @Component({
@@ -96,50 +99,288 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
               </div>
             </div>
 
-            <div class="mn-sa-card">
-              <div class="mn-sa-card-head">
-                <div>
-                  <h3>Organization Users ({{ orgUsers().length }})</h3>
-                  <p>Accounts linked to {{ org.name }} in PostgreSQL.</p>
+            <!-- A-to-Z KPI Summary -->
+            <div class="mn-sa-kpi-grid">
+              <div class="mn-sa-kpi is-accent-blue" style="cursor: pointer;" (click)="activeTab.set('users')">
+                <span>Users &amp; Staff</span>
+                <strong>{{ orgUsers().length }}</strong>
+                <small class="is-blue">All registered accounts</small>
+              </div>
+              <div class="mn-sa-kpi is-accent-indigo" style="cursor: pointer;" (click)="activeTab.set('structure')">
+                <span>Branches &amp; Departments</span>
+                <strong>{{ org.branches.length }} / {{ org.departments.length }}</strong>
+                <small class="is-blue">Org structure</small>
+              </div>
+              @if (rawDetail()?.hospitalSummary; as hs) {
+                <div class="mn-sa-kpi is-accent-blue" style="cursor: pointer;" (click)="activeTab.set('patients')">
+                  <span>Patients &amp; MRN</span>
+                  <strong>{{ hs.patientsCount }}</strong>
+                  <small class="is-blue">Hospital directory</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-emerald" style="cursor: pointer;" (click)="activeTab.set('appointments')">
+                  <span>Appointments</span>
+                  <strong>{{ hs.appointmentsCount }}</strong>
+                  <small class="is-green">OPD &amp; online tokens</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-emerald" style="cursor: pointer;" (click)="activeTab.set('bills')">
+                  <span>Revenue Collected</span>
+                  <strong>₹{{ hs.billsCollected | number:'1.0-2' }}</strong>
+                  <small class="is-green">Cash ₹{{ hs.cashCollections }} &bull; Online ₹{{ hs.onlineCollections }}</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-amber" style="cursor: pointer;" (click)="activeTab.set('bills')">
+                  <span>Pending Dues</span>
+                  <strong>₹{{ hs.pendingAmount | number:'1.0-2' }}</strong>
+                  <small class="is-orange">Outstanding bills</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-indigo" style="cursor: pointer;" (click)="activeTab.set('ipd')">
+                  <span>Admissions / Beds</span>
+                  <strong>{{ hs.admissionsCount }} / {{ hs.bedsCount }}</strong>
+                  <small class="is-blue">IPD &amp; wards</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-amber" style="cursor: pointer;" (click)="activeTab.set('labs')">
+                  <span>Lab Orders / Pharmacy</span>
+                  <strong>{{ hs.labOrdersCount }} / {{ hs.medicinesCount }}</strong>
+                  <small class="is-orange">Diagnostics &amp; stock</small>
+                </div>
+              }
+              @if (rawDetail()?.educationSummary; as es) {
+                <div class="mn-sa-kpi is-accent-blue" style="cursor: pointer;" (click)="activeTab.set('edu_units')">
+                  <span>Classes / Units</span>
+                  <strong>{{ es.unitsCount }}</strong>
+                  <small class="is-blue">Academic units</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-emerald" style="cursor: pointer;" (click)="activeTab.set('edu_enrollments')">
+                  <span>Enrollments</span>
+                  <strong>{{ es.enrollmentsCount }}</strong>
+                  <small class="is-green">Students enrolled</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-indigo" style="cursor: pointer;" (click)="activeTab.set('edu_exams')">
+                  <span>Exams</span>
+                  <strong>{{ es.examsCount }}</strong>
+                  <small class="is-blue">Scheduled exams</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-emerald" style="cursor: pointer;" (click)="activeTab.set('edu_fees')">
+                  <span>Fees Collected</span>
+                  <strong>₹{{ es.paidFeesTotal | number:'1.0-0' }}</strong>
+                  <small class="is-green">Pending ₹{{ es.pendingFeesTotal | number:'1.0-0' }}</small>
+                </div>
+              }
+            </div>
+
+            <!-- A-to-Z Full Lists Tabs -->
+            <div class="mn-sa-card" style="padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" [class]="activeTab() === 'users' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('users')">Users ({{ orgUsers().length }})</button>
+              <button type="button" [class]="activeTab() === 'structure' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('structure')">Branches &amp; Depts</button>
+              @if (rawDetail()?.hospitalData) {
+                <button type="button" [class]="activeTab() === 'patients' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('patients')">Patients</button>
+                <button type="button" [class]="activeTab() === 'appointments' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('appointments')">Appointments</button>
+                <button type="button" [class]="activeTab() === 'bills' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('bills')">Bills &amp; Payments</button>
+                <button type="button" [class]="activeTab() === 'ipd' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ipd')">IPD &amp; Beds</button>
+                <button type="button" [class]="activeTab() === 'labs' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('labs')">Labs &amp; Pharmacy</button>
+              }
+              @if (rawDetail()?.educationData) {
+                <button type="button" [class]="activeTab() === 'edu_units' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('edu_units')">Classes</button>
+                <button type="button" [class]="activeTab() === 'edu_enrollments' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('edu_enrollments')">Enrollments</button>
+                <button type="button" [class]="activeTab() === 'edu_exams' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('edu_exams')">Exams</button>
+                <button type="button" [class]="activeTab() === 'edu_fees' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('edu_fees')">Fees</button>
+              }
+              <button type="button" [class]="activeTab() === 'audit' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('audit')">Audit Logs ({{ rawDetail()?.auditLogs?.length || 0 }})</button>
+            </div>
+
+            @if (activeTab() === 'users') {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Organization Users ({{ orgUsers().length }})</h3><p>Accounts linked to {{ org.name }}.</p></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Roles</th><th>Branch</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (u of orgUsers(); track u.userId) {
+                        <tr>
+                          <td><strong>{{ u.fullName }}</strong></td>
+                          <td>{{ u.email }}</td>
+                          <td><span class="mn-sa-cat-badge">{{ u.roles.join(', ') }}</span></td>
+                          <td>{{ u.branch?.name || 'Main Branch' }}</td>
+                          <td><span class="mn-sa-status" [class.is-active]="u.accountStatus === 'ACTIVE'" [class.is-inactive]="u.accountStatus !== 'ACTIVE'">{{ u.accountStatus }}</span></td>
+                        </tr>
+                      } @empty {
+                        <tr><td colspan="5" class="mn-sa-empty">No users found for this organization.</td></tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
               </div>
-              <div class="mn-sa-table-wrap">
-                <table class="mn-sa-table">
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Roles</th>
-                      <th>Branch</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (u of orgUsers(); track u.userId) {
-                      <tr>
-                        <td><strong>{{ u.fullName }}</strong></td>
-                        <td>{{ u.email }}</td>
-                        <td><span class="mn-sa-cat-badge">{{ u.roles.join(', ') }}</span></td>
-                        <td>{{ u.branch?.name || 'Main Branch' }}</td>
-                        <td>
-                          <span
-                            class="mn-sa-status"
-                            [class.is-active]="u.accountStatus === 'ACTIVE'"
-                            [class.is-inactive]="u.accountStatus !== 'ACTIVE'"
-                          >
-                            {{ u.accountStatus }}
-                          </span>
-                        </td>
-                      </tr>
-                    } @empty {
-                      <tr>
-                        <td colspan="5" class="mn-sa-empty">No users found for this organization.</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+            }
+
+            @if (activeTab() === 'structure') {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Branches &amp; Departments</h3><p>Configured branches and departments for {{ org.name }}.</p></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Type</th><th>Name</th><th>Code / Description</th><th>Created</th></tr></thead>
+                    <tbody>
+                      @for (b of rawDetail()?.branches || []; track b.id) {
+                        <tr><td><span class="mn-sa-cat-badge">Branch</span></td><td><strong>{{ b.name }}</strong></td><td>{{ b.code || b.address || '-' }}</td><td>{{ b.createdAt | date:'mediumDate' }}</td></tr>
+                      }
+                      @for (d of rawDetail()?.departments || []; track d.id) {
+                        <tr><td><span class="mn-sa-cat-badge">Department</span></td><td><strong>{{ d.name }}</strong></td><td>{{ d.description || '-' }}</td><td>{{ d.createdAt | date:'mediumDate' }}</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            }
+
+            @if (activeTab() === 'patients' && rawDetail()?.hospitalData; as hd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Patients ({{ hd.patients.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>MRN</th><th>Name</th><th>Phone</th><th>Gender</th><th>Blood</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (p of hd.patients; track p.id) {
+                        <tr><td><code>{{ p.mrn }}</code></td><td><strong>{{ p.fullName }}</strong></td><td>{{ p.phone }}</td><td>{{ p.gender }}</td><td>{{ p.bloodGroup || '-' }}</td><td><span class="mn-sa-status is-active">{{ p.status }}</span></td></tr>
+                      } @empty { <tr><td colspan="6" class="mn-sa-empty">No patients registered.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'appointments' && rawDetail()?.hospitalData; as hd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Appointments ({{ hd.appointments.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Token #</th><th>Patient</th><th>Doctor &amp; Dept</th><th>Date &amp; Slot</th><th>Fee</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (a of hd.appointments; track a.id) {
+                        <tr><td><strong>#{{ a.tokenNumber }}</strong></td><td>{{ a.patient?.fullName }} ({{ a.patient?.mrn }})</td><td>{{ a.doctorName }} ({{ a.department }})</td><td>{{ a.appointmentDate }} {{ a.timeSlot }}</td><td>₹{{ a.consultationFee }}</td><td><span class="mn-sa-status is-active">{{ a.status }}</span></td></tr>
+                      } @empty { <tr><td colspan="6" class="mn-sa-empty">No appointments found.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'bills' && rawDetail()?.hospitalData; as hd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Bills &amp; Payments ({{ hd.bills.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Invoice #</th><th>Patient</th><th>Category</th><th>Method</th><th>Paid / Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (b of hd.bills; track b.id) {
+                        <tr><td><code>{{ b.invoiceNo }}</code></td><td>{{ b.patient?.fullName }}</td><td>{{ b.billCategory }}</td><td>{{ b.paymentMethod }}</td><td>₹{{ b.paidAmount }} / ₹{{ b.totalAmount }}</td><td><span class="mn-sa-status is-active">{{ b.status }}</span></td></tr>
+                      } @empty { <tr><td colspan="6" class="mn-sa-empty">No bills found.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ipd' && rawDetail()?.hospitalData; as hd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>IPD Admissions ({{ hd.admissions.length }}) &amp; Beds ({{ hd.beds.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Admission #</th><th>Patient</th><th>Ward / Bed</th><th>Doctor</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (adm of hd.admissions; track adm.id) {
+                        <tr><td><code>{{ adm.admissionNumber }}</code></td><td>{{ adm.patient?.fullName }}</td><td>{{ adm.bed ? (adm.bed.wardName + ' / ' + adm.bed.bedNumber) : '-' }}</td><td>{{ adm.attendingDoctor }}</td><td><span class="mn-sa-status is-active">{{ adm.status }}</span></td></tr>
+                      } @empty { <tr><td colspan="5" class="mn-sa-empty">No admissions recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'labs' && rawDetail()?.hospitalData; as hd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Lab Orders ({{ hd.labOrders.length }}) &amp; Pharmacy ({{ hd.medicines.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Order #</th><th>Test</th><th>Patient</th><th>Category</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (l of hd.labOrders; track l.id) {
+                        <tr><td><code>{{ l.orderNumber || l.id.slice(0,8) }}</code></td><td><strong>{{ l.testName }}</strong></td><td>{{ l.patient?.fullName }}</td><td>{{ l.category }}</td><td><span class="mn-sa-status is-active">{{ l.status }}</span></td></tr>
+                      } @empty { <tr><td colspan="5" class="mn-sa-empty">No lab orders recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'edu_units' && rawDetail()?.educationData; as ed) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Academic Units ({{ ed.units.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Code</th><th>Teacher</th></tr></thead>
+                    <tbody>
+                      @for (u of ed.units; track u.id) { <tr><td><strong>{{ u.name }}</strong></td><td>{{ u.unitType }}</td><td>{{ u.code || '-' }}</td><td>{{ u.teacher?.fullName || '-' }}</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'edu_enrollments' && rawDetail()?.educationData; as ed) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Student Enrollments ({{ ed.enrollments.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Student</th><th>Email</th><th>Class</th><th>Roll #</th></tr></thead>
+                    <tbody>
+                      @for (e of ed.enrollments; track e.id) { <tr><td><strong>{{ e.student?.fullName }}</strong></td><td>{{ e.student?.email }}</td><td>{{ e.academicUnit?.name }}</td><td>{{ e.rollNumber || '-' }}</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'edu_exams' && rawDetail()?.educationData; as ed) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Exams ({{ ed.exams.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Title</th><th>Subject</th><th>Class</th><th>Date</th><th>Max Marks</th></tr></thead>
+                    <tbody>
+                      @for (x of ed.exams; track x.id) { <tr><td><strong>{{ x.title }}</strong></td><td>{{ x.subject }}</td><td>{{ x.academicUnit?.name }}</td><td>{{ x.examDate }}</td><td>{{ x.maxMarks }}</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'edu_fees' && rawDetail()?.educationData; as ed) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Fee Records ({{ ed.fees.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Student</th><th>Title</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (f of ed.fees; track f.id) { <tr><td><strong>{{ f.student?.fullName }}</strong></td><td>{{ f.title }}</td><td>₹{{ f.amount }}</td><td>{{ f.dueDate }}</td><td><span class="mn-sa-status is-active">{{ f.status }}</span></td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'audit') {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Audit Logs ({{ rawDetail()?.auditLogs?.length || 0 }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Action</th><th>Resource</th><th>Actor</th><th>Time</th></tr></thead>
+                    <tbody>
+                      @for (log of rawDetail()?.auditLogs || []; track log.id) {
+                        <tr><td><code>{{ log.action }}</code></td><td>{{ log.resource }}</td><td>{{ log.actor?.fullName || 'System' }}</td><td>{{ log.createdAt | date:'medium' }}</td></tr>
+                      } @empty { <tr><td colspan="4" class="mn-sa-empty">No audit logs found.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
           } @else {
             <div class="mn-sa-card">
               <p class="mn-sa-empty">{{ isLoading() ? 'Loading organization details...' : 'Organization not found.' }}</p>
@@ -154,6 +395,8 @@ export class SuperAdminOrganizationDetailPage implements OnInit {
   readonly sidebarLinks = SUPER_ADMIN_SIDEBAR_LINKS;
   readonly organization = signal<OrganizationRecord | null>(null);
   readonly orgUsers = signal<OrgUserItem[]>([]);
+  readonly rawDetail = signal<any>(null);
+  readonly activeTab = signal<string>('users');
   readonly isLoading = signal(true);
 
   orgId = '';
@@ -163,6 +406,7 @@ export class SuperAdminOrganizationDetailPage implements OnInit {
   constructor(
     readonly authService: AuthService,
     readonly platformData: PlatformDataService,
+    private readonly http: HttpClient,
     private readonly route: ActivatedRoute,
   ) {}
 
@@ -178,9 +422,13 @@ export class SuperAdminOrganizationDetailPage implements OnInit {
   private async loadDetail(): Promise<void> {
     this.isLoading.set(true);
     try {
-      const detail = await this.platformData.loadOrganizationDetailApi(this.orgId);
+      const [detail, raw] = await Promise.all([
+        this.platformData.loadOrganizationDetailApi(this.orgId),
+        firstValueFrom(this.http.get<any>(`${API_BASE_URL}/super-admin/organizations/${this.orgId}`)),
+      ]);
       this.organization.set(detail.organization);
       this.orgUsers.set(detail.users);
+      this.rawDetail.set(raw);
     } finally {
       this.isLoading.set(false);
     }

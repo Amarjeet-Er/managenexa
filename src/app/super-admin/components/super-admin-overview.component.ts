@@ -1,9 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 import { OrganizationType } from '../../auth/models/auth.model';
 import { PlatformDataService } from '../../auth/services/platform-data.service';
-import { ToastService } from '../../shared/services/toast.service';
 import { SuperAdminAuditComponent } from './super-admin-audit.component';
 import { SuperAdminEducationComponent } from './super-admin-education.component';
 import { SuperAdminMessagesComponent } from './super-admin-messages.component';
@@ -13,7 +12,7 @@ import { SuperAdminSettingsComponent } from './super-admin-settings.component';
 import { SuperAdminUsersComponent } from './super-admin-users.component';
 
 export const SUPER_ADMIN_NAV_ITEMS = [
-  'Platform Overview',
+  'Dashboard',
   'Organizations',
   'Education Hub',
   'Users & Roles',
@@ -38,39 +37,7 @@ export const SUPER_ADMIN_NAV_ITEMS = [
   ],
   template: `
     <div class="mn-sa-workspace">
-      <!-- Branded Executive Control Bar -->
-      <div class="mn-sa-hero">
-        <div class="mn-sa-hero-left">
-          <span class="mn-sa-hero-pill">
-            <span class="mn-sa-live-dot" aria-hidden="true"></span>
-            ManageZio Control Plane &bull; Live PostgreSQL
-          </span>
-          <h2>Platform Operations &amp; Multi-Tenant Governance</h2>
-          <p>
-            Manage organization approvals, industry configurations, RBAC permissions, and audit trails across all tenants.
-          </p>
-        </div>
-
-        <div class="mn-sa-hero-actions">
-          <button
-            type="button"
-            class="mn-sa-hero-btn is-secondary"
-            [disabled]="isRefreshing()"
-            (click)="refreshPlatformData()"
-          >
-            {{ isRefreshing() ? 'Syncing...' : 'Sync Live Data' }}
-          </button>
-          <button
-            type="button"
-            class="mn-sa-hero-btn is-primary"
-            (click)="selectSection('Organizations')"
-          >
-            Review Approvals ({{ pendingCount }})
-          </button>
-        </div>
-      </div>
-
-      @if (activeSection === 'Platform Overview') {
+      @if (activeSection === 'Dashboard') {
         <div class="mn-sa-kpi-grid">
           <div class="mn-sa-kpi is-accent-blue">
             <span>Total Organizations</span>
@@ -209,44 +176,22 @@ export const SUPER_ADMIN_NAV_ITEMS = [
   `,
 })
 export class SuperAdminOverviewComponent implements OnInit {
-  @Input() activeSection = 'Platform Overview';
+  @Input() activeSection = 'Dashboard';
   @Output() activeSectionChange = new EventEmitter<string>();
 
   readonly navItems = SUPER_ADMIN_NAV_ITEMS;
-  readonly isRefreshing = signal(false);
 
-  constructor(
-    private readonly platformData: PlatformDataService,
-    private readonly toast: ToastService,
-  ) {}
+  constructor(private readonly platformData: PlatformDataService) {}
 
   ngOnInit(): void {
     void this.refreshInitialOverview();
   }
 
   private async refreshInitialOverview(): Promise<void> {
-    this.isRefreshing.set(true);
-    try {
-      await Promise.all([
-        this.platformData.loadSuperAdminDashboardApi(),
-        this.platformData.loadOrganizationsFromApi(),
-      ]);
-    } finally {
-      this.isRefreshing.set(false);
-    }
-  }
-
-  async refreshPlatformData(): Promise<void> {
-    this.isRefreshing.set(true);
-    try {
-      await Promise.all([
-        this.platformData.loadSuperAdminDashboardApi(),
-        this.platformData.loadOrganizationsFromApi(),
-      ]);
-      this.toast.success('Platform metrics synced with PostgreSQL.', 'Data Synced');
-    } finally {
-      this.isRefreshing.set(false);
-    }
+    await Promise.all([
+      this.platformData.loadSuperAdminDashboardApi(),
+      this.platformData.loadOrganizationsFromApi(),
+    ]);
   }
 
   get totalOrganizations(): number {

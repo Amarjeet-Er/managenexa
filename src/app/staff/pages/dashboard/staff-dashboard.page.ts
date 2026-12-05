@@ -5,6 +5,7 @@ import { RoleDashboardShellComponent } from '../../../auth/components/role-dashb
 import { AuthUser } from '../../../auth/models/auth.model';
 import { AuthService } from '../../../auth/services/auth.service';
 import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
+import { getHospitalSidebarLinks } from '../../../healthcare/hospital-sidebar.util';
 import { IndustryRoleWorkspaceComponent } from '../../../shared/components/industry-role-workspace.component';
 
 @Component({
@@ -20,6 +21,7 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell
         [hideDefaultOrgPanels]="true"
+        [sidebarLinks]="user.organizationType === 'hospital' ? hospitalLinks(user) : []"
         [customNavItems]="user.organizationType === 'education' ? getNavItems(user) : null"
         [activeNav]="activeSection() || getNavItems(user)[0]"
         (activeNavChange)="activeSection.set($event)"
@@ -34,6 +36,8 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
             roleKey="staff"
             headline="Operations & Front Desk Portal"
             description="Handle billing, accounting, reception, and daily operational support across your branch."
+            [selectedNav]="activeSection() || getNavItems(user)[0]"
+            (selectedNavChange)="activeSection.set($event)"
           />
         }
       </app-role-dashboard-shell>
@@ -51,7 +55,24 @@ export class StaffDashboardPage {
     return user.roleLabel.toLowerCase().includes('accountant');
   }
 
+  hospitalLinks(user: AuthUser) {
+    return getHospitalSidebarLinks(user);
+  }
+
   getNavItems(user: AuthUser): string[] {
+    if (user.organizationType === 'hospital') {
+      const label = (user.roleLabel || '').toUpperCase().replace(/\s+/g, '_');
+      if (label === 'RECEPTIONIST') {
+        return ['Overview', 'Patients & MRN', 'Appointments & Queue', 'Billing & TPA'];
+      }
+      if (label === 'COMPOUNDER') {
+        return ['Overview', 'Patients & MRN', 'Appointments & Queue', 'Pharmacy (FEFO)', 'IPD & Wards', 'Billing & TPA'];
+      }
+      if (label === 'ACCOUNTANT' || label === 'CASHIER') {
+        return ['Overview', 'Billing & TPA', 'Appointments & Queue', 'Patients & MRN'];
+      }
+      return ['Overview', 'IPD & Wards', 'Blood Bank & Ops', 'Appointments & Queue'];
+    }
     return this.isAccountant(user) ? this.accountantNavItems : this.staffNavItems;
   }
 }
