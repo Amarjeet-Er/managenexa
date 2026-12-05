@@ -47,10 +47,6 @@ type RetailTab =
       @if (successMsg) {
         <div class="mn-rw-alert mn-rw-alert-ok">{{ successMsg }}</div>
       }
-      @if (loading) {
-        <div class="mn-rw-loading">Loading {{ activeTabLabel }}...</div>
-      }
-
       <!-- OVERVIEW: Cards only -->
       @if (activeTab === 'overview' && overview) {
         <div class="mn-sa-kpi-grid">

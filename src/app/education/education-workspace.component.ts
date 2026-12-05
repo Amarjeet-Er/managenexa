@@ -340,13 +340,6 @@ interface LibraryTxItem {
           </div>
         }
 
-        @if (isLoading()) {
-          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #6D28D9; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
-            <span style="display: inline-block; width: 14px; height: 14px; border: 2px solid #0077FF; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite;"></span>
-            <span>Loading {{ activeTab() }} data...</span>
-          </div>
-        }
-
         <!-- TAB 1: Full-Width Classes / Batches & Students List -->
         @if (activeTab() === 'units') {
           <div class="mn-sa-card">
@@ -4452,7 +4445,9 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
     }
     try {
       const res = await firstValueFrom(
-        this.http.get<Partial<LiveRoomJoinInfo>>(`${API_BASE_URL}/education/live-classes/${lc.id}/join`),
+        this.http.get<Partial<LiveRoomJoinInfo>>(
+          `${API_BASE_URL}/education/live-classes/${lc.id}/join?tzOffset=${new Date().getTimezoneOffset()}`,
+        ),
       );
       const currentUser = this.authService.currentUser();
       const myUserId = res.myUserId || currentUser?.id || '';
@@ -4532,6 +4527,7 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
           scheduledDate: this.lcDate,
           startTime: this.lcStartTime,
           durationMinutes: Number(this.lcDuration) || 60,
+          timezoneOffsetMinutes: new Date().getTimezoneOffset(),
         }),
       );
       this.toast.success('In-app live class scheduled.');
@@ -4548,7 +4544,10 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
   async setLiveClassStatus(id: string, status: 'LIVE' | 'ENDED' | 'CANCELLED'): Promise<void> {
     try {
       await firstValueFrom(
-        this.http.patch(`${API_BASE_URL}/education/live-classes/${id}/status`, { status }),
+        this.http.patch(`${API_BASE_URL}/education/live-classes/${id}/status`, {
+          status,
+          timezoneOffsetMinutes: new Date().getTimezoneOffset(),
+        }),
       );
       this.toast.success(`Live class marked ${status}.`);
       await this.loadAll();

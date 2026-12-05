@@ -75,12 +75,6 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
           <div class="mn-sa-toast" role="status">{{ feedbackMessage }}</div>
         }
 
-        @if (isLoading()) {
-          <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #6D28D9; font-size: 13px; font-weight: 600; margin-bottom: 12px;">
-            <span>Loading organizations...</span>
-          </div>
-        }
-
         <div class="mn-sa-table-wrap">
           <table class="mn-sa-table">
             <thead>
@@ -128,22 +122,22 @@ import { PlatformDataService } from '../../auth/services/platform-data.service';
                       </a>
 
                       @if (org.status === 'Pending' || org.status === 'Rejected') {
-                        <button type="button" class="mn-sa-btn-approve" (click)="approve(org)">
+                        <button type="button" class="mn-sa-btn-approve" [disabled]="busyOrgId() === org.id" (click)="approve(org)">
                           Approve
                         </button>
                       }
                       @if (org.status === 'Pending') {
-                        <button type="button" class="mn-sa-btn-suspend" (click)="openRejectModal(org)">
+                        <button type="button" class="mn-sa-btn-suspend" [disabled]="busyOrgId() === org.id" (click)="openRejectModal(org)">
                           Reject
                         </button>
                       }
                       @if (org.status === 'Approved') {
-                        <button type="button" class="mn-sa-btn-suspend" (click)="suspend(org)">
+                        <button type="button" class="mn-sa-btn-suspend" [disabled]="busyOrgId() === org.id" (click)="suspend(org)">
                           Suspend
                         </button>
                       }
                       @if (org.status === 'Suspended') {
-                        <button type="button" class="mn-sa-btn-approve" (click)="activate(org)">
+                        <button type="button" class="mn-sa-btn-approve" [disabled]="busyOrgId() === org.id" (click)="activate(org)">
                           Activate
                         </button>
                       }
@@ -223,6 +217,7 @@ export class SuperAdminOrganizationsComponent implements OnInit {
   currentPage = 1;
   pageSize = 10;
   readonly isLoading = signal(false);
+  readonly busyOrgId = signal<string | null>(null);
 
   get orgTotalPages(): number {
     return Math.max(1, Math.ceil(this.filteredOrganizations.length / this.pageSize));
@@ -295,9 +290,14 @@ export class SuperAdminOrganizationsComponent implements OnInit {
     });
   }
 
-  approve(org: OrganizationRecord): void {
-    this.platformData.approveOrganization(org.id);
-    this.showFeedback(`Approved "${org.name}". Owner (${org.ownerEmail}) is now Active.`);
+  async approve(org: OrganizationRecord): Promise<void> {
+    this.busyOrgId.set(org.id);
+    try {
+      await this.platformData.approveOrganization(org.id);
+      this.showFeedback(`Approved "${org.name}". Owner (${org.ownerEmail}) is now Active.`);
+    } finally {
+      this.busyOrgId.set(null);
+    }
   }
 
   openRejectModal(org: OrganizationRecord): void {
@@ -305,22 +305,37 @@ export class SuperAdminOrganizationsComponent implements OnInit {
     this.rejectionReasonInput = '';
   }
 
-  confirmReject(): void {
+  async confirmReject(): Promise<void> {
     if (!this.rejectingOrg) return;
     const org = this.rejectingOrg;
-    this.platformData.rejectOrganization(org.id, this.rejectionReasonInput);
-    this.rejectingOrg = null;
-    this.showFeedback(`Rejected "${org.name}".`);
+    this.busyOrgId.set(org.id);
+    try {
+      await this.platformData.rejectOrganization(org.id, this.rejectionReasonInput);
+      this.rejectingOrg = null;
+      this.showFeedback(`Rejected "${org.name}".`);
+    } finally {
+      this.busyOrgId.set(null);
+    }
   }
 
-  suspend(org: OrganizationRecord): void {
-    this.platformData.suspendOrganization(org.id);
-    this.showFeedback(`Suspended "${org.name}". All organization users are now restricted.`);
+  async suspend(org: OrganizationRecord): Promise<void> {
+    this.busyOrgId.set(org.id);
+    try {
+      await this.platformData.suspendOrganization(org.id);
+      this.showFeedback(`Suspended "${org.name}". All organization users are now restricted.`);
+    } finally {
+      this.busyOrgId.set(null);
+    }
   }
 
-  activate(org: OrganizationRecord): void {
-    this.platformData.activateOrganization(org.id);
-    this.showFeedback(`Re-activated "${org.name}".`);
+  async activate(org: OrganizationRecord): Promise<void> {
+    this.busyOrgId.set(org.id);
+    try {
+      await this.platformData.activateOrganization(org.id);
+      this.showFeedback(`Re-activated "${org.name}".`);
+    } finally {
+      this.busyOrgId.set(null);
+    }
   }
 
   private showFeedback(msg: string): void {

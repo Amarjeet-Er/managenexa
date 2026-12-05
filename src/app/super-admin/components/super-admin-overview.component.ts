@@ -182,28 +182,40 @@ export const SUPER_ADMIN_NAV_ITEMS = [
         <app-super-admin-organizations />
       }
 
-      @if (activeSection === 'Education Hub') {
-        <app-super-admin-education />
+      @defer (when activeSection === 'Education Hub') {
+        @if (activeSection === 'Education Hub') {
+          <app-super-admin-education />
+        }
       }
 
-      @if (activeSection === 'Users & Roles') {
-        <app-super-admin-users />
+      @defer (when activeSection === 'Users & Roles') {
+        @if (activeSection === 'Users & Roles') {
+          <app-super-admin-users />
+        }
       }
 
-      @if (activeSection === 'Contact Messages') {
-        <app-super-admin-messages />
+      @defer (when activeSection === 'Contact Messages') {
+        @if (activeSection === 'Contact Messages') {
+          <app-super-admin-messages />
+        }
       }
 
-      @if (activeSection === 'Modules & Permissions') {
-        <app-super-admin-modules />
+      @defer (when activeSection === 'Modules & Permissions') {
+        @if (activeSection === 'Modules & Permissions') {
+          <app-super-admin-modules />
+        }
       }
 
-      @if (activeSection === 'Platform Settings') {
-        <app-super-admin-settings />
+      @defer (when activeSection === 'Platform Settings') {
+        @if (activeSection === 'Platform Settings') {
+          <app-super-admin-settings />
+        }
       }
 
-      @if (activeSection === 'System & Audit Logs') {
-        <app-super-admin-audit />
+      @defer (when activeSection === 'System & Audit Logs') {
+        @if (activeSection === 'System & Audit Logs') {
+          <app-super-admin-audit />
+        }
       }
     </div>
   `,

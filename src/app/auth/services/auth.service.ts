@@ -97,6 +97,8 @@ export class AuthService {
   private readonly currentUserSignal = signal<AuthUser | null>(this.loadStoredUser());
   private readonly statusContextSignal = signal<StatusContext | null>(this.loadStatusContext());
   private readonly dashboardConfigSignal = signal<OrgDashboardConfig | null>(null);
+  private dashboardLoadPromise: Promise<void> | null = null;
+  private dashboardLoadedForUserId: string | null = null;
   private readonly liveStatsSignal = signal<{
     totalUsers: number;
     activeUsers: number;
@@ -214,7 +216,12 @@ export class AuthService {
         ? `Education • ${instType.charAt(0).toUpperCase() + instType.slice(1)}`
         : orgType.charAt(0).toUpperCase() + orgType.slice(1);
 
-    if (user && this.getAccessToken()) {
+    if (
+      user &&
+      this.getAccessToken() &&
+      this.dashboardLoadedForUserId !== user.id &&
+      !this.dashboardLoadPromise
+    ) {
       void this.loadDashboardFromApi();
     }
 
@@ -236,7 +243,10 @@ export class AuthService {
     const token = this.getAccessToken();
     const user = this.currentUserSignal();
     if (!token || !user || user.role === 'super-admin') return;
+    if (this.dashboardLoadedForUserId === user.id && this.dashboardConfigSignal()) return;
+    if (this.dashboardLoadPromise) return this.dashboardLoadPromise;
 
+    this.dashboardLoadPromise = (async () => {
     try {
       const res = await firstValueFrom(
         this.http.get<any>(`${API_BASE_URL}/dashboard`, {
@@ -286,7 +296,13 @@ export class AuthService {
       });
     } catch {
       /* keep fallback config if request fails */
+    } finally {
+      this.dashboardLoadedForUserId = user.id;
+      this.dashboardLoadPromise = null;
     }
+    })();
+
+    return this.dashboardLoadPromise;
   }
 
   getRememberedEmail(): string {
@@ -441,6 +457,8 @@ export class AuthService {
   private clearAuthStorage(): void {
     this.currentUserSignal.set(null);
     this.dashboardConfigSignal.set(null);
+    this.dashboardLoadedForUserId = null;
+    this.dashboardLoadPromise = null;
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       localStorage.removeItem(ACCESS_TOKEN_KEY);
