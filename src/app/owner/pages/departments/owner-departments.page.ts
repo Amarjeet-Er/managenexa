@@ -20,14 +20,11 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
           <div class="mn-sa-card">
             <div class="mn-sa-card-head">
               <div>
-                <h3>Departments / Wings ({{ platformData.orgDepartments().length }})</h3>
-                <p>Operational units configured for {{ owner.organizationName }}.</p>
+                <h3>Departments / Wings History ({{ platformData.orgDepartments().length }})</h3>
+                <p>All operational departments created &amp; managed by Admin for {{ owner.organizationName }}.</p>
               </div>
               <div class="mn-sa-controls">
                 <button type="button" class="mn-sa-btn-view" (click)="refreshAll()">Sync</button>
-                <button type="button" class="mn-sa-save-btn" (click)="openCreateModal()">
-                  + Add Department
-                </button>
               </div>
             </div>
 
@@ -52,7 +49,7 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
                       </td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="4" class="mn-sa-empty">No departments created yet. Click "+ Add Department" to create one.</td></tr>
+                    <tr><td colspan="4" class="mn-sa-empty">No departments created by Admin yet.</td></tr>
                   }
                 </tbody>
               </table>

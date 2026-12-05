@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 
 import { RoleDashboardShellComponent } from '../../../auth/components/role-dashboard-shell/role-dashboard-shell.component';
 import { AuthService } from '../../../auth/services/auth.service';
+import { getHospitalSidebarLinks } from '../../../healthcare/hospital-sidebar.util';
 import { IndustryRoleWorkspaceComponent } from '../../../shared/components/industry-role-workspace.component';
 
 @Component({
@@ -13,7 +14,8 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell
         [hideDefaultOrgPanels]="true"
-        [customNavItems]="customNavItems"
+        [sidebarLinks]="user.organizationType === 'hospital' ? hospitalLinks(user) : []"
+        [customNavItems]="user.organizationType === 'hospital' ? null : customNavItems"
         [activeNav]="activeNav"
         (activeNavChange)="activeNav = $event"
       >
@@ -40,6 +42,10 @@ export class CustomerDashboardPage {
     if (navs?.length) {
       this.activeNav = navs[0];
     }
+  }
+
+  hospitalLinks(user: any) {
+    return getHospitalSidebarLinks(user);
   }
 
   get customNavItems(): string[] | null {

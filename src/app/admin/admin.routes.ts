@@ -1,18 +1,27 @@
 import type { Routes } from '@angular/router';
 
-export const ADMIN_SIDEBAR_LINKS: Array<{ label: string; route: string; industries?: string[] }> = [
+export const ADMIN_SIDEBAR_LINKS: Array<{ label: string; route: string; industries?: string[]; group?: string }> = [
   { label: 'Dashboard', route: '/admin/dashboard' },
-  { label: 'Users & Staff', route: '/admin/users' },
-  { label: 'Branches', route: '/admin/branches' },
-  { label: 'Departments', route: '/admin/departments' },
-  { label: 'Roles & Permissions', route: '/admin/roles' },
-  { label: 'Classes & Students', route: '/admin/education', industries: ['education'] },
-  { label: 'Attendance', route: '/admin/education/attendance', industries: ['education'] },
-  { label: 'Staff Attendance', route: '/admin/education/staff-attendance', industries: ['education'] },
-  { label: 'Exams & Tests', route: '/admin/education/exams', industries: ['education'] },
-  { label: 'Fees & Billing', route: '/admin/education/fees', industries: ['education'] },
-  { label: 'Doubts & Q&A', route: '/admin/education/doubts', industries: ['education'] },
-  { label: 'Campus & Expenses', route: '/admin/education/campus-ops', industries: ['education'] },
+  { label: 'Users & Staff', route: '/admin/users', group: 'Administration' },
+  { label: 'Branches', route: '/admin/branches', group: 'Administration' },
+  { label: 'Departments', route: '/admin/departments', group: 'Administration' },
+  { label: 'Roles & Permissions', route: '/admin/roles', group: 'Administration' },
+  { label: 'Classes & Students', route: '/admin/education', industries: ['education'], group: 'Academics' },
+  { label: 'Attendance', route: '/admin/education/attendance', industries: ['education'], group: 'Academics' },
+  { label: 'Staff Attendance', route: '/admin/education/staff-attendance', industries: ['education'], group: 'Academics' },
+  { label: 'Exams & Tests', route: '/admin/education/exams', industries: ['education'], group: 'Academics' },
+  { label: 'Fees & Billing', route: '/admin/education/fees', industries: ['education'], group: 'Finance & Ops' },
+  { label: 'Doubts & Q&A', route: '/admin/education/doubts', industries: ['education'], group: 'Academics' },
+  { label: 'Campus & Expenses', route: '/admin/education/campus-ops', industries: ['education'], group: 'Finance & Ops' },
+  { label: 'Patients & MRN', route: '/admin/hospital/patients', industries: ['hospital'], group: 'Patient Care & OPD' },
+  { label: 'Appointments & Queue', route: '/admin/hospital/appointments', industries: ['hospital'], group: 'Patient Care & OPD' },
+  { label: 'OPD / Emergency / ICU', route: '/admin/hospital/clinical', industries: ['hospital'], group: 'Patient Care & OPD' },
+  { label: 'IPD & Wards', route: '/admin/hospital/ipd', industries: ['hospital'], group: 'IPD & Surgery' },
+  { label: 'Operation Theatre', route: '/admin/hospital/ot', industries: ['hospital'], group: 'IPD & Surgery' },
+  { label: 'Pharmacy (FEFO)', route: '/admin/hospital/pharmacy', industries: ['hospital'], group: 'Pharmacy & Lab' },
+  { label: 'Lab & Radiology', route: '/admin/hospital/diagnostics', industries: ['hospital'], group: 'Pharmacy & Lab' },
+  { label: 'Blood Bank & Ops', route: '/admin/hospital/support', industries: ['hospital'], group: 'Pharmacy & Lab' },
+  { label: 'Billing & TPA', route: '/admin/hospital/billing', industries: ['hospital'], group: 'Billing & Finance' },
 ];
 
 export const ADMIN_ROUTES: Routes = [
@@ -85,6 +94,51 @@ export const ADMIN_ROUTES: Routes = [
     data: { tab: 'campusOps' },
     loadComponent: () =>
       import('./pages/education/admin-education.page').then((m) => m.AdminEducationPage),
+  },
+  {
+    path: 'hospital/patients',
+    data: { tab: 'patients' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/appointments',
+    data: { tab: 'appointments' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/clinical',
+    data: { tab: 'clinical' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/ipd',
+    data: { tab: 'ipd' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/ot',
+    data: { tab: 'ot' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/pharmacy',
+    data: { tab: 'pharmacy' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/diagnostics',
+    data: { tab: 'diagnostics' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/billing',
+    data: { tab: 'billing' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/support',
+    data: { tab: 'support' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
   },
   {
     path: '',
