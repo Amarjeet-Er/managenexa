@@ -33,7 +33,21 @@ if (currentEntry !== targetEntry) {
     fs.renameSync(fromMap, toMap);
   }
 
-  html = html.replace(currentEntry, targetEntry);
+  html = html.split(currentEntry).join(targetEntry);
   fs.writeFileSync(indexPath, html, 'utf8');
-  console.log(`finalize-bundle: renamed ${currentEntry} -> ${targetEntry}`);
+
+  // Also rewrite any internal imports of currentEntry inside generated chunk-*.js files
+  const entries = fs.readdirSync(distDir);
+  let rewrittenChunks = 0;
+  for (const file of entries) {
+    if (!file.endsWith('.js')) continue;
+    const filePath = path.join(distDir, file);
+    const content = fs.readFileSync(filePath, 'utf8');
+    if (content.includes(currentEntry)) {
+      fs.writeFileSync(filePath, content.split(currentEntry).join(targetEntry), 'utf8');
+      rewrittenChunks++;
+    }
+  }
+
+  console.log(`finalize-bundle: renamed ${currentEntry} -> ${targetEntry} (updated ${rewrittenChunks} chunk refs)`);
 }

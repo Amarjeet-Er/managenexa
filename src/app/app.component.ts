@@ -21,16 +21,12 @@ import { ToastContainerComponent } from './shared/components/toast-container.com
       <router-outlet />
     </main>
     @if (!authService.isAuthenticated()) {
-      @defer (on idle) {
-        <app-footer />
-      }
+      <app-footer />
     }
     <app-toast-container />
     <app-action-loader />
     @if (authService.isAuthenticated()) {
-      @defer {
-        <app-org-profile-completion-modal />
-      }
+      <app-org-profile-completion-modal />
     }
   `,
 })
