@@ -566,7 +566,7 @@ interface LibraryTxItem {
                           <td>{{ res.exam?.subject }}</td>
                           <td>
                             @if (res.exam?.resultPublished && res.marksObtained !== null) {
-                              <strong>{{ res.marksObtained }} / {{ res.exam?.maxMarks }}</strong>
+                              <strong>{{ res.marksObtained }} / {{ res.exam.maxMarks }}</strong>
                             } @else {
                               <span class="mn-sa-muted-lbl">Awaiting Publish</span>
                             }
@@ -3787,18 +3787,18 @@ export class EducationWorkspaceComponent implements OnInit, OnDestroy {
           tabPromise = Promise.all([
             this.mode === 'admin' || this.mode === 'accountant'
               ? firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/expenses`)).then((res) =>
-                  this.expenses.set(res ?? []),
-                )
+                this.expenses.set(res ?? []),
+              )
               : Promise.resolve(),
             this.mode === 'admin' || this.mode === 'staff'
               ? Promise.all([
-                  firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/transport`)).then((res) =>
-                    this.transportRoutes.set(res ?? []),
-                  ),
-                  firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/hostel`)).then((res) =>
-                    this.hostelRooms.set(res ?? []),
-                  ),
-                ])
+                firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/transport`)).then((res) =>
+                  this.transportRoutes.set(res ?? []),
+                ),
+                firstValueFrom(this.http.get<any[]>(`${API_BASE_URL}/education/hostel`)).then((res) =>
+                  this.hostelRooms.set(res ?? []),
+                ),
+              ])
               : Promise.resolve(),
           ]);
           break;

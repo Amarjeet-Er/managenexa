@@ -10,8 +10,8 @@ import { API_BASE_URL, API_ENDPOINTS } from '../../core/api-endpoints';
 import { ActionLoaderService } from '../../shared/services/action-loader.service';
 import { AuthService } from '../services/auth.service';
 
-const ACCESS_TOKEN_KEY = 'managenexa_access_token';
-const REFRESH_TOKEN_KEY = 'managenexa_refresh_token';
+const ACCESS_TOKEN_KEY = 'managezio_access_token';
+const REFRESH_TOKEN_KEY = 'managezio_refresh_token';
 
 let refreshInFlight$: Observable<{ accessToken: string; refreshToken: string }> | null = null;
 
