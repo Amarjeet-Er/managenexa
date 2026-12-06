@@ -1407,7 +1407,10 @@ export class HealthcareWorkspaceComponent implements OnInit {
   private ensurePatientsLoaded(): void {
     if (!this.patients.length) {
       this.http.get<any[]>(API_ENDPOINTS.healthcare.patients).subscribe({
-        next: (rows) => (this.patients = rows || []),
+        next: (rows) => {
+          this.patients = rows || [];
+          this.cdr.markForCheck();
+        },
       });
     }
   }
@@ -1415,11 +1418,15 @@ export class HealthcareWorkspaceComponent implements OnInit {
   loadTabData(tab: HealthcareTab): void {
     this.loading = true;
     this.errorMsg = '';
-    const done = () => (this.loading = false);
+    const done = () => {
+      this.loading = false;
+      this.cdr.markForCheck();
+    };
     const fail = (err: any) => {
       const msg = err?.error?.message;
       this.errorMsg = Array.isArray(msg) ? msg.join(' • ') : (msg || 'Failed to load healthcare records.');
       this.loading = false;
+      this.cdr.markForCheck();
     };
 
     switch (tab) {
@@ -1434,6 +1441,7 @@ export class HealthcareWorkspaceComponent implements OnInit {
           next: (s) => {
             this.apptSettings = s;
             this.limitForm = { dailyTokenLimit: s.dailyTokenLimit, maxPatientBookingsPerDay: s.maxPatientBookingsPerDay };
+            this.cdr.markForCheck();
           },
         });
         this.http.get<any[]>(API_ENDPOINTS.healthcare.appointments).subscribe({ next: (d) => { this.appointments = d; done(); }, error: fail });
@@ -1442,7 +1450,12 @@ export class HealthcareWorkspaceComponent implements OnInit {
         this.http.get<any[]>(API_ENDPOINTS.healthcare.clinicalRecords).subscribe({ next: (d) => { this.clinicalRecords = d; done(); }, error: fail });
         break;
       case 'ipd':
-        this.http.get<any[]>(API_ENDPOINTS.healthcare.beds).subscribe({ next: (b) => (this.beds = b) });
+        this.http.get<any[]>(API_ENDPOINTS.healthcare.beds).subscribe({
+          next: (b) => {
+            this.beds = b;
+            this.cdr.markForCheck();
+          },
+        });
         this.http.get<any[]>(API_ENDPOINTS.healthcare.admissions).subscribe({ next: (d) => { this.admissions = d; done(); }, error: fail });
         break;
       case 'ot':
