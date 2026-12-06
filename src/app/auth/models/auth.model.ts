@@ -28,6 +28,7 @@ export interface OrganizationRecord {
   name: string;
   organizationType: OrganizationType;
   institutionType?: InstitutionType;
+  subType?: string;
   ownerId: string;
   ownerName: string;
   ownerEmail: string;
@@ -54,6 +55,7 @@ export interface MockUser {
   organizationId: string;
   organizationType: OrganizationType;
   institutionType?: InstitutionType;
+  subType?: string;
   organizationName: string;
   branchName: string;
   departmentOrClass?: string;
@@ -89,6 +91,7 @@ export interface OrgActivity {
 export interface OrgDashboardConfig {
   type: OrganizationType;
   institutionType?: InstitutionType;
+  subType?: string;
   label: string;
   accentColor: string;
   logoInitials: string;

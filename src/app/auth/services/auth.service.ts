@@ -69,6 +69,7 @@ interface BackendLoginResponse {
       name: string;
       industry: string;
       institutionType?: string | null;
+      subType?: string | null;
       status: string;
     } | null;
   };
@@ -82,6 +83,7 @@ interface BackendSignupResponse {
     name: string;
     industry: string;
     institutionType?: string | null;
+    subType?: string | null;
     status: string;
   };
   owner: {
@@ -206,10 +208,14 @@ export class AuthService {
 
     const orgType: OrganizationType = user?.organizationType ?? 'company';
     const instType = user?.institutionType;
+    const subType = user?.subType;
+    const baseLabel = orgType.charAt(0).toUpperCase() + orgType.slice(1);
     const label =
       orgType === 'education' && instType
         ? `Education • ${instType.charAt(0).toUpperCase() + instType.slice(1)}`
-        : orgType.charAt(0).toUpperCase() + orgType.slice(1);
+        : subType
+          ? `${baseLabel} • ${subType}`
+          : baseLabel;
 
     if (
       user &&
@@ -223,6 +229,7 @@ export class AuthService {
     return {
       type: orgType,
       ...(instType ? { institutionType: instType } : {}),
+      ...(subType ? { subType } : {}),
       label,
       accentColor: '#0077FF',
       logoInitials: (user?.organizationName || 'MZ').slice(0, 2).toUpperCase(),
@@ -480,6 +487,7 @@ export class AuthService {
       organizationId: backendUser.organization?.id ?? 'PLATFORM',
       organizationType: orgType,
       ...(instType ? { institutionType: instType } : {}),
+      ...(backendUser.organization?.subType ? { subType: backendUser.organization.subType } : {}),
       organizationName: backendUser.organization?.name ?? 'ManageZio Platform',
       branchName: 'Main Branch',
       permissions: backendUser.permissions ?? [],
