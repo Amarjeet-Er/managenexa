@@ -165,6 +165,7 @@ interface BackendOrganizationItem {
   name: string;
   industry: string;
   institutionType?: string | null;
+  subType?: string | null;
   country: string;
   state: string;
   city: string;
@@ -889,6 +890,7 @@ export class PlatformDataService {
       name: item.name,
       organizationType: item.industry.toLowerCase() as OrganizationType,
       ...(item.institutionType ? { institutionType: instMap[item.institutionType] } : {}),
+      ...(item.subType ? { subType: item.subType } : {}),
       ownerId: owner?.id ?? '',
       ownerName: owner?.fullName ?? 'Owner',
       ownerEmail: owner?.email ?? '',

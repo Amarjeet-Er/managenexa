@@ -35,9 +35,7 @@ export interface ContactMessageItem {
           @for (tab of statusTabs; track tab) {
             <button
               type="button"
-              class="mn-sa-hero-btn"
-              [class.is-primary]="selectedStatus() === tab"
-              [class.is-secondary]="selectedStatus() !== tab"
+              [class]="selectedStatus() === tab ? 'mn-sa-save-btn' : 'mn-sa-btn-view'"
               (click)="selectedStatus.set(tab)"
             >
               {{ tab }}
@@ -48,7 +46,7 @@ export interface ContactMessageItem {
           }
           <button
             type="button"
-            class="mn-sa-hero-btn is-secondary"
+            class="mn-sa-btn-view"
             [disabled]="isLoading()"
             (click)="loadMessages()"
           >

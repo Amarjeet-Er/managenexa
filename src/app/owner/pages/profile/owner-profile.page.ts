@@ -41,6 +41,30 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
                   <small class="mn-sa-muted-lbl">Organization name is locked after registration and cannot be changed.</small>
                 </div>
                 <div class="mn-sa-field">
+                  <label for="op-org-type">Organization Type</label>
+                  <input
+                    id="op-org-type"
+                    name="organizationType"
+                    type="text"
+                    [ngModel]="orgTypeDisplay"
+                    disabled
+                    readonly
+                    class="mn-sa-input"
+                  />
+                </div>
+                <div class="mn-sa-field">
+                  <label for="op-sub-type">Sub-Organization Type</label>
+                  <input
+                    id="op-sub-type"
+                    name="subType"
+                    type="text"
+                    [ngModel]="subTypeDisplay"
+                    disabled
+                    readonly
+                    class="mn-sa-input"
+                  />
+                </div>
+                <div class="mn-sa-field">
                   <label for="op-country">Country</label>
                   <input id="op-country" name="country" type="text" [(ngModel)]="country" class="mn-sa-input" />
                 </div>
@@ -76,6 +100,8 @@ export class OwnerProfilePage implements OnInit {
   readonly isSaving = signal(false);
 
   name = '';
+  orgTypeDisplay = '';
+  subTypeDisplay = '';
   country = '';
   state = '';
   city = '';
@@ -93,6 +119,12 @@ export class OwnerProfilePage implements OnInit {
     if (org) {
       this.orgNameDisplay = org.name;
       this.name = org.name;
+      this.orgTypeDisplay = org.organizationType
+        ? org.organizationType.charAt(0).toUpperCase() + org.organizationType.slice(1)
+        : '—';
+      this.subTypeDisplay = org.institutionType
+        ? org.institutionType.charAt(0).toUpperCase() + org.institutionType.slice(1)
+        : org.subType || '—';
       this.country = org.country;
       this.state = org.state;
       this.city = org.city;
