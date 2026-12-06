@@ -1217,8 +1217,8 @@ app-role-dashboard-shell {
   }
 
   .mn-app-content {
-    padding: var(--mn-space-8);
-    max-width: var(--mn-container);
+    padding: var(--mn-space-6) var(--mn-space-8);
+    max-width: 100%;
     width: var(--mn-w-full);
   }
 
