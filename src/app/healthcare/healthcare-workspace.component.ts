@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { API_ENDPOINTS } from '../core/api-endpoints';
 import { AuthService } from '../auth/services/auth.service';
 
@@ -157,77 +158,130 @@ export type HealthcareTab =
                   <div><span class="mn-sa-cat-badge">PATIENT REGISTRATION</span><h3>Register New Patient &amp; Book OPD</h3></div>
                   <button type="button" class="mn-sa-btn-view" (click)="closeModals()">Close</button>
                 </div>
-                <form class="mn-hw-form" (ngSubmit)="createPatient()">
-              <input class="mn-sa-input" [(ngModel)]="patientForm.fullName" name="fullName" placeholder="Full Name *" required />
-              <input class="mn-sa-input" [(ngModel)]="patientForm.phone" name="phone" placeholder="Mobile Number *" required />
-              <select class="mn-sa-input" [(ngModel)]="patientForm.gender" name="gender">
-                <option value="MALE">Male</option>
-                <option value="FEMALE">Female</option>
-                <option value="OTHER">Other</option>
-              </select>
-              <input class="mn-sa-input" [(ngModel)]="patientForm.bloodGroup" name="bloodGroup" placeholder="Blood Group (e.g. O+)" />
-              <input class="mn-sa-input" [(ngModel)]="patientForm.allergies" name="allergies" placeholder="Allergies" />
-              <input class="mn-sa-input" [(ngModel)]="patientForm.insuranceProvider" name="ins" placeholder="Insurance / TPA" />
-              <label style="grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
-                <input type="checkbox" [(ngModel)]="bookNowWithRegistration" name="bookNowWithRegistration" />
-                Book Appointment Token &amp; Collect Fee Now
-              </label>
-              @if (bookNowWithRegistration) {
-                <select class="mn-sa-input" [(ngModel)]="apptForm.department" name="regDept">
-                  @for (dept of departments; track dept) {
-                    <option [value]="dept">{{ dept }}</option>
+                <form class="mn-hw-form mn-hw-form-modal" (ngSubmit)="createPatient()">
+                  <div class="mn-hw-section-title">1. Patient Details</div>
+                  <div class="mn-hw-field">
+                    <label>Full Name *</label>
+                    <input class="mn-sa-input" [(ngModel)]="patientForm.fullName" name="fullName" placeholder="e.g. Rahul Sharma" required />
+                  </div>
+                  <div class="mn-hw-field">
+                    <label>Mobile Number *</label>
+                    <input class="mn-sa-input" [(ngModel)]="patientForm.phone" name="phone" placeholder="10-digit mobile" required />
+                  </div>
+                  <div class="mn-hw-field">
+                    <label>Gender</label>
+                    <select class="mn-sa-input" [(ngModel)]="patientForm.gender" name="gender">
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
+                  <div class="mn-hw-field">
+                    <label>Blood Group</label>
+                    <input class="mn-sa-input" [(ngModel)]="patientForm.bloodGroup" name="bloodGroup" placeholder="e.g. O+" />
+                  </div>
+                  <div class="mn-hw-field">
+                    <label>Allergies</label>
+                    <input class="mn-sa-input" [(ngModel)]="patientForm.allergies" name="allergies" placeholder="None / Penicillin..." />
+                  </div>
+                  <div class="mn-hw-field">
+                    <label>Insurance / TPA</label>
+                    <input class="mn-sa-input" [(ngModel)]="patientForm.insuranceProvider" name="ins" placeholder="Provider name (optional)" />
+                  </div>
+
+                  <label class="mn-hw-toggle-card">
+                    <input type="checkbox" [(ngModel)]="bookNowWithRegistration" name="bookNowWithRegistration" />
+                    <div>
+                      <strong>Book Appointment Token &amp; Collect Fee Now</strong>
+                      <span>Generate OPD token and receipt immediately after registration</span>
+                    </div>
+                  </label>
+
+                  @if (bookNowWithRegistration) {
+                    <div class="mn-hw-section-title">2. OPD Appointment &amp; Payment</div>
+                    <div class="mn-hw-field">
+                      <label>Department</label>
+                      <select class="mn-sa-input" [(ngModel)]="apptForm.department" name="regDept">
+                        @for (dept of departments; track dept) {
+                          <option [value]="dept">{{ dept }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="mn-hw-field">
+                      <label>Doctor *</label>
+                      @if (doctors.length) {
+                        <select class="mn-sa-input" [(ngModel)]="apptForm.doctorName" name="regDoc" (ngModelChange)="onDoctorSelect($event)" required>
+                          <option value="">Select Doctor *</option>
+                          @for (d of doctors; track d.id) {
+                            <option [value]="d.fullName">Dr. {{ d.fullName }} ({{ d.department }}) - ₹{{ d.consultationFee }}</option>
+                          }
+                        </select>
+                      } @else {
+                        <input class="mn-sa-input" [(ngModel)]="apptForm.doctorName" name="regDoc" (ngModelChange)="loadAvailableSlots()" placeholder="Doctor Name *" required />
+                      }
+                    </div>
+                    <div class="mn-hw-field">
+                      <label>Appointment Date *</label>
+                      <input class="mn-sa-input" type="date" [(ngModel)]="apptForm.appointmentDate" name="regDate" (ngModelChange)="loadAvailableSlots()" required />
+                    </div>
+                    <div class="mn-hw-field">
+                      <label>Chief Complaint / Symptoms</label>
+                      <input class="mn-sa-input" [(ngModel)]="apptForm.chiefComplaint" name="regComplaint" placeholder="e.g. Fever, Headache" />
+                    </div>
+                    <div class="mn-hw-field">
+                      <label>Visit Type</label>
+                      <select class="mn-sa-input" [(ngModel)]="apptForm.visitType" name="regVisitType">
+                        <option value="OPD">OPD Consultation</option>
+                        <option value="WALK_IN">Walk-in (Direct Queue)</option>
+                        <option value="FOLLOW_UP">Follow Up</option>
+                      </select>
+                    </div>
+                    <div class="mn-hw-field">
+                      <label>Payment Mode</label>
+                      <select class="mn-sa-input" [(ngModel)]="apptForm.paymentMode" name="regPayMode">
+                        <option value="CASH">Cash Payment (Counter Receipt)</option>
+                        <option value="ONLINE">Online Payment</option>
+                        <option value="UPI">UPI</option>
+                        <option value="CARD">Card</option>
+                        <option value="NET_BANKING">Net Banking</option>
+                      </select>
+                    </div>
+                    @if (apptForm.paymentMode !== 'CASH') {
+                      <div class="mn-hw-field" style="grid-column: 1 / -1;">
+                        <label>Transaction / Gateway Ref *</label>
+                        <input class="mn-sa-input" [(ngModel)]="apptForm.gatewayReference" name="regGwRef" placeholder="Enter transaction / UTR reference *" required />
+                      </div>
+                    }
+                    <div class="mn-hw-slots-wrap">
+                      <div class="mn-hw-slots-head">
+                        <div class="mn-hw-slots-label">
+                          Select Time Slot
+                          <span class="mn-hw-slot-selected-pill">{{ apptForm.timeSlot || 'None' }}</span>
+                        </div>
+                        <span class="mn-hw-fee-pill">Consultation Fee: ₹{{ apptForm.consultationFee }}</span>
+                      </div>
+                      <div class="mn-hw-slots-grid">
+                        @for (s of availableSlots; track s.time) {
+                          <button
+                            type="button"
+                            class="mn-hw-slot-chip"
+                            [class.selected]="apptForm.timeSlot === s.time"
+                            [class.booked]="!s.available"
+                            [disabled]="!s.available"
+                            (click)="apptForm.timeSlot = s.time"
+                          >
+                            {{ s.time }}{{ s.available ? '' : ' (Booked)' }}
+                          </button>
+                        }
+                      </div>
+                    </div>
                   }
-                </select>
-                @if (doctors.length) {
-                  <select class="mn-sa-input" [(ngModel)]="apptForm.doctorName" name="regDoc" (ngModelChange)="onDoctorSelect($event)" required>
-                    <option value="">Select Doctor *</option>
-                    @for (d of doctors; track d.id) {
-                      <option [value]="d.fullName">Dr. {{ d.fullName }} ({{ d.department }}) - ₹{{ d.consultationFee }}</option>
-                    }
-                  </select>
-                } @else {
-                  <input class="mn-sa-input" [(ngModel)]="apptForm.doctorName" name="regDoc" (ngModelChange)="loadAvailableSlots()" placeholder="Doctor Name *" required />
-                }
-                <input class="mn-sa-input" type="date" [(ngModel)]="apptForm.appointmentDate" name="regDate" (ngModelChange)="loadAvailableSlots()" required />
-                <input class="mn-sa-input" [(ngModel)]="apptForm.chiefComplaint" name="regComplaint" placeholder="Chief Complaint / Symptoms" />
-                <select class="mn-sa-input" [(ngModel)]="apptForm.visitType" name="regVisitType">
-                  <option value="OPD">OPD Consultation</option>
-                  <option value="WALK_IN">Walk-in (Direct Queue)</option>
-                  <option value="FOLLOW_UP">Follow Up</option>
-                </select>
-                <select class="mn-sa-input" [(ngModel)]="apptForm.paymentMode" name="regPayMode">
-                  <option value="CASH">Cash Payment (Counter Receipt)</option>
-                  <option value="ONLINE">Online Payment</option>
-                  <option value="UPI">UPI</option>
-                  <option value="CARD">Card</option>
-                  <option value="NET_BANKING">Net Banking</option>
-                </select>
-                @if (apptForm.paymentMode !== 'CASH') {
-                  <input class="mn-sa-input" [(ngModel)]="apptForm.gatewayReference" name="regGwRef" placeholder="Transaction / Gateway Ref *" required />
-                }
-                <div class="mn-hw-slots-wrap">
-                  <div class="mn-hw-slots-label">
-                    Select Time Slot ({{ apptForm.timeSlot || 'None' }}) &bull; Consultation Fee: ₹{{ apptForm.consultationFee }}
+                  <div class="mn-hw-form-actions">
+                    <button type="button" class="mn-sa-btn-view" (click)="closeModals()">Cancel</button>
+                    <button class="mn-sa-save-btn" type="submit" [disabled]="saving || (bookNowWithRegistration && (!apptForm.doctorName.trim() || !apptForm.timeSlot))">
+                      {{ saving ? 'Processing...' : (bookNowWithRegistration ? 'Register, Book Token & Collect ₹' + apptForm.consultationFee : 'Save Patient') }}
+                    </button>
                   </div>
-                  <div class="mn-hw-slots-grid">
-                    @for (s of availableSlots; track s.time) {
-                      <button
-                        type="button"
-                        class="mn-hw-slot-chip"
-                        [class.selected]="apptForm.timeSlot === s.time"
-                        [class.booked]="!s.available"
-                        [disabled]="!s.available"
-                        (click)="apptForm.timeSlot = s.time"
-                      >
-                        {{ s.time }} {{ s.available ? '' : '(Booked)' }}
-                      </button>
-                    }
-                  </div>
-                </div>
-              }
-              <button class="mn-sa-save-btn" type="submit" [disabled]="saving || (bookNowWithRegistration && (!apptForm.doctorName.trim() || !apptForm.timeSlot))">
-                {{ saving ? 'Processing...' : (bookNowWithRegistration ? 'Register, Book Token & Collect ₹' + apptForm.consultationFee : 'Save Patient') }}
-              </button>
                 </form>
               </div>
             </div>
@@ -362,8 +416,12 @@ export type HealthcareTab =
               <input class="mn-sa-input" [(ngModel)]="apptForm.gatewayReference" name="gatewayReference" placeholder="Online Payment Transaction / Gateway Ref *" [required]="isPatientRole()" />
             }
             <div class="mn-hw-slots-wrap">
-              <div class="mn-hw-slots-label">
-                Select Time Slot ({{ apptForm.timeSlot || 'None' }}) &bull; Fee: ₹{{ apptForm.consultationFee }}
+              <div class="mn-hw-slots-head">
+                <div class="mn-hw-slots-label">
+                  Select Time Slot
+                  <span class="mn-hw-slot-selected-pill">{{ apptForm.timeSlot || 'None' }}</span>
+                </div>
+                <span class="mn-hw-fee-pill">Consultation Fee: ₹{{ apptForm.consultationFee }}</span>
               </div>
               <div class="mn-hw-slots-grid">
                 @for (s of availableSlots; track s.time) {
@@ -375,7 +433,7 @@ export type HealthcareTab =
                     [disabled]="!s.available"
                     (click)="apptForm.timeSlot = s.time"
                   >
-                    {{ s.time }} {{ s.available ? '' : '(Booked)' }}
+                    {{ s.time }}{{ s.available ? '' : ' (Booked)' }}
                   </button>
                 }
               </div>
@@ -994,6 +1052,15 @@ export type HealthcareTab =
     .mn-hw-tab-btn:hover { background: var(--mn-surface, #ffffff); border-color: var(--mn-blue, #2563eb); color: var(--mn-blue, #2563eb); }
     .mn-hw-tab-btn.is-active { background: linear-gradient(135deg, #2563eb, #4f46e5); border-color: transparent; color: #ffffff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
     .mn-hw-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 14px; margin-bottom: 16px; border-radius: 12px; background: var(--mn-surface-muted, #f8fafc); border: var(--mn-border, 1px solid #e2e8f0); }
+    .mn-hw-form-modal { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; padding: 16px; }
+    .mn-hw-section-title { grid-column: 1 / -1; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mn-blue, #2563eb); padding-bottom: 4px; border-bottom: 1px solid var(--mn-border-color, #e2e8f0); }
+    .mn-hw-field { display: flex; flex-direction: column; gap: 5px; }
+    .mn-hw-field label { font-size: 11.5px; font-weight: 700; color: var(--mn-text-muted, #475569); }
+    .mn-hw-toggle-card { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: rgba(37, 99, 235, 0.06); border: 1px solid rgba(37, 99, 235, 0.22); cursor: pointer; }
+    .mn-hw-toggle-card input { margin-top: 3px; width: 16px; height: 16px; accent-color: #2563eb; cursor: pointer; }
+    .mn-hw-toggle-card strong { display: block; font-size: 13px; color: var(--mn-text-heading, #0f172a); }
+    .mn-hw-toggle-card span { display: block; font-size: 11.5px; color: var(--mn-text-muted, #64748b); margin-top: 2px; }
+    .mn-hw-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--mn-border-color, #e2e8f0); }
     .mn-hw-empty { padding: 24px; text-align: center; color: var(--mn-text-muted, #64748b); font-size: 13px; }
     .mn-hw-limit-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 14px; border-radius: 12px; background: rgba(37,99,235,.06); border: 1px solid rgba(37,99,235,.2); color: var(--mn-text-body, #1e293b); font-size: 13px; }
     .mn-hw-limit-edit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -1002,13 +1069,17 @@ export type HealthcareTab =
     .mn-sa-table td small { display: block; color: var(--mn-text-muted, #64748b); font-size: 11px; margin-top: 2px; }
     .mn-sa-table td:last-child { white-space: nowrap; }
     .mn-sa-table td:last-child button { margin-right: 6px; }
-    .mn-hw-slots-wrap { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
-    .mn-hw-slots-label { font-size: 12px; font-weight: 600; color: var(--mn-text-body, #334155); }
-    .mn-hw-slots-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .mn-hw-slot-chip { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid rgba(37,99,235,.3); background: var(--mn-surface, #ffffff); color: var(--mn-text-body, #1e293b); }
-    .mn-hw-slot-chip.selected { background: var(--mn-blue, #2563eb); border-color: var(--mn-blue, #2563eb); color: #ffffff; }
+    .mn-hw-slots-wrap { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: var(--mn-surface, #ffffff); border: 1px solid var(--mn-border-color, #e2e8f0); }
+    .mn-hw-slots-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mn-hw-slots-label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--mn-text-heading, #0f172a); }
+    .mn-hw-slot-selected-pill { padding: 2px 9px; border-radius: 999px; background: rgba(37, 99, 235, 0.12); color: var(--mn-blue, #2563eb); font-size: 11.5px; font-weight: 700; }
+    .mn-hw-fee-pill { padding: 4px 11px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #059669; font-size: 12px; font-weight: 700; }
+    .mn-hw-slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+    .mn-hw-slot-chip { padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; border: 1px solid var(--mn-border-color, #cbd5e1); background: var(--mn-surface-muted, #f8fafc); color: var(--mn-text-body, #1e293b); transition: all .15s ease; }
+    .mn-hw-slot-chip:hover:not(:disabled) { border-color: var(--mn-blue, #2563eb); color: var(--mn-blue, #2563eb); background: rgba(37, 99, 235, 0.05); }
+    .mn-hw-slot-chip.selected { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: transparent; color: #ffffff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28); }
     .mn-hw-slot-chip.booked { opacity: .45; cursor: not-allowed; border-color: rgba(239,68,68,.4); color: #dc2626; text-decoration: line-through; }
-    .mn-hw-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+    .mn-hw-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
     .mn-hw-modal-card { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; background: var(--mn-surface, #ffffff); border: var(--mn-border, 1px solid #cbd5e1); border-radius: 16px; padding: 22px; color: var(--mn-text-body, #0f172a); display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 60px rgba(15,23,42,.25); }
     .mn-hw-modal-card .mn-hw-form { margin-bottom: 0; }
     .mn-hw-receipt-card { width: min(520px, 100%); background: var(--mn-surface, #ffffff); border: var(--mn-border, 1px solid #cbd5e1); border-radius: 16px; padding: 22px; color: var(--mn-text-body, #0f172a); display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 60px rgba(15,23,42,.25); }
@@ -1023,8 +1094,11 @@ export type HealthcareTab =
 export class HealthcareWorkspaceComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
   readonly auth = inject(AuthService);
   private hasInitialized = false;
+  private doctorsLoaded = false;
+  private slotTimer?: ReturnType<typeof setTimeout>;
 
   @Input() set initialTab(tab: HealthcareTab | undefined) {
     if (tab && tab !== this.activeTab) {
@@ -1496,25 +1570,38 @@ export class HealthcareWorkspaceComponent implements OnInit {
   }
 
   openPatientModal(): void {
+    this.errorMsg = '';
     this.showForm = true;
+    this.ensureDefaultSlots();
     this.ensureDoctorsLoaded();
+    this.cdr.markForCheck();
+  }
+
+  private ensureDefaultSlots(): void {
+    if (this.availableSlots.length) return;
+    const defaults = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'];
+    this.availableSlots = defaults.map((time) => ({ time, available: true }));
+    if (!this.apptForm.timeSlot) {
+      this.apptForm.timeSlot = defaults[0];
+    }
   }
 
   private ensureDoctorsLoaded(): void {
-    if (!this.doctors.length) {
+    this.loadAvailableSlots();
+    if (!this.doctorsLoaded) {
+      this.doctorsLoaded = true;
       this.http.get<any[]>(API_ENDPOINTS.healthcare.doctors).subscribe({
         next: (docs) => {
           this.doctors = docs || [];
           if (this.doctors.length && !this.apptForm.doctorName) {
             this.onDoctorSelect(this.doctors[0].fullName);
-          } else {
-            this.loadAvailableSlots();
           }
+          this.cdr.markForCheck();
         },
-        error: () => this.loadAvailableSlots(),
+        error: () => {
+          this.doctorsLoaded = false;
+        },
       });
-    } else {
-      this.loadAvailableSlots();
     }
   }
 
@@ -1525,7 +1612,11 @@ export class HealthcareWorkspaceComponent implements OnInit {
       this.ensurePatientsLoaded();
     }
     this.showForm = !this.showForm;
-    this.ensureDoctorsLoaded();
+    if (this.showForm) {
+      this.ensureDefaultSlots();
+      this.ensureDoctorsLoaded();
+    }
+    this.cdr.markForCheck();
   }
 
   onDoctorSelect(doctorName: string): void {
@@ -1539,19 +1630,23 @@ export class HealthcareWorkspaceComponent implements OnInit {
   }
 
   loadAvailableSlots(): void {
-    const params = new URLSearchParams({
-      date: this.apptForm.appointmentDate || new Date().toISOString().slice(0, 10),
-      ...(this.apptForm.doctorName ? { doctorName: this.apptForm.doctorName } : {}),
-    });
-    this.http.get<any>(`${API_ENDPOINTS.healthcare.appointmentSlots}?${params.toString()}`).subscribe({
-      next: (res) => {
-        this.availableSlots = res?.slots || [];
-        const firstOpen = this.availableSlots.find((s) => s.available);
-        if (firstOpen && !this.availableSlots.some((s) => s.time === this.apptForm.timeSlot && s.available)) {
-          this.apptForm.timeSlot = firstOpen.time;
-        }
-      },
-    });
+    clearTimeout(this.slotTimer);
+    this.slotTimer = setTimeout(() => {
+      const params = new URLSearchParams({
+        date: this.apptForm.appointmentDate || new Date().toISOString().slice(0, 10),
+        ...(this.apptForm.doctorName ? { doctorName: this.apptForm.doctorName } : {}),
+      });
+      this.http.get<any>(`${API_ENDPOINTS.healthcare.appointmentSlots}?${params.toString()}`).subscribe({
+        next: (res) => {
+          this.availableSlots = res?.slots || [];
+          const firstOpen = this.availableSlots.find((s) => s.available);
+          if (firstOpen && !this.availableSlots.some((s) => s.time === this.apptForm.timeSlot && s.available)) {
+            this.apptForm.timeSlot = firstOpen.time;
+          }
+          this.cdr.markForCheck();
+        },
+      });
+    }, 180);
   }
   openClinicalForm(): void { this.ensurePatientsLoaded(); this.showForm = !this.showForm; }
   openBedModal(): void { this.showBedForm = !this.showBedForm; }
@@ -1562,26 +1657,37 @@ export class HealthcareWorkspaceComponent implements OnInit {
   openBillModal(): void { this.ensurePatientsLoaded(); this.showForm = !this.showForm; }
 
   private submitPost(url: string, body: any, onOk: () => void): void {
+    if (this.saving) return;
     this.saving = true;
     this.errorMsg = '';
-    this.http.post(url, body).subscribe({
-      next: () => {
-        this.saving = false;
-        this.showForm = false;
-        this.showBedForm = false;
-        this.showDispenseForm = false;
-        this.successMsg = 'Saved successfully.';
-        onOk();
-      },
-      error: (err) => {
-        this.saving = false;
-        const msg = err?.error?.message;
-        this.errorMsg = Array.isArray(msg) ? msg.join(' • ') : (msg || 'Action failed.');
-      },
-    });
+    this.cdr.markForCheck();
+    this.http
+      .post(url, body)
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.showForm = false;
+          this.showBedForm = false;
+          this.showDispenseForm = false;
+          this.successMsg = 'Saved successfully.';
+          onOk();
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          const msg = err?.error?.message;
+          this.errorMsg = Array.isArray(msg) ? msg.join(' • ') : (msg || 'Action failed.');
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   createPatient(): void {
+    if (this.saving) return;
     if (!this.bookNowWithRegistration) {
       this.submitPost(API_ENDPOINTS.healthcare.patients, this.patientForm, () => this.loadTabData('patients'));
       return;
@@ -1596,6 +1702,7 @@ export class HealthcareWorkspaceComponent implements OnInit {
     }
     this.saving = true;
     this.errorMsg = '';
+    this.cdr.markForCheck();
     this.http.post<any>(API_ENDPOINTS.healthcare.patients, this.patientForm).subscribe({
       next: (patient) => {
         const apptPayload = {
@@ -1611,29 +1718,38 @@ export class HealthcareWorkspaceComponent implements OnInit {
           paymentStatus: 'PAID',
           gatewayReference: this.apptForm.paymentMode === 'CASH' ? undefined : (this.apptForm.gatewayReference?.trim() || undefined),
         };
-        this.http.post<any>(API_ENDPOINTS.healthcare.appointments, apptPayload).subscribe({
-          next: (appt) => {
-            this.saving = false;
-            this.showForm = false;
-            this.successMsg = `Patient ${patient.fullName} (${patient.mrn}) registered, Token #${appt.tokenNumber} booked & ₹${appt.consultationFee} collected (${appt.paymentMode}).`;
-            this.patientForm = { fullName: '', phone: '', gender: 'MALE', bloodGroup: '', allergies: '', insuranceProvider: '' };
-            this.loadTabData('patients');
-            if (appt.receiptNumber) {
-              this.openAppointmentReceipt(appt);
-            }
-          },
-          error: (err) => {
-            this.saving = false;
-            const msg = err?.error?.message;
-            this.errorMsg = `Patient registered (${patient.mrn}), but appointment failed: ${Array.isArray(msg) ? msg.join(' • ') : (msg || 'Error')}`;
-            this.loadTabData('patients');
-          },
-        });
+        this.http
+          .post<any>(API_ENDPOINTS.healthcare.appointments, apptPayload)
+          .pipe(
+            finalize(() => {
+              this.saving = false;
+              this.cdr.markForCheck();
+            }),
+          )
+          .subscribe({
+            next: (appt) => {
+              this.showForm = false;
+              this.successMsg = `Patient ${patient.fullName} (${patient.mrn}) registered, Token #${appt.tokenNumber} booked & ₹${appt.consultationFee} collected (${appt.paymentMode}).`;
+              this.patientForm = { fullName: '', phone: '', gender: 'MALE', bloodGroup: '', allergies: '', insuranceProvider: '' };
+              this.loadTabData('patients');
+              if (appt.receiptNumber) {
+                this.openAppointmentReceipt(appt);
+              }
+              this.cdr.markForCheck();
+            },
+            error: (err) => {
+              const msg = err?.error?.message;
+              this.errorMsg = `Patient registered (${patient.mrn}), but appointment failed: ${Array.isArray(msg) ? msg.join(' • ') : (msg || 'Error')}`;
+              this.loadTabData('patients');
+              this.cdr.markForCheck();
+            },
+          });
       },
       error: (err) => {
         this.saving = false;
         const msg = err?.error?.message;
         this.errorMsg = Array.isArray(msg) ? msg.join(' • ') : (msg || 'Failed to register patient.');
+        this.cdr.markForCheck();
       },
     });
   }

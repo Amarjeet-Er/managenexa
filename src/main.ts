@@ -10,10 +10,11 @@ import {
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { authInterceptor } from './app/auth/interceptors/auth.interceptor';
+import { zonelessRefreshInterceptor } from './app/core/zoneless-refresh.interceptor';
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, zonelessRefreshInterceptor])),
     provideRouter(
       routes,
       withComponentInputBinding(),
