@@ -7,13 +7,14 @@ import { SeoService } from './core/seo.service';
 import { FooterComponent } from './sections/footer/footer.component';
 import { HeaderComponent } from './sections/header/header.component';
 import { ActionLoaderComponent } from './shared/components/action-loader.component';
+import { EnquiryBotComponent } from './shared/components/enquiry-bot.component';
 import { OrgProfileCompletionModalComponent } from './shared/components/org-profile-completion-modal.component';
 import { ToastContainerComponent } from './shared/components/toast-container.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent, ToastContainerComponent, OrgProfileCompletionModalComponent, ActionLoaderComponent],
+  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent, ToastContainerComponent, OrgProfileCompletionModalComponent, ActionLoaderComponent, EnquiryBotComponent],
   template: `
     @if (!authService.isAuthenticated()) {
       <app-header />
@@ -23,6 +24,7 @@ import { ToastContainerComponent } from './shared/components/toast-container.com
     </main>
     @if (!authService.isAuthenticated()) {
       <app-footer />
+      <app-enquiry-bot />
     }
     <app-toast-container />
     <app-action-loader />
