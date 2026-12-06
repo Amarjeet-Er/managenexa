@@ -752,6 +752,7 @@ export type HealthcareTab =
             <input class="mn-sa-input" [(ngModel)]="medForm.genericName" name="generic" placeholder="Generic Name" />
             <input class="mn-sa-input" [(ngModel)]="medForm.batchNumber" name="batch" placeholder="Batch Number *" required />
             <input class="mn-sa-input" type="date" [(ngModel)]="medForm.expiryDate" name="expiry" required />
+            <input class="mn-sa-input" type="number" [(ngModel)]="medForm.purchasePrice" name="purchasePrice" placeholder="Purchase Price" min="0" />
             <input class="mn-sa-input" type="number" [(ngModel)]="medForm.sellingPrice" name="price" placeholder="Selling Price *" required />
             <input class="mn-sa-input" type="number" [(ngModel)]="medForm.stockQty" name="qty" placeholder="Stock Qty *" required />
             <button class="mn-sa-save-btn" type="submit">Add Batch</button>
@@ -1205,7 +1206,7 @@ export class HealthcareWorkspaceComponent implements OnInit {
   bedForm = { wardName: '', roomNumber: '', bedNumber: '', bedType: 'GENERAL', dailyCharge: 1500 };
   admitForm = { patientId: '', bedId: '', attendingDoctor: '', reason: '' };
   otForm = { patientId: '', otRoom: '', procedureName: '', surgeonName: '', scheduledAt: '' };
-  medForm = { name: '', genericName: '', batchNumber: '', expiryDate: '', sellingPrice: 10, stockQty: 50 };
+  medForm = { name: '', genericName: '', batchNumber: '', expiryDate: '', purchasePrice: 8, sellingPrice: 10, stockQty: 50 };
   dispenseForm = { patientId: '', medicineId: '', quantity: 1 };
   labForm = { patientId: '', testName: '', sampleType: 'Blood', price: 500 };
   billForm = { patientId: '', billCategory: 'OPD', itemLabel: '', amount: 500 };
@@ -1851,6 +1852,7 @@ export class HealthcareWorkspaceComponent implements OnInit {
   createMedicine(): void {
     const payload = {
       ...this.medForm,
+      purchasePrice: Number(this.medForm.purchasePrice || 0),
       sellingPrice: Number(this.medForm.sellingPrice || 0),
       stockQty: Number(this.medForm.stockQty || 0),
     };
