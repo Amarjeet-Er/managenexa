@@ -503,7 +503,7 @@ export class AuthService {
     if (normalized.includes('admin') || normalized.includes('branch_admin')) return 'admin';
     const first = normalized[0] ?? 'employee';
     if (['manager', 'hr_manager', 'department_manager', 'supervisor'].includes(first)) return 'manager';
-    if (['accountant', 'cashier', 'receptionist', 'compounder', 'staff'].includes(first)) return 'staff';
+    if (['accountant', 'cashier', 'receptionist', 'compounder', 'staff', 'sales_executive', 'inventory_manager', 'purchase_manager'].includes(first)) return 'staff';
     if (['patient', 'customer'].includes(first)) return 'customer';
     if (['teacher', 'student', 'parent', 'employee'].includes(first)) return first as UserRole;
     return 'employee';

@@ -165,6 +165,28 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                   <small class="is-green">Pending ₹{{ es.pendingFeesTotal | number:'1.0-0' }}</small>
                 </div>
               }
+              @if (rawDetail()?.retailSummary; as rs) {
+                <div class="mn-sa-kpi is-accent-blue" style="cursor: pointer;" (click)="activeTab.set('ret_products')">
+                  <span>Products &amp; SKUs</span>
+                  <strong>{{ rs.productsCount }}</strong>
+                  <small class="is-blue">Active inventory</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-indigo" style="cursor: pointer;" (click)="activeTab.set('ret_suppliers')">
+                  <span>Suppliers</span>
+                  <strong>{{ rs.suppliersCount }}</strong>
+                  <small class="is-blue">Vendor directory</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-blue" style="cursor: pointer;" (click)="activeTab.set('ret_customers')">
+                  <span>Customers</span>
+                  <strong>{{ rs.customersCount }}</strong>
+                  <small class="is-blue">Loyalty &amp; credit</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-emerald" style="cursor: pointer;" (click)="activeTab.set('ret_sales')">
+                  <span>POS Sales &amp; Revenue</span>
+                  <strong>₹{{ rs.totalRevenue | number:'1.0-0' }}</strong>
+                  <small class="is-green">{{ rs.salesCount }} invoices &bull; Net ₹{{ rs.netProfit | number:'1.0-0' }}</small>
+                </div>
+              }
             </div>
 
             <!-- A-to-Z Full Lists Tabs -->
@@ -183,6 +205,13 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                 <button type="button" [class]="activeTab() === 'edu_enrollments' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('edu_enrollments')">Enrollments</button>
                 <button type="button" [class]="activeTab() === 'edu_exams' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('edu_exams')">Exams</button>
                 <button type="button" [class]="activeTab() === 'edu_fees' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('edu_fees')">Fees</button>
+              }
+              @if (rawDetail()?.retailData) {
+                <button type="button" [class]="activeTab() === 'ret_products' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_products')">Products</button>
+                <button type="button" [class]="activeTab() === 'ret_suppliers' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_suppliers')">Suppliers</button>
+                <button type="button" [class]="activeTab() === 'ret_customers' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_customers')">Customers</button>
+                <button type="button" [class]="activeTab() === 'ret_sales' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_sales')">Sales</button>
+                <button type="button" [class]="activeTab() === 'ret_expenses' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_expenses')">Expenses</button>
               }
               <button type="button" [class]="activeTab() === 'audit' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('audit')">Audit Logs ({{ rawDetail()?.auditLogs?.length || 0 }})</button>
             </div>
@@ -360,6 +389,81 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                     <thead><tr><th>Student</th><th>Title</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
                     <tbody>
                       @for (f of ed.fees; track f.id) { <tr><td><strong>{{ f.student?.fullName }}</strong></td><td>{{ f.title }}</td><td>₹{{ f.amount }}</td><td>{{ f.dueDate }}</td><td><span class="mn-sa-status is-active">{{ f.status }}</span></td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ret_products' && rawDetail()?.retailData; as rd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Products &amp; Inventory ({{ rd.products.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead>
+                    <tbody>
+                      @for (p of rd.products; track p.id) { <tr><td><code>{{ p.sku }}</code></td><td><strong>{{ p.name }}</strong></td><td>{{ p.category || 'General' }}</td><td>₹{{ p.sellingPrice }}</td><td>{{ p.stockQty }}</td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No products found.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ret_suppliers' && rawDetail()?.retailData; as rd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Suppliers ({{ rd.suppliers.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Name</th><th>Phone</th><th>GST</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (s of rd.suppliers; track s.id) { <tr><td><strong>{{ s.name }}</strong></td><td>{{ s.phone || '—' }}</td><td>{{ s.gstNumber || '—' }}</td><td><span class="mn-sa-status is-active">Active</span></td></tr> }
+                      @empty { <tr><td colspan="4" class="mn-sa-empty">No suppliers found.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ret_customers' && rawDetail()?.retailData; as rd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Customers ({{ rd.customers.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Loyalty / Credit</th></tr></thead>
+                    <tbody>
+                      @for (c of rd.customers; track c.id) { <tr><td><strong>{{ c.fullName }}</strong></td><td>{{ c.phone || '—' }}</td><td>{{ c.email || '—' }}</td><td>{{ c.loyaltyPoints || 0 }} pts &bull; ₹{{ c.creditBalance || 0 }}</td></tr> }
+                      @empty { <tr><td colspan="4" class="mn-sa-empty">No customers found.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ret_sales' && rawDetail()?.retailData; as rd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>POS Sales ({{ rd.sales.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Invoice</th><th>Payment</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                      @for (s of rd.sales; track s.id) { <tr><td><code>{{ s.invoiceNumber }}</code></td><td>{{ s.paymentMethod }}</td><td>₹{{ s.totalAmount }}</td><td><span class="mn-sa-status is-active">{{ s.status }}</span></td><td>{{ s.createdAt | date:'short' }}</td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No sales recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ret_expenses' && rawDetail()?.retailData; as rd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Store Expenses ({{ rd.expenses.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Category</th><th>Amount</th><th>Notes</th><th>Date</th></tr></thead>
+                    <tbody>
+                      @for (e of rd.expenses; track e.id) { <tr><td><strong>{{ e.category }}</strong></td><td>₹{{ e.amount }}</td><td>{{ e.notes || '—' }}</td><td>{{ e.createdAt | date:'short' }}</td></tr> }
+                      @empty { <tr><td colspan="4" class="mn-sa-empty">No expenses recorded.</td></tr> }
                     </tbody>
                   </table>
                 </div>

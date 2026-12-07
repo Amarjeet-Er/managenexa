@@ -6,6 +6,8 @@ import { AuthUser } from '../../../auth/models/auth.model';
 import { AuthService } from '../../../auth/services/auth.service';
 import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
 import { getHospitalSidebarLinks } from '../../../healthcare/hospital-sidebar.util';
+import { getRetailSidebarLinks } from '../../../retail/retail-sidebar.util';
+import { RetailWorkspaceComponent } from '../../../retail/retail-workspace.component';
 import { IndustryRoleWorkspaceComponent } from '../../../shared/components/industry-role-workspace.component';
 
 @Component({
@@ -15,13 +17,14 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
     CommonModule,
     RoleDashboardShellComponent,
     EducationWorkspaceComponent,
+    RetailWorkspaceComponent,
     IndustryRoleWorkspaceComponent,
   ],
   template: `
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell
         [hideDefaultOrgPanels]="true"
-        [sidebarLinks]="user.organizationType === 'hospital' ? hospitalLinks(user) : []"
+        [sidebarLinks]="user.organizationType === 'hospital' ? hospitalLinks(user) : user.organizationType === 'business' ? retailLinks(user) : []"
         [customNavItems]="user.organizationType === 'education' ? getNavItems(user) : null"
         [activeNav]="activeSection() || getNavItems(user)[0]"
         (activeNavChange)="activeSection.set($event)"
@@ -31,6 +34,8 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
             [mode]="isAccountant(user) ? 'accountant' : 'staff'"
             [navSection]="activeSection() || getNavItems(user)[0]"
           />
+        } @else if (user.organizationType === 'business') {
+          <app-retail-workspace />
         } @else {
           <app-industry-role-workspace
             roleKey="staff"
@@ -57,6 +62,10 @@ export class StaffDashboardPage {
 
   hospitalLinks(user: AuthUser) {
     return getHospitalSidebarLinks(user);
+  }
+
+  retailLinks(user: AuthUser) {
+    return getRetailSidebarLinks(user);
   }
 
   getNavItems(user: AuthUser): string[] {
