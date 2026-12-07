@@ -40,6 +40,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const actionLoader = inject(ActionLoaderService);
 
   const isBackgroundOrInlineRequest =
+    req.method === 'GET' ||
     isPublicAuth ||
     req.url.includes('/auth/logout') ||
     req.url.includes('/contact') ||
@@ -49,13 +50,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   if (shouldShowLoader) {
     const label =
-      req.method === 'GET'
-        ? 'Loading...'
-        : req.method === 'DELETE'
-          ? 'Deleting...'
-          : req.method === 'PATCH' || req.method === 'PUT'
-            ? 'Updating...'
-            : 'Saving...';
+      req.method === 'DELETE'
+        ? 'Deleting...'
+        : req.method === 'PATCH' || req.method === 'PUT'
+          ? 'Updating...'
+          : 'Saving...';
     actionLoader.show(label);
   }
 

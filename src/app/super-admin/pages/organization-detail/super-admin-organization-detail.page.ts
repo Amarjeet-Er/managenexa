@@ -432,7 +432,7 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                   <table class="mn-sa-table">
                     <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Loyalty / Credit</th></tr></thead>
                     <tbody>
-                      @for (c of rd.customers; track c.id) { <tr><td><strong>{{ c.fullName }}</strong></td><td>{{ c.phone || '—' }}</td><td>{{ c.email || '—' }}</td><td>{{ c.loyaltyPoints || 0 }} pts &bull; ₹{{ c.creditBalance || 0 }}</td></tr> }
+                      @for (c of rd.customers; track c.id) { <tr><td><strong>{{ c.name || c.fullName }}</strong></td><td>{{ c.phone || '—' }}</td><td>{{ c.email || '—' }}</td><td>{{ c.loyaltyPoints || 0 }} pts &bull; ₹{{ c.creditBalance || 0 }}</td></tr> }
                       @empty { <tr><td colspan="4" class="mn-sa-empty">No customers found.</td></tr> }
                     </tbody>
                   </table>

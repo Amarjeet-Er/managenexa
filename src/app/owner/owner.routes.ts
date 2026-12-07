@@ -22,7 +22,6 @@ export const OWNER_SIDEBAR_LINKS: Array<{ label: string; route: string; industri
   { label: 'Lab & Radiology', route: '/owner/hospital/diagnostics', industries: ['hospital'], group: 'Pharmacy & Lab' },
   { label: 'Blood Bank & Ops', route: '/owner/hospital/support', industries: ['hospital'], group: 'Pharmacy & Lab' },
   { label: 'Billing & TPA', route: '/owner/hospital/billing', industries: ['hospital'], group: 'Billing & Finance' },
-  { label: 'POS Billing', route: '/owner/retail/pos', industries: ['business'], group: 'Store & POS' },
   { label: 'Products & Inventory', route: '/owner/retail/products', industries: ['business'], group: 'Store & POS' },
   { label: 'Sales & Returns', route: '/owner/retail/sales', industries: ['business'], group: 'Store & POS' },
   { label: 'Suppliers & PO', route: '/owner/retail/suppliers', industries: ['business'], group: 'Supply & Customers' },
