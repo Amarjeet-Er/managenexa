@@ -22,6 +22,12 @@ export const OWNER_SIDEBAR_LINKS: Array<{ label: string; route: string; industri
   { label: 'Lab & Radiology', route: '/owner/hospital/diagnostics', industries: ['hospital'], group: 'Pharmacy & Lab' },
   { label: 'Blood Bank & Ops', route: '/owner/hospital/support', industries: ['hospital'], group: 'Pharmacy & Lab' },
   { label: 'Billing & TPA', route: '/owner/hospital/billing', industries: ['hospital'], group: 'Billing & Finance' },
+  { label: 'POS Billing', route: '/owner/retail/pos', industries: ['business'], group: 'Store & POS' },
+  { label: 'Products & Inventory', route: '/owner/retail/products', industries: ['business'], group: 'Store & POS' },
+  { label: 'Sales & Returns', route: '/owner/retail/sales', industries: ['business'], group: 'Store & POS' },
+  { label: 'Suppliers & PO', route: '/owner/retail/suppliers', industries: ['business'], group: 'Supply & Customers' },
+  { label: 'Customers & Credit', route: '/owner/retail/customers', industries: ['business'], group: 'Supply & Customers' },
+  { label: 'Expenses & Cash', route: '/owner/retail/finance', industries: ['business'], group: 'Finance & Ledger' },
 ];
 
 export const OWNER_ROUTES: Routes = [
@@ -129,6 +135,36 @@ export const OWNER_ROUTES: Routes = [
     path: 'hospital/support',
     data: { tab: 'support' },
     loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'retail/pos',
+    data: { tab: 'pos' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/products',
+    data: { tab: 'products' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/suppliers',
+    data: { tab: 'suppliers' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/customers',
+    data: { tab: 'customers' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/sales',
+    data: { tab: 'sales' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/finance',
+    data: { tab: 'finance' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
   },
   {
     path: '',

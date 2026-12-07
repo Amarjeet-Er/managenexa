@@ -52,6 +52,36 @@ export const STAFF_ROUTES: Routes = [
     loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
   },
   {
+    path: 'retail/pos',
+    data: { tab: 'pos' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/products',
+    data: { tab: 'products' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/suppliers',
+    data: { tab: 'suppliers' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/customers',
+    data: { tab: 'customers' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/sales',
+    data: { tab: 'sales' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/finance',
+    data: { tab: 'finance' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full',

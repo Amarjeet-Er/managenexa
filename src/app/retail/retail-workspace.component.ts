@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { API_ENDPOINTS } from '../core/api-endpoints';
 import { AuthService } from '../auth/services/auth.service';
 
-type RetailTab =
+export type RetailTab =
   | 'overview'
   | 'pos'
   | 'products'
@@ -361,7 +362,18 @@ type RetailTab =
 })
 export class RetailWorkspaceComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly cdr = inject(ChangeDetectorRef);
   readonly auth = inject(AuthService);
+  private hasInitialized = false;
+
+  @Input() set initialTab(tab: RetailTab | undefined) {
+    if (tab && tab !== this.activeTab) {
+      this.activeTab = tab;
+      if (this.hasInitialized) {
+        this.loadTabData(tab);
+      }
+    }
+  }
 
   readonly tabs: Array<{ key: RetailTab; label: string }> = [
     { key: 'overview', label: 'Overview' },
@@ -418,7 +430,8 @@ export class RetailWorkspaceComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadTabData('overview');
+    this.hasInitialized = true;
+    this.loadTabData(this.activeTab);
   }
 
   selectTab(tab: RetailTab, emit = true): void {
@@ -465,10 +478,14 @@ export class RetailWorkspaceComponent implements OnInit {
   loadTabData(tab: RetailTab): void {
     this.loading = true;
     this.errorMsg = '';
-    const done = () => (this.loading = false);
+    const done = () => {
+      this.loading = false;
+      this.cdr.markForCheck();
+    };
     const fail = (err: any) => {
       this.errorMsg = err?.error?.message || 'Failed to load retail data.';
       this.loading = false;
+      this.cdr.markForCheck();
     };
 
     switch (tab) {
@@ -531,19 +548,26 @@ export class RetailWorkspaceComponent implements OnInit {
       discountAmount: Number(this.posDiscount || 0),
       items: this.cart.map((c) => ({ productId: c.product.id, quantity: c.qty })),
     };
-    this.http.post(API_ENDPOINTS.retail.posSale, payload).subscribe({
-      next: (sale: any) => {
-        this.saving = false;
-        this.cart = [];
-        this.posDiscount = 0;
-        this.successMsg = `Invoice ${sale.invoiceNumber} completed (₹${sale.totalAmount}).`;
-        this.loadTabData('pos');
-      },
-      error: (err) => {
-        this.saving = false;
-        this.errorMsg = err?.error?.message || 'POS checkout failed.';
-      },
-    });
+    this.http
+      .post(API_ENDPOINTS.retail.posSale, payload)
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (sale: any) => {
+          this.cart = [];
+          this.posDiscount = 0;
+          this.successMsg = `Invoice ${sale.invoiceNumber} completed (₹${sale.totalAmount}).`;
+          this.loadTabData('pos');
+        },
+        error: (err) => {
+          this.errorMsg = err?.error?.message || 'POS checkout failed.';
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   returnSale(id: string): void {
