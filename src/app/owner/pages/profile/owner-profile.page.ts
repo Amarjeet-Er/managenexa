@@ -122,9 +122,11 @@ export class OwnerProfilePage implements OnInit {
       this.orgTypeDisplay = org.organizationType
         ? org.organizationType.charAt(0).toUpperCase() + org.organizationType.slice(1)
         : '—';
-      this.subTypeDisplay = org.institutionType
-        ? org.institutionType.charAt(0).toUpperCase() + org.institutionType.slice(1)
-        : org.subType || '—';
+      this.subTypeDisplay =
+        org.subType ||
+        (org.institutionType
+          ? org.institutionType.charAt(0).toUpperCase() + org.institutionType.slice(1)
+          : '—');
       this.country = org.country;
       this.state = org.state;
       this.city = org.city;

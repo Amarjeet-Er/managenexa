@@ -6,6 +6,8 @@ import { AuthUser } from '../../../auth/models/auth.model';
 import { AuthService } from '../../../auth/services/auth.service';
 import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
 import { getHospitalSidebarLinks } from '../../../healthcare/hospital-sidebar.util';
+import { getOperationsSidebarLinks } from '../../../operations/operations-sidebar.util';
+import { OperationsWorkspaceComponent } from '../../../operations/operations-workspace.component';
 import { getRetailSidebarLinks } from '../../../retail/retail-sidebar.util';
 import { RetailWorkspaceComponent } from '../../../retail/retail-workspace.component';
 import { IndustryRoleWorkspaceComponent } from '../../../shared/components/industry-role-workspace.component';
@@ -18,13 +20,14 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
     RoleDashboardShellComponent,
     EducationWorkspaceComponent,
     RetailWorkspaceComponent,
+    OperationsWorkspaceComponent,
     IndustryRoleWorkspaceComponent,
   ],
   template: `
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell
         [hideDefaultOrgPanels]="true"
-        [sidebarLinks]="user.organizationType === 'hospital' ? hospitalLinks(user) : user.organizationType === 'business' ? retailLinks(user) : []"
+        [sidebarLinks]="user.organizationType === 'hospital' ? hospitalLinks(user) : user.organizationType === 'business' ? retailLinks(user) : isOperationsOrg(user) ? operationsLinks(user) : []"
         [customNavItems]="user.organizationType === 'education' ? getNavItems(user) : null"
         [activeNav]="activeSection() || getNavItems(user)[0]"
         (activeNavChange)="activeSection.set($event)"
@@ -36,6 +39,8 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
           />
         } @else if (user.organizationType === 'business') {
           <app-retail-workspace />
+        } @else if (isOperationsOrg(user)) {
+          <app-operations-workspace />
         } @else {
           <app-industry-role-workspace
             roleKey="staff"
@@ -66,6 +71,14 @@ export class StaffDashboardPage {
 
   retailLinks(user: AuthUser) {
     return getRetailSidebarLinks(user);
+  }
+
+  isOperationsOrg(user: AuthUser): boolean {
+    return user.organizationType === 'factory' || user.organizationType === 'other' || user.organizationType === 'company';
+  }
+
+  operationsLinks(user: AuthUser) {
+    return getOperationsSidebarLinks(user);
   }
 
   getNavItems(user: AuthUser): string[] {

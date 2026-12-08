@@ -93,11 +93,31 @@ import { AuthService } from '../services/auth.service';
               @if (organizationType === 'education') {
                 <div class="mn-auth-field">
                   <label for="inst-type">Sub-Organization Type</label>
-                  <select id="inst-type" name="institutionType" [(ngModel)]="institutionType" class="mn-auth-select">
-                    @for (inst of institutionTypes; track inst.value) {
-                      <option [value]="inst.value">{{ inst.label }}</option>
+                  <select id="inst-type" name="educationSubType" [(ngModel)]="educationSubType" (ngModelChange)="onEducationSubTypeChange()" class="mn-auth-select">
+                    @for (edu of educationSubTypes; track edu.label) {
+                      <option [value]="edu.label">{{ edu.label }}</option>
                     }
                   </select>
+                </div>
+              } @else if (organizationType === 'other') {
+                <div class="mn-auth-field">
+                  <label for="custom-sub-type">Sub-Organization Type</label>
+                  <div class="mn-auth-input-wrap">
+                    <span class="mn-auth-input-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </span>
+                    <input
+                      id="custom-sub-type"
+                      name="customSubType"
+                      type="text"
+                      required
+                      [(ngModel)]="customSubType"
+                      placeholder="Enter your sub-organization type"
+                    />
+                  </div>
                 </div>
               } @else {
                 <div class="mn-auth-field">
@@ -208,7 +228,9 @@ export class SignupPage {
   organizationName = '';
   organizationType: OrganizationType = 'company';
   institutionType: InstitutionType = 'school';
-  subType = 'Private Limited / Corporate';
+  educationSubType = 'Government School';
+  subType = 'Private Limited Company';
+  customSubType = '';
   password = '';
   confirmPassword = '';
   acceptTerms = false;
@@ -226,67 +248,97 @@ export class SignupPage {
     { value: 'other', label: 'Other' },
   ];
 
-  readonly institutionTypes: { value: InstitutionType; label: string }[] = [
-    { value: 'school', label: 'School' },
-    { value: 'college', label: 'College' },
-    { value: 'coaching', label: 'Coaching Institute' },
+  readonly educationSubTypes: { label: string; institutionType: InstitutionType }[] = [
+    { label: 'Government School', institutionType: 'school' },
+    { label: 'Private School', institutionType: 'school' },
+    { label: 'Primary School', institutionType: 'school' },
+    { label: 'Secondary School', institutionType: 'school' },
+    { label: 'Senior Secondary School', institutionType: 'school' },
+    { label: 'College', institutionType: 'college' },
+    { label: 'University', institutionType: 'college' },
+    { label: 'Engineering College', institutionType: 'college' },
+    { label: 'Medical College', institutionType: 'college' },
+    { label: 'Coaching Institute', institutionType: 'coaching' },
   ];
 
   readonly subTypesMap: Record<Exclude<OrganizationType, 'education'>, string[]> = {
-    company: ['Private Limited / Corporate', 'IT / Software Company', 'Startup / LLP', 'Consulting Firm'],
+    company: [
+      'Private Limited Company',
+      'Public Limited Company',
+      'Government Company',
+      'Multinational Company (MNC)',
+      'Startup Company',
+      'Partnership Firm',
+      'Sole Proprietorship',
+      'Limited Liability Partnership (LLP)',
+      'Manufacturing Company',
+      'Service-Based Company',
+    ],
     business: [
-      'Small Retail Shop',
-      'Kirana / Grocery Store',
+      'Retail Store',
       'General Store',
-      'Medical Store / Pharmacy',
+      'Grocery Store',
       'Supermarket',
       'Hypermarket',
-      'Wholesale Shop',
-      'Clothing Store',
+      'Departmental Store',
+      'Shopping Mall',
+      'Wholesale Store',
+      'E-Commerce Store',
+      'Fashion Store',
       'Electronics Store',
-      'Mobile Shop',
-      'Hardware Store',
-      'Furniture Showroom',
-      'Jewellery Shop',
-      'Cosmetics Store',
-      'Restaurant / Food Outlet',
-      'Multi-Branch Retail Business',
-      'Distribution Business',
+      'Specialty Store',
     ],
-    factory: ['Manufacturing Plant', 'Textile / Garment Unit', 'Food / Pharma Unit', 'Warehouse / Logistics'],
+    factory: [
+      'Food Processing Factory',
+      'Textile Factory',
+      'Automobile Factory',
+      'Pharmaceutical Factory',
+      'Chemical Factory',
+      'Plastic Factory',
+      'Electronics Factory',
+      'Steel Factory',
+      'Paper Factory',
+      'Dairy Products Factory',
+    ],
     hospital: [
-      'Multi-Speciality Hospital',
-      'General Hospital',
-      'Private Hospital',
       'Government Hospital',
-      'Nursing Home',
-      'Clinic',
-      'Polyclinic',
-      'Dental Clinic',
-      'Eye Hospital',
+      'Private Hospital',
+      'General Hospital',
+      'District Hospital',
+      'Civil Hospital',
+      'Community Health Centre (CHC)',
+      'Primary Health Centre (PHC)',
+      'Multispeciality Hospital',
+      'Medical College Hospital',
       'Maternity Hospital',
-      'Child Hospital',
-      'Diagnostic Centre',
-      'Pathology Laboratory',
-      'Imaging Centre',
-      'Physiotherapy Centre',
-      'Medical Centre',
-      'Day Care Centre',
-      'Ambulance Service',
-      'Blood Bank',
-      'Pharmacy / Medical Store',
+      "Children's Hospital",
+      'Super Speciality Hospital',
     ],
-    other: ['NGO / Trust', 'Association / Club', 'Government / Public Body', 'Other'],
+    other: ['NGO', 'Association', 'Government Body', 'Other'],
   };
 
   get subOrgTypes(): string[] {
     if (this.organizationType === 'education') return [];
-    return this.subTypesMap[this.organizationType] ?? ['General'];
+    return this.subTypesMap[this.organizationType] ?? ['General', 'Other'];
   }
 
   onOrgTypeChange(): void {
-    if (this.organizationType !== 'education') {
+    if (this.organizationType === 'education') {
+      this.onEducationSubTypeChange();
+    } else {
       this.subType = this.subOrgTypes[0] ?? 'General';
+      this.customSubType = '';
+    }
+  }
+
+  onEducationSubTypeChange(): void {
+    const match = this.educationSubTypes.find((e) => e.label === this.educationSubType);
+    this.institutionType = match?.institutionType ?? 'school';
+  }
+
+  onSubTypeChange(): void {
+    if (this.subType !== 'Other') {
+      this.customSubType = '';
     }
   }
 
@@ -309,6 +361,11 @@ export class SignupPage {
       return;
     }
 
+    if (this.organizationType === 'other' && !this.customSubType.trim()) {
+      this.errorMessage.set('Please enter your Sub-Organization Type.');
+      return;
+    }
+
     if (this.password !== this.confirmPassword) {
       this.errorMessage.set('Password and Confirm Password do not match.');
       return;
@@ -328,8 +385,8 @@ export class SignupPage {
         organizationName: this.organizationName,
         organizationType: this.organizationType,
         ...(this.organizationType === 'education'
-          ? { institutionType: this.institutionType, subType: this.institutionType.toUpperCase() }
-          : { subType: this.subType }),
+          ? { institutionType: this.institutionType, subType: this.educationSubType }
+          : { subType: this.organizationType === 'other' ? this.customSubType.trim() : this.subType }),
       });
 
       if (!result.success) {

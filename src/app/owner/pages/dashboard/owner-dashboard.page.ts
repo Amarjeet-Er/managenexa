@@ -6,6 +6,7 @@ import { RoleDashboardShellComponent } from '../../../auth/components/role-dashb
 import { AuthService } from '../../../auth/services/auth.service';
 import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
 import { HealthcareWorkspaceComponent } from '../../../healthcare/healthcare-workspace.component';
+import { OperationsWorkspaceComponent } from '../../../operations/operations-workspace.component';
 import { RetailWorkspaceComponent } from '../../../retail/retail-workspace.component';
 import { ToastService } from '../../../shared/services/toast.service';
 import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
@@ -13,7 +14,7 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
 @Component({
   selector: 'app-owner-dashboard-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, RoleDashboardShellComponent, EducationWorkspaceComponent, HealthcareWorkspaceComponent, RetailWorkspaceComponent],
+  imports: [CommonModule, RouterModule, RoleDashboardShellComponent, EducationWorkspaceComponent, HealthcareWorkspaceComponent, RetailWorkspaceComponent, OperationsWorkspaceComponent],
   template: `
     @if (authService.currentUser(); as user) {
       <app-role-dashboard-shell [sidebarLinks]="sidebarLinks" [hideDefaultOrgPanels]="true">
@@ -23,6 +24,8 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
           <app-education-workspace mode="admin" />
         } @else if (user.organizationType === 'business') {
           <app-retail-workspace />
+        } @else if (user.organizationType === 'factory' || user.organizationType === 'other' || user.organizationType === 'company') {
+          <app-operations-workspace />
         } @else {
         <div class="mn-sa-workspace">
           <!-- 4 Top-Accented KPI Cards -->
