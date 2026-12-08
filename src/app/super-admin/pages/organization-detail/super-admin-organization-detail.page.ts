@@ -187,6 +187,28 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                   <small class="is-green">{{ rs.salesCount }} invoices &bull; Net ₹{{ rs.netProfit | number:'1.0-0' }}</small>
                 </div>
               }
+              @if (rawDetail()?.operationsSummary; as os) {
+                <div class="mn-sa-kpi is-accent-blue" style="cursor: pointer;" (click)="activeTab.set('ops_shifts')">
+                  <span>Shifts &amp; Schedules</span>
+                  <strong>{{ os.shiftsCount }}</strong>
+                  <small class="is-blue">Active schedules</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-indigo" style="cursor: pointer;" (click)="activeTab.set('ops_production')">
+                  <span>Production Batches</span>
+                  <strong>{{ os.productionCount }}</strong>
+                  <small class="is-blue">Plant batches</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-amber" style="cursor: pointer;" (click)="activeTab.set('ops_tasks')">
+                  <span>Tasks &amp; Safety</span>
+                  <strong>{{ os.tasksCount }}</strong>
+                  <small class="is-orange">{{ os.openTasksCount }} pending</small>
+                </div>
+                <div class="mn-sa-kpi is-accent-emerald" style="cursor: pointer;" (click)="activeTab.set('ops_expenses')">
+                  <span>Operational Expenses</span>
+                  <strong>₹{{ os.expensesTotal | number:'1.0-0' }}</strong>
+                  <small class="is-green">{{ os.inventoryCount }} stock items &bull; {{ os.noticesCount }} notices</small>
+                </div>
+              }
             </div>
 
             <!-- A-to-Z Full Lists Tabs -->
@@ -212,6 +234,14 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                 <button type="button" [class]="activeTab() === 'ret_customers' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_customers')">Customers</button>
                 <button type="button" [class]="activeTab() === 'ret_sales' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_sales')">Sales</button>
                 <button type="button" [class]="activeTab() === 'ret_expenses' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ret_expenses')">Expenses</button>
+              }
+              @if (rawDetail()?.operationsData) {
+                <button type="button" [class]="activeTab() === 'ops_shifts' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ops_shifts')">Shifts</button>
+                <button type="button" [class]="activeTab() === 'ops_production' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ops_production')">Production</button>
+                <button type="button" [class]="activeTab() === 'ops_inventory' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ops_inventory')">Inventory</button>
+                <button type="button" [class]="activeTab() === 'ops_tasks' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ops_tasks')">Tasks</button>
+                <button type="button" [class]="activeTab() === 'ops_expenses' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ops_expenses')">Expenses</button>
+                <button type="button" [class]="activeTab() === 'ops_notices' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ops_notices')">Notices</button>
               }
               <button type="button" [class]="activeTab() === 'audit' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('audit')">Audit Logs ({{ rawDetail()?.auditLogs?.length || 0 }})</button>
             </div>
@@ -464,6 +494,96 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                     <tbody>
                       @for (e of rd.expenses; track e.id) { <tr><td><strong>{{ e.category }}</strong></td><td>₹{{ e.amount }}</td><td>{{ e.notes || '—' }}</td><td>{{ e.createdAt | date:'short' }}</td></tr> }
                       @empty { <tr><td colspan="4" class="mn-sa-empty">No expenses recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ops_shifts' && rawDetail()?.operationsData; as od) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Shifts &amp; Schedules ({{ od.shifts.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Code</th><th>Title</th><th>Supervisor / Owner</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                      @for (item of od.shifts; track item.id) { <tr><td><code>{{ item.code || '—' }}</code></td><td><strong>{{ item.title }}</strong></td><td>{{ item.ownerName || '—' }}</td><td><span class="mn-sa-status is-active">{{ item.status }}</span></td><td>{{ item.dueDate || (item.createdAt | date:'shortDate') }}</td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No shifts or schedules recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ops_production' && rawDetail()?.operationsData; as od) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Production Batches ({{ od.production.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Batch Code</th><th>Title</th><th>Qty</th><th>Supervisor</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (item of od.production; track item.id) { <tr><td><code>{{ item.code || '—' }}</code></td><td><strong>{{ item.title }}</strong></td><td>{{ item.quantity ?? 0 }} {{ item.unit || 'units' }}</td><td>{{ item.ownerName || '—' }}</td><td><span class="mn-sa-status is-active">{{ item.status }}</span></td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No production batches recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ops_inventory' && rawDetail()?.operationsData; as od) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Inventory &amp; Resources ({{ od.inventory.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>SKU / Code</th><th>Item</th><th>Quantity</th><th>Category</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (item of od.inventory; track item.id) { <tr><td><code>{{ item.code || '—' }}</code></td><td><strong>{{ item.title }}</strong></td><td>{{ item.quantity ?? 0 }} {{ item.unit || 'units' }}</td><td>{{ item.category || '—' }}</td><td><span class="mn-sa-status is-active">{{ item.status }}</span></td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No inventory items recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ops_tasks' && rawDetail()?.operationsData; as od) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Tasks &amp; Safety ({{ od.tasks.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Code</th><th>Task</th><th>Assignee</th><th>Due Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (item of od.tasks; track item.id) { <tr><td><code>{{ item.code || '—' }}</code></td><td><strong>{{ item.title }}</strong></td><td>{{ item.ownerName || '—' }}</td><td>{{ item.dueDate || '—' }}</td><td><span class="mn-sa-status is-active">{{ item.status }}</span></td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No tasks recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ops_expenses' && rawDetail()?.operationsData; as od) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Operational Expenses ({{ od.expenses.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Voucher</th><th>Description</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (item of od.expenses; track item.id) { <tr><td><code>{{ item.code || '—' }}</code></td><td><strong>{{ item.title }}</strong></td><td>{{ item.category || '—' }}</td><td>₹{{ item.amount ?? 0 }}</td><td><span class="mn-sa-status is-active">{{ item.status }}</span></td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No expenses recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'ops_notices' && rawDetail()?.operationsData; as od) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Notices &amp; Circulars ({{ od.notices.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Ref</th><th>Title</th><th>Audience / Dept</th><th>Notes</th><th>Date</th></tr></thead>
+                    <tbody>
+                      @for (item of od.notices; track item.id) { <tr><td><code>{{ item.code || '—' }}</code></td><td><strong>{{ item.title }}</strong></td><td>{{ item.category || 'All' }}</td><td>{{ item.notes || '—' }}</td><td>{{ item.createdAt | date:'shortDate' }}</td></tr> }
+                      @empty { <tr><td colspan="5" class="mn-sa-empty">No notices published.</td></tr> }
                     </tbody>
                   </table>
                 </div>

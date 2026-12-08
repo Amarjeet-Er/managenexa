@@ -154,4 +154,11 @@ export const API_ENDPOINTS = {
     cashSessionOpen: `${API_BASE_URL}/retail/cash-sessions/open`,
     cashSessionClose: (id: string) => `${API_BASE_URL}/retail/cash-sessions/${id}/close`,
   },
+  operations: {
+    overview: `${API_BASE_URL}/operations/overview`,
+    items: (type?: string) =>
+      type ? `${API_BASE_URL}/operations/items?type=${encodeURIComponent(type)}` : `${API_BASE_URL}/operations/items`,
+    createItem: `${API_BASE_URL}/operations/items`,
+    item: (id: string) => `${API_BASE_URL}/operations/items/${id}`,
+  },
 } as const;

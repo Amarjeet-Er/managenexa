@@ -52,6 +52,66 @@ export const EMPLOYEE_ROUTES: Routes = [
     loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
   },
   {
+    path: 'retail/pos',
+    data: { tab: 'pos' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/products',
+    data: { tab: 'products' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/suppliers',
+    data: { tab: 'suppliers' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/customers',
+    data: { tab: 'customers' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/sales',
+    data: { tab: 'sales' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'retail/finance',
+    data: { tab: 'finance' },
+    loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'ops/shifts',
+    data: { tab: 'shifts' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/production',
+    data: { tab: 'production' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/inventory',
+    data: { tab: 'inventory' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/tasks',
+    data: { tab: 'tasks' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/expenses',
+    data: { tab: 'expenses' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/notices',
+    data: { tab: 'notices' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full',

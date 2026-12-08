@@ -28,6 +28,17 @@ export const ADMIN_SIDEBAR_LINKS: Array<{ label: string; route: string; industri
   { label: 'Suppliers & PO', route: '/admin/retail/suppliers', industries: ['business'], group: 'Supply & Customers' },
   { label: 'Customers & Credit', route: '/admin/retail/customers', industries: ['business'], group: 'Supply & Customers' },
   { label: 'Expenses & Cash', route: '/admin/retail/finance', industries: ['business'], group: 'Finance & Ledger' },
+  { label: 'Shifts & Lines', route: '/admin/ops/shifts', industries: ['factory'], group: 'Plant & Production' },
+  { label: 'Production Batches', route: '/admin/ops/production', industries: ['factory'], group: 'Plant & Production' },
+  { label: 'Raw Material & Stock', route: '/admin/ops/inventory', industries: ['factory'], group: 'Plant & Production' },
+  { label: 'Worker Tasks & Safety', route: '/admin/ops/tasks', industries: ['factory'], group: 'Workforce & Ledger' },
+  { label: 'Plant Expenses', route: '/admin/ops/expenses', industries: ['factory'], group: 'Workforce & Ledger' },
+  { label: 'Notices & Circulars', route: '/admin/ops/notices', industries: ['factory'], group: 'Workforce & Ledger' },
+  { label: 'Tasks & Work Items', route: '/admin/ops/tasks', industries: ['other', 'company'], group: 'Operations' },
+  { label: 'Schedules & Events', route: '/admin/ops/shifts', industries: ['other', 'company'], group: 'Operations' },
+  { label: 'Resources & Stock', route: '/admin/ops/inventory', industries: ['other', 'company'], group: 'Operations' },
+  { label: 'Expenses & Budget', route: '/admin/ops/expenses', industries: ['other', 'company'], group: 'Finance & Notices' },
+  { label: 'Notices & Circulars', route: '/admin/ops/notices', industries: ['other', 'company'], group: 'Finance & Notices' },
 ];
 
 export const ADMIN_ROUTES: Routes = [
@@ -175,6 +186,36 @@ export const ADMIN_ROUTES: Routes = [
     path: 'retail/finance',
     data: { tab: 'finance' },
     loadComponent: () => import('../retail/retail-module.page').then((m) => m.RetailModulePage),
+  },
+  {
+    path: 'ops/shifts',
+    data: { tab: 'shifts' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/production',
+    data: { tab: 'production' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/inventory',
+    data: { tab: 'inventory' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/tasks',
+    data: { tab: 'tasks' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/expenses',
+    data: { tab: 'expenses' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
+  },
+  {
+    path: 'ops/notices',
+    data: { tab: 'notices' },
+    loadComponent: () => import('../operations/operations-module.page').then((m) => m.OperationsModulePage),
   },
   {
     path: '',
