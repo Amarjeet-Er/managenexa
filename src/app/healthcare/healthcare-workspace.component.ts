@@ -1540,7 +1540,7 @@ export class HealthcareWorkspaceComponent implements OnInit {
   }
 
   canDischarge(): boolean {
-    return ['OWNER', 'ADMIN', 'DOCTOR'].includes(this.roleKey());
+    return ['ADMIN', 'DOCTOR'].includes(this.roleKey());
   }
 
   canManagePharmacy(): boolean {
@@ -1552,7 +1552,7 @@ export class HealthcareWorkspaceComponent implements OnInit {
   }
 
   canUpdateLabResult(): boolean {
-    return ['OWNER', 'ADMIN', 'DOCTOR', 'LAB_TECHNICIAN'].includes(this.roleKey());
+    return ['ADMIN', 'DOCTOR', 'LAB_TECHNICIAN'].includes(this.roleKey());
   }
 
   canCreateBill(): boolean {

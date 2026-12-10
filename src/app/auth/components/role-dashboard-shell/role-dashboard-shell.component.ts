@@ -1,9 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 
+import { API_ENDPOINTS } from '../../../core/api-endpoints';
 import { AuthUser, OrgDashboardConfig } from '../../models/auth.model';
 import { AuthService } from '../../services/auth.service';
+
+interface ShellNotification {
+  id: string;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
 
 @Component({
   selector: 'app-role-dashboard-shell',
@@ -212,32 +222,46 @@ import { AuthService } from '../../services/auth.service';
                 <button
                   type="button"
                   class="mn-app-icon-btn"
-                  (click)="notificationsOpen = !notificationsOpen; profileOpen = false"
+                  (click)="toggleNotifications()"
                   aria-label="Notifications"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                   </svg>
-                  <span class="mn-app-bell-dot"></span>
+                  @if (unreadNotificationCount > 0) {
+                    <span class="mn-app-bell-dot"></span>
+                  }
                 </button>
 
                 @if (notificationsOpen) {
                   <div class="mn-app-dropdown" role="menu">
                     <div class="mn-app-dropdown-head">
                       <strong>Notifications</strong>
-                      <span>{{ u.role === 'super-admin' ? 'Platform' : orgConfig.label }}</span>
+                      <span>{{ unreadNotificationCount > 0 ? unreadNotificationCount + ' unread' : (u.role === 'super-admin' ? 'Platform' : orgConfig.label) }}</span>
                     </div>
-                    @for (act of orgConfig.activities; track act.title) {
-                      <div class="mn-app-notif-item">
-                        <p>{{ act.title }}</p>
-                        <span>{{ act.actor }} &bull; {{ act.time }}</span>
+                    @for (n of liveNotifications; track n.id) {
+                      <div
+                        class="mn-app-notif-item"
+                        [style.opacity]="n.isRead ? '0.68' : '1'"
+                        style="cursor: pointer;"
+                        (click)="markNotificationRead(n)"
+                      >
+                        <p><strong>{{ n.title }}</strong> &mdash; {{ n.message }}</p>
+                        <span>{{ n.createdAt | date:'short' }}{{ n.isRead ? ' • Read' : ' • New' }}</span>
                       </div>
                     } @empty {
-                      <div class="mn-app-notif-item">
-                        <p>No new notifications</p>
-                        <span>You are all caught up</span>
-                      </div>
+                      @for (act of orgConfig.activities; track act.title) {
+                        <div class="mn-app-notif-item">
+                          <p>{{ act.title }}</p>
+                          <span>{{ act.actor }} &bull; {{ act.time }}</span>
+                        </div>
+                      } @empty {
+                        <div class="mn-app-notif-item">
+                          <p>No new notifications</p>
+                          <span>You are all caught up</span>
+                        </div>
+                      }
                     }
                   </div>
                 }
@@ -416,16 +440,54 @@ export class RoleDashboardShellComponent implements OnInit {
   notificationsOpen = false;
   profileOpen = false;
   isDark = false;
+  liveNotifications: ShellNotification[] = [];
   readonly currentYear = new Date().getFullYear();
   private openGroup: string | null = null;
 
   constructor(
     readonly authService: AuthService,
     private readonly router: Router,
+    private readonly http: HttpClient,
+    private readonly cdr: ChangeDetectorRef,
   ) {
     if (typeof document !== 'undefined') {
       this.isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     }
+  }
+
+  get unreadNotificationCount(): number {
+    return this.liveNotifications.filter((n) => !n.isRead).length;
+  }
+
+  toggleNotifications(): void {
+    this.notificationsOpen = !this.notificationsOpen;
+    this.profileOpen = false;
+    if (this.notificationsOpen) {
+      this.loadNotifications();
+    }
+  }
+
+  loadNotifications(): void {
+    if (!this.authService.getAccessToken()) return;
+    this.http.get<ShellNotification[]>(API_ENDPOINTS.notifications).subscribe({
+      next: (rows) => {
+        this.liveNotifications = rows || [];
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        /* ignore background fetch errors */
+      },
+    });
+  }
+
+  markNotificationRead(item: ShellNotification): void {
+    if (item.isRead) return;
+    item.isRead = true;
+    this.http.patch(`${API_ENDPOINTS.notifications}/${item.id}/read`, {}).subscribe({
+      error: () => {
+        /* ignore */
+      },
+    });
   }
 
   private readonly customNavGroupMap: Record<string, string> = {
@@ -461,6 +523,7 @@ export class RoleDashboardShellComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.loadNotifications();
     const items = this.navItems;
     if (items.length && !items.includes(this.activeNav)) {
       this.activeNav = items[0];
