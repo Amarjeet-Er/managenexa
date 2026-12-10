@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../auth/services/auth.service';
 import { API_ENDPOINTS } from '../core/api-endpoints';
+import { ToastService } from '../shared/services/toast.service';
 
 export type OperationsTab = 'overview' | 'shifts' | 'production' | 'inventory' | 'tasks' | 'expenses' | 'notices';
 
@@ -15,16 +16,6 @@ export type OperationsTab = 'overview' | 'shifts' | 'production' | 'inventory' |
   imports: [CommonModule, FormsModule],
   template: `
     <div class="mn-sa-workspace">
-      @if (errorMsg) {
-        <div class="mn-sa-toast is-danger">{{ errorMsg }}</div>
-      }
-      @if (successMsg) {
-        <div class="mn-sa-toast is-success">{{ successMsg }}</div>
-      }
-      @if (loading) {
-        <div style="padding: 6px 12px; font-size: 13px; color: #64748b;">Loading workspace data...</div>
-      }
-
       <!-- OVERVIEW: Clean KPI Cards only -->
       @if (activeTab === 'overview') {
         <div class="mn-sa-kpi-grid">
@@ -73,7 +64,12 @@ export type OperationsTab = 'overview' | 'shifts' | 'production' | 'inventory' |
         <div class="mn-sa-card">
           <div class="mn-sa-card-head">
             <div>
-              <h3>{{ sectionTitle() }} ({{ filteredItems().length }})</h3>
+              <h3 style="display:flex;align-items:center;gap:8px;">
+                {{ sectionTitle() }} ({{ filteredItems().length }})
+                @if (loading) {
+                  <span class="mn-op-spinner" aria-label="Loading"></span>
+                }
+              </h3>
               <p>{{ sectionSubtitle() }}</p>
             </div>
             <div class="mn-sa-filter-row" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -241,6 +237,8 @@ export type OperationsTab = 'overview' | 'shifts' | 'production' | 'inventory' |
     .mn-sa-toast { padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
     .mn-sa-toast.is-danger { background: rgba(239,68,68,.12); color: #ef4444; border: 1px solid rgba(239,68,68,.3); }
     .mn-sa-toast.is-success { background: rgba(16,185,129,.12); color: #10b981; border: 1px solid rgba(16,185,129,.3); }
+    .mn-op-spinner { width: 16px; height: 16px; border: 2px solid rgba(37,99,235,.25); border-top-color: #2563eb; border-radius: 50%; display: inline-block; animation: mnSpin .7s linear infinite; }
+    @keyframes mnSpin { to { transform: rotate(360deg); } }
     .mn-hw-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; padding: 16px; border-radius: 12px; background: var(--mn-surface-muted, #f8fafc); border: var(--mn-border, 1px solid #e2e8f0); }
     .mn-hw-field { display: flex; flex-direction: column; gap: 5px; }
     .mn-hw-field label { font-size: 11.5px; font-weight: 700; color: var(--mn-text-muted, #475569); }
@@ -256,6 +254,7 @@ export class OperationsWorkspaceComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toast = inject(ToastService);
   readonly auth = inject(AuthService);
   private hasInitialized = false;
 
@@ -398,7 +397,7 @@ export class OperationsWorkspaceComponent implements OnInit {
             this.overview = d;
           },
           error: (err) => {
-            this.errorMsg = err?.error?.message || 'Failed to load overview.';
+            this.toast.error(err?.error?.message || 'Failed to load overview.');
           },
         });
       return;
@@ -413,7 +412,7 @@ export class OperationsWorkspaceComponent implements OnInit {
           this.items = rows || [];
         },
         error: (err) => {
-          this.errorMsg = err?.error?.message || 'Failed to load items.';
+          this.toast.error(err?.error?.message || 'Failed to load items.');
         },
       });
   }
@@ -488,14 +487,14 @@ export class OperationsWorkspaceComponent implements OnInit {
       )
       .subscribe({
         next: () => {
+          const wasEdit = !!this.editingId;
           this.closeModal();
-          this.successMsg = this.editingId ? 'Updated successfully.' : 'Saved successfully.';
+          this.toast.success(wasEdit ? 'Updated successfully.' : 'Saved successfully.');
           this.loadTabData(this.activeTab);
         },
         error: (err) => {
           const msg = err?.error?.message;
-          this.errorMsg = Array.isArray(msg) ? msg.join(' • ') : (msg || 'Failed to save.');
-          this.cdr.markForCheck();
+          this.toast.error(Array.isArray(msg) ? msg.join(' • ') : (msg || 'Failed to save.'));
         },
       });
   }
@@ -503,10 +502,10 @@ export class OperationsWorkspaceComponent implements OnInit {
   markCompleted(item: any): void {
     this.http.patch(API_ENDPOINTS.operations.item(item.id), { status: 'COMPLETED' }).subscribe({
       next: () => {
-        this.successMsg = 'Marked as completed.';
+        this.toast.success('Marked as completed.');
         this.loadTabData(this.activeTab);
       },
-      error: (err) => (this.errorMsg = err?.error?.message || 'Update failed.'),
+      error: (err) => this.toast.error(err?.error?.message || 'Update failed.'),
     });
   }
 
@@ -514,10 +513,10 @@ export class OperationsWorkspaceComponent implements OnInit {
     if (!window.confirm(`Delete "${item.title}"?`)) return;
     this.http.delete(API_ENDPOINTS.operations.item(item.id)).subscribe({
       next: () => {
-        this.successMsg = 'Deleted successfully.';
+        this.toast.success('Deleted successfully.');
         this.loadTabData(this.activeTab);
       },
-      error: (err) => (this.errorMsg = err?.error?.message || 'Delete failed.'),
+      error: (err) => this.toast.error(err?.error?.message || 'Delete failed.'),
     });
   }
 }
