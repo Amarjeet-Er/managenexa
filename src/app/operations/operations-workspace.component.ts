@@ -461,8 +461,7 @@ export class OperationsWorkspaceComponent implements OnInit {
 
     this.saving = true;
     this.errorMsg = '';
-    const payload = {
-      type,
+    const basePayload = {
       title: this.form.title.trim(),
       category: this.form.category?.trim() || undefined,
       quantity: Number(this.form.quantity || 0),
@@ -475,8 +474,8 @@ export class OperationsWorkspaceComponent implements OnInit {
     };
 
     const req$ = this.editingId
-      ? this.http.patch(API_ENDPOINTS.operations.item(this.editingId), payload)
-      : this.http.post(API_ENDPOINTS.operations.createItem, payload);
+      ? this.http.patch(API_ENDPOINTS.operations.item(this.editingId), basePayload)
+      : this.http.post(API_ENDPOINTS.operations.createItem, { type, ...basePayload });
 
     req$
       .pipe(
