@@ -74,14 +74,14 @@ interface SignalPayload {
         <div class="mz-lc-head-left">
           <span class="mz-lc-live-pill">
             <span class="mz-lc-dot"></span>
-            LIVE CLASS
+            {{ isHospitalMode() ? 'LIVE MEETING' : 'LIVE CLASS' }}
           </span>
           <div class="mz-lc-title-wrap">
             <h2>{{ room.title }}</h2>
             <span>
               {{ room.subject }}
               @if (room.academicUnit?.name) { &bull; {{ room.academicUnit.name }} }
-              &bull; Host: {{ room.teacher?.fullName || 'Teacher' }}
+              &bull; Host: {{ room.teacher?.fullName || (isHospitalMode() ? 'Host' : 'Teacher') }}
             </span>
           </div>
         </div>
@@ -99,10 +99,10 @@ interface SignalPayload {
             </span>
           }
           <span class="mz-lc-count-pill">
-            {{ participants().length }} Active ({{ studentParticipants().length }} Student{{ studentParticipants().length === 1 ? '' : 's' }})
+            {{ participants().length }} Active ({{ studentParticipants().length }} {{ isHospitalMode() ? 'Staff' : ('Student' + (studentParticipants().length === 1 ? '' : 's')) }})
           </span>
           @if (room.isHost) {
-            <button type="button" class="mz-lc-btn-end" (click)="endClassForAll()">End Class</button>
+            <button type="button" class="mz-lc-btn-end" (click)="endClassForAll()">{{ isHospitalMode() ? 'End Meeting' : 'End Class' }}</button>
           }
           <button type="button" class="mz-lc-btn-leave" (click)="leaveClass()">Leave</button>
         </div>
@@ -240,7 +240,11 @@ interface SignalPayload {
             </div>
           } @else {
             <div class="mz-lc-waiting-strip">
-              No students have joined yet. Students enrolled in this class can click <strong>Join Class</strong> from their dashboard.
+              @if (isHospitalMode()) {
+                Waiting for invited staff to join. Invited employees can click <strong>Join Live Camera</strong> from their Meetings list.
+              } @else {
+                No students have joined yet. Students enrolled in this class can click <strong>Join Class</strong> from their dashboard.
+              }
             </div>
           }
         </main>
@@ -264,7 +268,7 @@ interface SignalPayload {
                     <div class="mz-lc-chat-meta">
                       <strong>{{ msg.fullName }}{{ msg.userId === room.myUserId ? ' (You)' : '' }}</strong>
                       <span class="mz-lc-mini-role" [class.is-host]="msg.isHost">
-                        {{ msg.isHost ? 'Teacher' : 'Student' }}
+                        {{ isHospitalMode() ? (msg.isHost ? 'Host' : 'Staff') : (msg.isHost ? 'Teacher' : 'Student') }}
                       </span>
                       <span class="mz-lc-chat-time">{{ formatChatTime(msg.createdAt) }}</span>
                     </div>
@@ -293,7 +297,7 @@ interface SignalPayload {
                       <span class="mz-lc-person-avatar" [class.is-host]="p.isHost">{{ getInitials(p.fullName) }}</span>
                       <div>
                         <strong>{{ p.fullName }} {{ p.userId === room.myUserId ? '(You)' : '' }}</strong>
-                        <small>{{ p.isHost ? 'Host • Teacher' : 'Student' }}</small>
+                        <small>{{ isHospitalMode() ? (p.isHost ? 'Host • ' + p.role : p.role) : (p.isHost ? 'Host • Teacher' : 'Student') }}</small>
                       </div>
                     </div>
                     <div class="mz-lc-person-flags">
@@ -550,6 +554,7 @@ interface SignalPayload {
 })
 export class LiveClassroomModalComponent implements OnInit, OnDestroy {
   @Input({ required: true }) room!: LiveRoomJoinInfo;
+  @Input() apiBasePrefix = '/education/live-classes';
   @Output() closed = new EventEmitter<{ ended?: boolean }>();
 
   readonly participants = signal<LiveParticipant[]>([]);
@@ -599,11 +604,14 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     if (this.room.endsAt) {
       this.endsAtMs = this.room.endsAt;
     }
+    const localRole = this.isHospitalMode()
+      ? (this.authService.currentUser()?.roleLabel || this.authService.currentUser()?.role || 'Staff')
+      : (this.room.isHost ? 'TEACHER' : 'STUDENT');
     this.participants.set([
       {
         userId: this.room.myUserId,
-        fullName: this.room.myName || (this.room.isHost ? 'Teacher' : 'Student'),
-        role: this.room.isHost ? 'TEACHER' : 'STUDENT',
+        fullName: this.room.myName || localRole,
+        role: localRole,
         isHost: this.room.isHost,
         micEnabled: this.room.isHost,
         camEnabled: this.room.isHost,
@@ -633,18 +641,25 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     this.localStream?.getTracks().forEach((t) => t.stop());
     this.screenStream?.getTracks().forEach((t) => t.stop());
     void firstValueFrom(
-      this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/leave`, {}),
+      this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/leave`, {}),
     ).catch(() => undefined);
+  }
+
+  isHospitalMode(): boolean {
+    return this.apiBasePrefix !== '/education/live-classes';
   }
 
   hostParticipant(): LiveParticipant | undefined {
     return this.participants().find(
-      (p) => p.isHost || p.userId === this.room.hostUserId || p.role === 'TEACHER',
+      (p) => p.isHost || p.userId === this.room.hostUserId || (!this.isHospitalMode() && p.role === 'TEACHER'),
     );
   }
 
   studentParticipants(): LiveParticipant[] {
     const host = this.hostParticipant();
+    if (this.isHospitalMode()) {
+      return this.participants().filter((p) => p.userId !== host?.userId);
+    }
     return this.participants().filter((p) => p.userId !== host?.userId && !p.isHost && p.role !== 'TEACHER');
   }
 
@@ -690,7 +705,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
         if (this.room.isHost) {
           void this.stopAndUploadRecording().finally(() => {
             void firstValueFrom(
-              this.http.patch(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/status`, { status: 'ENDED' }),
+              this.http.patch(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/status`, { status: 'ENDED' }),
             ).catch(() => undefined);
           });
         }
@@ -709,7 +724,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     const token = this.authService.getAccessToken();
 
     try {
-      const response = await fetch(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/stream`, {
+      const response = await fetch(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/stream`, {
         method: 'GET',
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -850,7 +865,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
       ctx.drawImage(this.relayVideoEl, 0, 0, 320, 180);
       const frame = this.relayCanvas.toDataURL('image/jpeg', 0.45);
       void firstValueFrom(
-        this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/frame`, { frame }),
+        this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/frame`, { frame }),
       ).catch(() => undefined);
     }, 450);
   }
@@ -886,7 +901,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
   private async pushStateUpdate(): Promise<void> {
     try {
       await firstValueFrom(
-        this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/sync`, {
+        this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/sync`, {
           micEnabled: this.micEnabled(),
           camEnabled: this.camEnabled(),
           handRaised: this.handRaised(),
@@ -991,7 +1006,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
           await firstValueFrom(
-            this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/signal`, {
+            this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/signal`, {
               toUserId: peerId,
               type: 'offer',
               payload: { sdp: offer.sdp, type: offer.type },
@@ -1010,7 +1025,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     this.chatText = '';
     try {
       await firstValueFrom(
-        this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/chat`, { message }),
+        this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/chat`, { message }),
       );
     } catch {
       this.toast.error('Failed to send message.');
@@ -1080,7 +1095,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
 
     const token = this.authService.getAccessToken();
     try {
-      const resp = await fetch(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/recording`, {
+      const resp = await fetch(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/recording`, {
         method: 'POST',
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -1109,7 +1124,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     try {
       await this.stopAndUploadRecording();
       await firstValueFrom(
-        this.http.patch(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/status`, { status: 'ENDED' }),
+        this.http.patch(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/status`, { status: 'ENDED' }),
       );
       this.toast.success('Live class ended.');
       this.closed.emit({ ended: true });
@@ -1156,7 +1171,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     pc.onicecandidate = (event) => {
       if (event.candidate) {
         void firstValueFrom(
-          this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/signal`, {
+          this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/signal`, {
             toUserId: peerUserId,
             type: 'ice',
             payload: event.candidate.toJSON() as Record<string, unknown>,
@@ -1179,7 +1194,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     await firstValueFrom(
-      this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/signal`, {
+      this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/signal`, {
         toUserId: peerUserId,
         type: 'offer',
         payload: { sdp: offer.sdp, type: offer.type },
@@ -1208,7 +1223,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       await firstValueFrom(
-        this.http.post(`${API_BASE_URL}/education/live-classes/${this.room.roomId}/room/signal`, {
+        this.http.post(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/room/signal`, {
           toUserId: sig.fromUserId,
           type: 'answer',
           payload: { sdp: answer.sdp, type: answer.type },

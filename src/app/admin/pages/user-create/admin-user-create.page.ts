@@ -54,17 +54,10 @@ const ADMIN_CREATABLE_ROLES: Record<OrganizationType, MemberRoleOption[]> = {
   hospital: [
     { label: 'Doctor', roleKey: 'DOCTOR' },
     { label: 'Nurse', roleKey: 'NURSE' },
-    { label: 'Compounder', roleKey: 'COMPOUNDER' },
     { label: 'Receptionist', roleKey: 'RECEPTIONIST' },
     { label: 'Pharmacist', roleKey: 'PHARMACIST' },
     { label: 'Lab Technician', roleKey: 'LAB_TECHNICIAN' },
-    { label: 'Radiologist', roleKey: 'RADIOLOGIST' },
     { label: 'Accountant', roleKey: 'ACCOUNTANT' },
-    { label: 'Cashier', roleKey: 'CASHIER' },
-    { label: 'HR Manager', roleKey: 'HR_MANAGER' },
-    { label: 'Hospital Manager', roleKey: 'MANAGER' },
-    { label: 'Staff / Employee', roleKey: 'STAFF' },
-    { label: 'Patient', roleKey: 'PATIENT' },
   ],
   other: [
     { label: 'Manager', roleKey: 'MANAGER' },
@@ -213,7 +206,7 @@ export class AdminUserCreatePage implements OnInit {
   get pageTitle(): string {
     const t = this.authService.getOrganizationType();
     if (t === 'education') return 'Add Teacher / Student / Staff';
-    if (t === 'hospital') return 'Add Doctor / Patient / Staff';
+    if (t === 'hospital') return 'Add Doctor / Nurse / Staff';
     if (t === 'factory') return 'Add Supervisor / Worker / Staff';
     return 'Add Employee / Manager / Staff';
   }

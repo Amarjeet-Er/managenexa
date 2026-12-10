@@ -6,6 +6,7 @@ import { AuthUser } from '../../../auth/models/auth.model';
 import { AuthService } from '../../../auth/services/auth.service';
 import { EducationWorkspaceComponent } from '../../../education/education-workspace.component';
 import { getHospitalSidebarLinks } from '../../../healthcare/hospital-sidebar.util';
+import { HospitalStaffWorkspaceComponent } from '../../../healthcare/hospital-staff-workspace.component';
 import { getOperationsSidebarLinks } from '../../../operations/operations-sidebar.util';
 import { OperationsWorkspaceComponent } from '../../../operations/operations-workspace.component';
 import { getRetailSidebarLinks } from '../../../retail/retail-sidebar.util';
@@ -21,6 +22,7 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
     EducationWorkspaceComponent,
     RetailWorkspaceComponent,
     OperationsWorkspaceComponent,
+    HospitalStaffWorkspaceComponent,
     IndustryRoleWorkspaceComponent,
   ],
   template: `
@@ -32,7 +34,11 @@ import { IndustryRoleWorkspaceComponent } from '../../../shared/components/indus
         [activeNav]="activeSection() || getNavItems(user)[0]"
         (activeNavChange)="activeSection.set($event)"
       >
-        @if (user.organizationType === 'education') {
+        @if (user.organizationType === 'hospital' && isReceptionist(user)) {
+          <app-hospital-staff-workspace mode="receptionist" />
+        } @else if (user.organizationType === 'hospital' && isAccountant(user)) {
+          <app-hospital-staff-workspace mode="accountant" />
+        } @else if (user.organizationType === 'education') {
           <app-education-workspace
             [mode]="isAccountant(user) ? 'accountant' : 'staff'"
             [navSection]="activeSection() || getNavItems(user)[0]"
@@ -63,6 +69,10 @@ export class StaffDashboardPage {
 
   isAccountant(user: AuthUser): boolean {
     return user.roleLabel.toLowerCase().includes('accountant');
+  }
+
+  isReceptionist(user: AuthUser): boolean {
+    return user.roleLabel.toLowerCase().includes('receptionist');
   }
 
   hospitalLinks(user: AuthUser) {
