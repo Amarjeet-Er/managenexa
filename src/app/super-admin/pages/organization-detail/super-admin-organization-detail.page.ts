@@ -218,8 +218,10 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
               @if (rawDetail()?.hospitalData) {
                 <button type="button" [class]="activeTab() === 'patients' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('patients')">Patients</button>
                 <button type="button" [class]="activeTab() === 'appointments' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('appointments')">Appointments</button>
+                <button type="button" [class]="activeTab() === 'clinical' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('clinical')">Clinical</button>
                 <button type="button" [class]="activeTab() === 'bills' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('bills')">Bills &amp; Payments</button>
                 <button type="button" [class]="activeTab() === 'ipd' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('ipd')">IPD &amp; Beds</button>
+                <button type="button" [class]="activeTab() === 'surgeries' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('surgeries')">Surgeries (OT)</button>
                 <button type="button" [class]="activeTab() === 'labs' ? 'mn-sa-save-btn' : 'mn-sa-btn-view'" (click)="activeTab.set('labs')">Labs &amp; Pharmacy</button>
               }
               @if (rawDetail()?.educationData) {
@@ -347,6 +349,38 @@ import { SUPER_ADMIN_SIDEBAR_LINKS } from '../../super-admin.routes';
                       @for (adm of hd.admissions; track adm.id) {
                         <tr><td><code>{{ adm.admissionNumber }}</code></td><td>{{ adm.patient?.fullName }}</td><td>{{ adm.bed ? (adm.bed.wardName + ' / ' + adm.bed.bedNumber) : '-' }}</td><td>{{ adm.attendingDoctor }}</td><td><span class="mn-sa-status is-active">{{ adm.status }}</span></td></tr>
                       } @empty { <tr><td colspan="5" class="mn-sa-empty">No admissions recorded.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'clinical' && rawDetail()?.hospitalData; as hd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Clinical Records ({{ hd.clinicalRecords.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Encounter</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>Date</th></tr></thead>
+                    <tbody>
+                      @for (c of hd.clinicalRecords; track c.id) {
+                        <tr><td><code>{{ c.encounterType || 'OPD' }}</code></td><td>{{ c.patient?.fullName || '—' }}</td><td>{{ c.doctorName || '—' }}</td><td>{{ c.diagnosis || c.chiefComplaint || '—' }}</td><td>{{ c.createdAt | date:'short' }}</td></tr>
+                      } @empty { <tr><td colspan="5" class="mn-sa-empty">No clinical records found.</td></tr> }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'surgeries' && rawDetail()?.hospitalData; as hd) {
+              <div class="mn-sa-card">
+                <div class="mn-sa-card-head"><div><h3>Operation Theatre &amp; Surgeries ({{ hd.surgeries.length }})</h3></div></div>
+                <div class="mn-sa-table-wrap">
+                  <table class="mn-sa-table">
+                    <thead><tr><th>Procedure</th><th>Patient</th><th>Surgeon</th><th>OT Room</th><th>Status</th></tr></thead>
+                    <tbody>
+                      @for (s of hd.surgeries; track s.id) {
+                        <tr><td><strong>{{ s.procedureName }}</strong></td><td>{{ s.patient?.fullName || '—' }}</td><td>{{ s.surgeonName || '—' }}</td><td>{{ s.otRoom || '—' }}</td><td><span class="mn-sa-status is-active">{{ s.status }}</span></td></tr>
+                      } @empty { <tr><td colspan="5" class="mn-sa-empty">No surgeries scheduled.</td></tr> }
                     </tbody>
                   </table>
                 </div>
