@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { API_ENDPOINTS } from '../core/api-endpoints';
 import { AuthService } from '../auth/services/auth.service';
+import { HospitalMeetingsComponent } from './hospital-meetings.component';
 
 export type HealthcareTab =
   | 'overview'
@@ -17,12 +18,14 @@ export type HealthcareTab =
   | 'pharmacy'
   | 'diagnostics'
   | 'billing'
+  | 'payroll'
+  | 'meetings'
   | 'support';
 
 @Component({
   selector: 'app-healthcare-workspace',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HospitalMeetingsComponent],
   template: `
     <div class="mn-sa-workspace">
       @if (errorMsg) {
@@ -134,6 +137,50 @@ export type HealthcareTab =
             </div>
           }
         </div>
+
+        @if (!isPatientRole()) {
+          <div class="mn-sa-card" style="margin-top: 16px;">
+            <div class="mn-sa-card-head">
+              <div>
+                <h3>Staff Leave &amp; Schedule Requests ({{ leaveRequests.length }})</h3>
+                <p>Leave and duty schedule change requests submitted by Doctors and Nurses.</p>
+              </div>
+              <button type="button" class="mn-sa-btn-view" (click)="loadTabData('overview')">Refresh</button>
+            </div>
+            <div class="mn-sa-table-wrap">
+              <table class="mn-sa-table">
+                <thead><tr><th>Staff Name</th><th>Role</th><th>Request Type</th><th>Dates</th><th>Reason</th><th>Status</th>@if (!isOwnerRole()) { <th>Actions</th> }</tr></thead>
+                <tbody>
+                  @for (lr of leaveRequests; track lr.id) {
+                    <tr>
+                      <td><strong>{{ lr.staffName }}</strong><small>{{ lr.staffEmail }}</small></td>
+                      <td><span class="mn-sa-cat-badge">{{ lr.staffRole }}</span></td>
+                      <td>{{ lr.requestType }}</td>
+                      <td>{{ lr.dates }}</td>
+                      <td>{{ lr.reason }}</td>
+                      <td><span class="mn-sa-status" [class.is-active]="lr.status === 'Approved'" [class.is-suspended]="lr.status === 'Rejected'">{{ lr.status }}</span></td>
+                      @if (!isOwnerRole()) {
+                        <td>
+                          @if (lr.status === 'Pending') {
+                            <button type="button" class="mn-sa-btn-view" (click)="updateLeaveRequest(lr, 'Approved')">Approve</button>
+                            <button type="button" class="mn-sa-btn-suspend" (click)="updateLeaveRequest(lr, 'Rejected')">Reject</button>
+                          }
+                        </td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="7" class="mn-hw-empty">No staff leave or schedule requests submitted yet.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <app-hospital-meetings [canManage]="true" />
+        }
+      }
+
+      @if (activeTab === 'meetings') {
+        <app-hospital-meetings [canManage]="true" />
       }
 
       <!-- PATIENTS -->
@@ -308,6 +355,122 @@ export type HealthcareTab =
               </tbody>
             </table>
           </div>
+
+          <h4 style="margin: 22px 0 10px;">Staff Leave &amp; Schedule Requests ({{ leaveRequests.length }})</h4>
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead><tr><th>Staff Name</th><th>Role</th><th>Request Type</th><th>Dates</th><th>Reason</th><th>Status</th>@if (!isOwnerRole()) { <th>Actions</th> }</tr></thead>
+              <tbody>
+                @for (lr of leaveRequests; track lr.id) {
+                  <tr>
+                    <td><strong>{{ lr.staffName }}</strong><small>{{ lr.staffEmail }}</small></td>
+                    <td><span class="mn-sa-cat-badge">{{ lr.staffRole }}</span></td>
+                    <td>{{ lr.requestType }}</td>
+                    <td>{{ lr.dates }}</td>
+                    <td>{{ lr.reason }}</td>
+                    <td><span class="mn-sa-status is-active">{{ lr.status }}</span></td>
+                    @if (!isOwnerRole()) {
+                      <td style="white-space:nowrap;">
+                        @if (lr.status === 'Pending') {
+                          <button type="button" class="mn-sa-btn-view" (click)="updateLeaveRequest(lr, 'Approved')">Approve</button>
+                          <button type="button" class="mn-sa-btn-suspend" (click)="updateLeaveRequest(lr, 'Rejected')">Reject</button>
+                        }
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr><td colspan="7" class="mn-hw-empty">No staff leave or schedule requests submitted yet.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'payroll') {
+        <div class="mn-sa-card">
+          <div class="mn-sa-card-head">
+            <div>
+              <h3>Employee Payroll Approvals ({{ (payrollData?.payrolls || []).length }})</h3>
+              <p>Hospital Admin final approval authority for salary runs, bonuses, adjustments, and payroll rules.</p>
+            </div>
+            <div class="mn-sa-controls">
+              <button type="button" class="mn-sa-btn-view" (click)="loadTabData('payroll')">Refresh</button>
+            </div>
+          </div>
+
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead>
+                <tr><th>Payroll #</th><th>Employee</th><th>Month</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Admin Actions</th></tr>
+              </thead>
+              <tbody>
+                @for (p of payrollData?.payrolls || []; track p.id) {
+                  <tr>
+                    <td><code>{{ p.payrollNo }}</code></td>
+                    <td><strong>{{ p.employeeName }}</strong><div style="font-size:11.5px;color:#64748b;">{{ p.roleName }} &bull; {{ p.department }}</div></td>
+                    <td>{{ p.month }}</td>
+                    <td>₹{{ p.grossSalary }}</td>
+                    <td>₹{{ p.deductionsTotal }}</td>
+                    <td><strong>₹{{ p.netSalary }}</strong></td>
+                    <td>
+                      <span class="mn-sa-cat-badge">{{ p.status }}</span>
+                      @if (p.rejectionReason) { <div style="font-size:11px;color:#dc2626;">{{ p.rejectionReason }}</div> }
+                    </td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                      @if (!isOwnerRole() && p.status === 'Pending Approval') {
+                        <button type="button" class="mn-sa-btn-view" (click)="decidePayroll(p, 'Approved')">Approve</button>
+                        <button type="button" class="mn-sa-btn-suspend" (click)="decidePayroll(p, 'Rejected')">Reject</button>
+                      }
+                      @if (!isOwnerRole() && (p.status === 'Approved' || p.status === 'Payment Pending')) {
+                        <button type="button" class="mn-sa-btn-view" (click)="adjustPayroll(p)">Adjust</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="8" class="mn-hw-empty">No payroll submissions waiting for approval.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h4 style="margin: 22px 0 10px;">Pending Bonus &amp; Incentive Approvals ({{ pendingBonuses().length }})</h4>
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead><tr><th>Employee</th><th>Month</th><th>Category</th><th>Amount</th><th>Description</th><th>Action</th></tr></thead>
+              <tbody>
+                @for (b of pendingBonuses(); track b.id) {
+                  <tr>
+                    <td><strong>{{ b.employeeName }}</strong></td><td>{{ b.month }}</td><td>{{ b.category }}</td>
+                    <td><strong>₹{{ b.amount }}</strong></td><td>{{ b.description || '—' }}</td>
+                    @if (!isOwnerRole()) {
+                      <td style="display:flex;gap:6px;">
+                        <button type="button" class="mn-sa-btn-view" (click)="decideBonus(b, 'Approved')">Approve</button>
+                        <button type="button" class="mn-sa-btn-suspend" (click)="decideBonus(b, 'Rejected')">Reject</button>
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="mn-hw-empty">No pending bonus approvals.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (!isOwnerRole()) {
+            <h4 style="margin: 22px 0 10px;">Configure Hospital Payroll Rules &amp; Permissions</h4>
+            <form class="mn-hw-form" (ngSubmit)="savePayrollRules()">
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.workingDaysPerMonth" name="prWd" placeholder="Working Days/Month" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultPfPercent" name="prPf" placeholder="Default PF %" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultProfessionalTax" name="prPt" placeholder="Default Professional Tax (₹)" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.overtimeHourlyRate" name="prOt" placeholder="Overtime Hourly Rate (₹)" />
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                <input type="checkbox" [(ngModel)]="payrollRulesForm.allowAccountantRecordPayment" name="prPayPerm" />
+                Allow Accountant to Record Salary Payments
+              </label>
+              <button type="submit" class="mn-sa-save-btn">Save Payroll Rules</button>
+            </form>
+          }
         </div>
       }
 
@@ -1007,6 +1170,122 @@ export type HealthcareTab =
               </tbody>
             </table>
           </div>
+
+          <h4 style="margin: 22px 0 10px;">Staff Leave &amp; Schedule Requests ({{ leaveRequests.length }})</h4>
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead><tr><th>Staff Name</th><th>Role</th><th>Request Type</th><th>Dates</th><th>Reason</th><th>Status</th>@if (!isOwnerRole()) { <th>Actions</th> }</tr></thead>
+              <tbody>
+                @for (lr of leaveRequests; track lr.id) {
+                  <tr>
+                    <td><strong>{{ lr.staffName }}</strong><small>{{ lr.staffEmail }}</small></td>
+                    <td><span class="mn-sa-cat-badge">{{ lr.staffRole }}</span></td>
+                    <td>{{ lr.requestType }}</td>
+                    <td>{{ lr.dates }}</td>
+                    <td>{{ lr.reason }}</td>
+                    <td><span class="mn-sa-status is-active">{{ lr.status }}</span></td>
+                    @if (!isOwnerRole()) {
+                      <td style="white-space:nowrap;">
+                        @if (lr.status === 'Pending') {
+                          <button type="button" class="mn-sa-btn-view" (click)="updateLeaveRequest(lr, 'Approved')">Approve</button>
+                          <button type="button" class="mn-sa-btn-suspend" (click)="updateLeaveRequest(lr, 'Rejected')">Reject</button>
+                        }
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr><td colspan="7" class="mn-hw-empty">No staff leave or schedule requests submitted yet.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'payroll') {
+        <div class="mn-sa-card">
+          <div class="mn-sa-card-head">
+            <div>
+              <h3>Employee Payroll Approvals ({{ (payrollData?.payrolls || []).length }})</h3>
+              <p>Hospital Admin final approval authority for salary runs, bonuses, adjustments, and payroll rules.</p>
+            </div>
+            <div class="mn-sa-controls">
+              <button type="button" class="mn-sa-btn-view" (click)="loadTabData('payroll')">Refresh</button>
+            </div>
+          </div>
+
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead>
+                <tr><th>Payroll #</th><th>Employee</th><th>Month</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Admin Actions</th></tr>
+              </thead>
+              <tbody>
+                @for (p of payrollData?.payrolls || []; track p.id) {
+                  <tr>
+                    <td><code>{{ p.payrollNo }}</code></td>
+                    <td><strong>{{ p.employeeName }}</strong><div style="font-size:11.5px;color:#64748b;">{{ p.roleName }} &bull; {{ p.department }}</div></td>
+                    <td>{{ p.month }}</td>
+                    <td>₹{{ p.grossSalary }}</td>
+                    <td>₹{{ p.deductionsTotal }}</td>
+                    <td><strong>₹{{ p.netSalary }}</strong></td>
+                    <td>
+                      <span class="mn-sa-cat-badge">{{ p.status }}</span>
+                      @if (p.rejectionReason) { <div style="font-size:11px;color:#dc2626;">{{ p.rejectionReason }}</div> }
+                    </td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                      @if (!isOwnerRole() && p.status === 'Pending Approval') {
+                        <button type="button" class="mn-sa-btn-view" (click)="decidePayroll(p, 'Approved')">Approve</button>
+                        <button type="button" class="mn-sa-btn-suspend" (click)="decidePayroll(p, 'Rejected')">Reject</button>
+                      }
+                      @if (!isOwnerRole() && (p.status === 'Approved' || p.status === 'Payment Pending')) {
+                        <button type="button" class="mn-sa-btn-view" (click)="adjustPayroll(p)">Adjust</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="8" class="mn-hw-empty">No payroll submissions waiting for approval.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h4 style="margin: 22px 0 10px;">Pending Bonus &amp; Incentive Approvals ({{ pendingBonuses().length }})</h4>
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead><tr><th>Employee</th><th>Month</th><th>Category</th><th>Amount</th><th>Description</th><th>Action</th></tr></thead>
+              <tbody>
+                @for (b of pendingBonuses(); track b.id) {
+                  <tr>
+                    <td><strong>{{ b.employeeName }}</strong></td><td>{{ b.month }}</td><td>{{ b.category }}</td>
+                    <td><strong>₹{{ b.amount }}</strong></td><td>{{ b.description || '—' }}</td>
+                    @if (!isOwnerRole()) {
+                      <td style="display:flex;gap:6px;">
+                        <button type="button" class="mn-sa-btn-view" (click)="decideBonus(b, 'Approved')">Approve</button>
+                        <button type="button" class="mn-sa-btn-suspend" (click)="decideBonus(b, 'Rejected')">Reject</button>
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="mn-hw-empty">No pending bonus approvals.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (!isOwnerRole()) {
+            <h4 style="margin: 22px 0 10px;">Configure Hospital Payroll Rules &amp; Permissions</h4>
+            <form class="mn-hw-form" (ngSubmit)="savePayrollRules()">
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.workingDaysPerMonth" name="prWd" placeholder="Working Days/Month" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultPfPercent" name="prPf" placeholder="Default PF %" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultProfessionalTax" name="prPt" placeholder="Default Professional Tax (₹)" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.overtimeHourlyRate" name="prOt" placeholder="Overtime Hourly Rate (₹)" />
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                <input type="checkbox" [(ngModel)]="payrollRulesForm.allowAccountantRecordPayment" name="prPayPerm" />
+                Allow Accountant to Record Salary Payments
+              </label>
+              <button type="submit" class="mn-sa-save-btn">Save Payroll Rules</button>
+            </form>
+          }
         </div>
       }
 
@@ -1120,6 +1399,8 @@ export class HealthcareWorkspaceComponent implements OnInit {
     { key: 'pharmacy', label: 'Pharmacy (FEFO)' },
     { key: 'diagnostics', label: 'Lab & Radiology' },
     { key: 'billing', label: 'Billing & TPA' },
+    { key: 'payroll', label: 'Payroll Approvals' },
+    { key: 'meetings', label: 'Staff Meetings' },
     { key: 'support', label: 'Blood Bank & Ops' },
   ];
 
@@ -1184,6 +1465,9 @@ export class HealthcareWorkspaceComponent implements OnInit {
   labOrders: any[] = [];
   bills: any[] = [];
   bloodUnits: any[] = [];
+  leaveRequests: any[] = [];
+  payrollData: any = null;
+  payrollRulesForm = { workingDaysPerMonth: 26, defaultPfPercent: 12, defaultProfessionalTax: 200, overtimeHourlyRate: 250, allowAccountantRecordPayment: true };
 
   apptPatientSearch = '';
   bookNowWithRegistration = true;
@@ -1432,6 +1716,12 @@ export class HealthcareWorkspaceComponent implements OnInit {
 
     switch (tab) {
       case 'overview':
+        if (!this.isPatientRole()) {
+          this.http.get<any[]>(API_ENDPOINTS.healthcare.leaveRequests).subscribe({
+            next: (lr) => { this.leaveRequests = lr || []; this.cdr.markForCheck(); },
+            error: () => undefined,
+          });
+        }
         this.http.get(API_ENDPOINTS.healthcare.overview).subscribe({ next: (d) => { this.overview = d; done(); }, error: fail });
         break;
       case 'patients':
@@ -1472,9 +1762,72 @@ export class HealthcareWorkspaceComponent implements OnInit {
         this.http.get<any[]>(API_ENDPOINTS.healthcare.bills).subscribe({ next: (d) => { this.bills = d; done(); }, error: fail });
         break;
       case 'support':
+        this.http.get<any[]>(API_ENDPOINTS.healthcare.leaveRequests).subscribe({ next: (lr) => { this.leaveRequests = lr || []; this.cdr.markForCheck(); } });
         this.http.get<any[]>(API_ENDPOINTS.healthcare.bloodBank).subscribe({ next: (d) => { this.bloodUnits = d; done(); }, error: fail });
         break;
+      case 'meetings':
+        done();
+        break;
+      case 'payroll':
+        this.http.get<any>(API_ENDPOINTS.hospitalStaff.payrollOverview()).subscribe({
+          next: (d) => {
+            this.payrollData = d;
+            if (d?.rules) this.payrollRulesForm = { ...this.payrollRulesForm, ...d.rules };
+            done();
+          },
+          error: fail,
+        });
+        break;
     }
+  }
+
+  pendingBonuses(): any[] {
+    return (this.payrollData?.bonuses || []).filter((b: any) => b.status === 'Pending Approval');
+  }
+
+  decidePayroll(p: any, decision: 'Approved' | 'Rejected'): void {
+    const reason = decision === 'Rejected' ? (window.prompt('Enter rejection reason:') || '') : '';
+    if (decision === 'Rejected' && !reason.trim()) return;
+    this.http.patch(API_ENDPOINTS.hospitalStaff.payrollDecision(p.id), { decision, reason }).subscribe({
+      next: () => { this.successMsg = `Payroll ${p.payrollNo} ${decision.toLowerCase()}.`; this.loadTabData('payroll'); },
+      error: (err) => (this.errorMsg = err?.error?.message || 'Failed to update payroll.'),
+    });
+  }
+
+  decideBonus(b: any, status: 'Approved' | 'Rejected'): void {
+    const reason = status === 'Rejected' ? (window.prompt('Rejection reason:') || '') : '';
+    this.http.patch(API_ENDPOINTS.hospitalStaff.payrollBonusDecision(b.id), { status, reason }).subscribe({
+      next: () => { this.successMsg = `Bonus ${status.toLowerCase()}.`; this.loadTabData('payroll'); },
+      error: (err) => (this.errorMsg = err?.error?.message || 'Failed to update bonus.'),
+    });
+  }
+
+  adjustPayroll(p: any): void {
+    const bonusDelta = Number(window.prompt('Bonus adjustment (+/- ₹):', '0') || 0);
+    const deductionDelta = Number(window.prompt('Deduction adjustment (+/- ₹):', '0') || 0);
+    const reason = window.prompt('Authorized adjustment reason:') || '';
+    if (!reason.trim()) return;
+    this.http.patch(API_ENDPOINTS.hospitalStaff.payrollAdjust(p.id), { bonusDelta, deductionDelta, reason }).subscribe({
+      next: () => { this.successMsg = `Adjusted ${p.payrollNo}.`; this.loadTabData('payroll'); },
+      error: (err) => (this.errorMsg = err?.error?.message || 'Adjustment failed.'),
+    });
+  }
+
+  savePayrollRules(): void {
+    this.http.patch(API_ENDPOINTS.hospitalStaff.payrollRules, this.payrollRulesForm).subscribe({
+      next: () => { this.successMsg = 'Hospital payroll rules & permissions updated.'; this.loadTabData('payroll'); },
+      error: (err) => (this.errorMsg = err?.error?.message || 'Failed to save payroll rules.'),
+    });
+  }
+
+  updateLeaveRequest(lr: any, status: 'Approved' | 'Rejected'): void {
+    this.http.patch(API_ENDPOINTS.healthcare.leaveRequestUpdate(lr.source, lr.id), { status }).subscribe({
+      next: () => {
+        this.successMsg = `Request ${status.toLowerCase()} and ${lr.staffName} notified.`;
+        this.loadTabData(this.activeTab);
+      },
+      error: (err) => (this.errorMsg = err?.error?.message || 'Failed to update leave request.'),
+    });
   }
 
   isPatientRole(): boolean {

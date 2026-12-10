@@ -22,6 +22,8 @@ export const OWNER_SIDEBAR_LINKS: Array<{ label: string; route: string; industri
   { label: 'Lab & Radiology', route: '/owner/hospital/diagnostics', industries: ['hospital'], group: 'Pharmacy & Lab' },
   { label: 'Blood Bank & Ops', route: '/owner/hospital/support', industries: ['hospital'], group: 'Pharmacy & Lab' },
   { label: 'Billing & TPA', route: '/owner/hospital/billing', industries: ['hospital'], group: 'Billing & Finance' },
+  { label: 'Payroll Overview', route: '/owner/hospital/payroll', industries: ['hospital'], group: 'Billing & Finance' },
+  { label: 'Staff Meetings', route: '/owner/hospital/meetings', industries: ['hospital'], group: 'Administration' },
   { label: 'Products & Inventory', route: '/owner/retail/products', industries: ['business'], group: 'Store & POS' },
   { label: 'Sales & Returns', route: '/owner/retail/sales', industries: ['business'], group: 'Store & POS' },
   { label: 'Suppliers & PO', route: '/owner/retail/suppliers', industries: ['business'], group: 'Supply & Customers' },
@@ -139,6 +141,16 @@ export const OWNER_ROUTES: Routes = [
   {
     path: 'hospital/billing',
     data: { tab: 'billing' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/payroll',
+    data: { tab: 'payroll' },
+    loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
+  },
+  {
+    path: 'hospital/meetings',
+    data: { tab: 'meetings' },
     loadComponent: () => import('../healthcare/hospital-module.page').then((m) => m.HospitalModulePage),
   },
   {

@@ -456,6 +456,20 @@ export class AuthService {
     }
   }
 
+  applySwitchedSession(res: BackendLoginResponse): AuthUser {
+    const authUser = this.mapBackendUser(res.user);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ACCESS_TOKEN_KEY, res.accessToken);
+      localStorage.setItem(REFRESH_TOKEN_KEY, res.refreshToken);
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authUser));
+    }
+    this.dashboardConfigSignal.set(null);
+    this.dashboardLoadedForUserId = null;
+    this.dashboardLoadPromise = null;
+    this.currentUserSignal.set(authUser);
+    return authUser;
+  }
+
   private clearAuthStorage(): void {
     this.currentUserSignal.set(null);
     this.dashboardConfigSignal.set(null);

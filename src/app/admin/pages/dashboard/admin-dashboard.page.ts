@@ -185,7 +185,7 @@ export class AdminDashboardPage implements OnInit {
   get directoryLabel(): string {
     const t = this.authService.getOrganizationType();
     if (t === 'education') return 'Teachers, Students & Staff';
-    if (t === 'hospital') return 'Doctors, Patients & Staff';
+    if (t === 'hospital') return 'Doctors, Nurses & Staff';
     if (t === 'factory') return 'Supervisors & Workers';
     return 'Employees & Staff';
   }
