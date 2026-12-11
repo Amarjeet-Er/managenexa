@@ -33,7 +33,6 @@ interface ActivityItem {
         <!-- Left Column: Marketing Copy -->
         <div class="mn-hero-content">
           <div class="mn-hero-badge mn-fade mn-delay-1">
-            <span class="mn-badge-star" aria-hidden="true">&#10022;</span>
             <span>ManageZio &bull; All-in-One Management Platform</span>
           </div>
 
