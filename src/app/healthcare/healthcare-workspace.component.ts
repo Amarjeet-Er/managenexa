@@ -183,6 +183,93 @@ export type HealthcareTab =
         <app-hospital-meetings [canManage]="true" />
       }
 
+      @if (activeTab === 'payroll') {
+        <div class="mn-sa-card">
+          <div class="mn-sa-card-head">
+            <div>
+              <h3>Employee Payroll Approvals ({{ (payrollData?.payrolls || []).length }})</h3>
+              <p>Hospital Admin final approval authority for salary runs, bonuses, adjustments, and payroll rules.</p>
+            </div>
+            <div class="mn-sa-controls">
+              <button type="button" class="mn-sa-btn-view" (click)="loadTabData('payroll')">Refresh</button>
+            </div>
+          </div>
+
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead>
+                <tr><th>Payroll #</th><th>Employee</th><th>Month</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Admin Actions</th></tr>
+              </thead>
+              <tbody>
+                @for (p of payrollData?.payrolls || []; track p.id) {
+                  <tr>
+                    <td><code>{{ p.payrollNo }}</code></td>
+                    <td><strong>{{ p.employeeName }}</strong><div style="font-size:11.5px;color:#64748b;">{{ p.roleName }} &bull; {{ p.department }}</div></td>
+                    <td>{{ p.month }}</td>
+                    <td>₹{{ p.grossSalary }}</td>
+                    <td>₹{{ p.deductionsTotal }}</td>
+                    <td><strong>₹{{ p.netSalary }}</strong></td>
+                    <td>
+                      <span class="mn-sa-cat-badge">{{ p.status }}</span>
+                      @if (p.rejectionReason) { <div style="font-size:11px;color:#dc2626;">{{ p.rejectionReason }}</div> }
+                    </td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                      @if (!isOwnerRole() && p.status === 'Pending Approval') {
+                        <button type="button" class="mn-sa-btn-view" (click)="decidePayroll(p, 'Approved')">Approve</button>
+                        <button type="button" class="mn-sa-btn-suspend" (click)="decidePayroll(p, 'Rejected')">Reject</button>
+                      }
+                      @if (!isOwnerRole() && (p.status === 'Approved' || p.status === 'Payment Pending')) {
+                        <button type="button" class="mn-sa-btn-view" (click)="adjustPayroll(p)">Adjust</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="8" class="mn-hw-empty">No payroll submissions waiting for approval.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h4 style="margin: 22px 0 10px;">Pending Bonus &amp; Incentive Approvals ({{ pendingBonuses().length }})</h4>
+          <div class="mn-sa-table-wrap">
+            <table class="mn-sa-table">
+              <thead><tr><th>Employee</th><th>Month</th><th>Category</th><th>Amount</th><th>Description</th><th>Action</th></tr></thead>
+              <tbody>
+                @for (b of pendingBonuses(); track b.id) {
+                  <tr>
+                    <td><strong>{{ b.employeeName }}</strong></td><td>{{ b.month }}</td><td>{{ b.category }}</td>
+                    <td><strong>₹{{ b.amount }}</strong></td><td>{{ b.description || '—' }}</td>
+                    @if (!isOwnerRole()) {
+                      <td style="display:flex;gap:6px;">
+                        <button type="button" class="mn-sa-btn-view" (click)="decideBonus(b, 'Approved')">Approve</button>
+                        <button type="button" class="mn-sa-btn-suspend" (click)="decideBonus(b, 'Rejected')">Reject</button>
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="mn-hw-empty">No pending bonus approvals.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (!isOwnerRole()) {
+            <h4 style="margin: 22px 0 10px;">Configure Hospital Payroll Rules &amp; Permissions</h4>
+            <form class="mn-hw-form" (ngSubmit)="savePayrollRules()">
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.workingDaysPerMonth" name="prWd" placeholder="Working Days/Month" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultPfPercent" name="prPf" placeholder="Default PF %" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultProfessionalTax" name="prPt" placeholder="Default Professional Tax (₹)" />
+              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.overtimeHourlyRate" name="prOt" placeholder="Overtime Hourly Rate (₹)" />
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                <input type="checkbox" [(ngModel)]="payrollRulesForm.allowAccountantRecordPayment" name="prPayPerm" />
+                Allow Accountant to Record Salary Payments
+              </label>
+              <button type="submit" class="mn-sa-save-btn">Save Payroll Rules</button>
+            </form>
+          }
+        </div>
+      }
+
       <!-- PATIENTS -->
       @if (activeTab === 'patients') {
         <div class="mn-sa-card">
@@ -384,93 +471,6 @@ export type HealthcareTab =
               </tbody>
             </table>
           </div>
-        </div>
-      }
-
-      @if (activeTab === 'payroll') {
-        <div class="mn-sa-card">
-          <div class="mn-sa-card-head">
-            <div>
-              <h3>Employee Payroll Approvals ({{ (payrollData?.payrolls || []).length }})</h3>
-              <p>Hospital Admin final approval authority for salary runs, bonuses, adjustments, and payroll rules.</p>
-            </div>
-            <div class="mn-sa-controls">
-              <button type="button" class="mn-sa-btn-view" (click)="loadTabData('payroll')">Refresh</button>
-            </div>
-          </div>
-
-          <div class="mn-sa-table-wrap">
-            <table class="mn-sa-table">
-              <thead>
-                <tr><th>Payroll #</th><th>Employee</th><th>Month</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Admin Actions</th></tr>
-              </thead>
-              <tbody>
-                @for (p of payrollData?.payrolls || []; track p.id) {
-                  <tr>
-                    <td><code>{{ p.payrollNo }}</code></td>
-                    <td><strong>{{ p.employeeName }}</strong><div style="font-size:11.5px;color:#64748b;">{{ p.roleName }} &bull; {{ p.department }}</div></td>
-                    <td>{{ p.month }}</td>
-                    <td>₹{{ p.grossSalary }}</td>
-                    <td>₹{{ p.deductionsTotal }}</td>
-                    <td><strong>₹{{ p.netSalary }}</strong></td>
-                    <td>
-                      <span class="mn-sa-cat-badge">{{ p.status }}</span>
-                      @if (p.rejectionReason) { <div style="font-size:11px;color:#dc2626;">{{ p.rejectionReason }}</div> }
-                    </td>
-                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                      @if (!isOwnerRole() && p.status === 'Pending Approval') {
-                        <button type="button" class="mn-sa-btn-view" (click)="decidePayroll(p, 'Approved')">Approve</button>
-                        <button type="button" class="mn-sa-btn-suspend" (click)="decidePayroll(p, 'Rejected')">Reject</button>
-                      }
-                      @if (!isOwnerRole() && (p.status === 'Approved' || p.status === 'Payment Pending')) {
-                        <button type="button" class="mn-sa-btn-view" (click)="adjustPayroll(p)">Adjust</button>
-                      }
-                    </td>
-                  </tr>
-                } @empty {
-                  <tr><td colspan="8" class="mn-hw-empty">No payroll submissions waiting for approval.</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <h4 style="margin: 22px 0 10px;">Pending Bonus &amp; Incentive Approvals ({{ pendingBonuses().length }})</h4>
-          <div class="mn-sa-table-wrap">
-            <table class="mn-sa-table">
-              <thead><tr><th>Employee</th><th>Month</th><th>Category</th><th>Amount</th><th>Description</th><th>Action</th></tr></thead>
-              <tbody>
-                @for (b of pendingBonuses(); track b.id) {
-                  <tr>
-                    <td><strong>{{ b.employeeName }}</strong></td><td>{{ b.month }}</td><td>{{ b.category }}</td>
-                    <td><strong>₹{{ b.amount }}</strong></td><td>{{ b.description || '—' }}</td>
-                    @if (!isOwnerRole()) {
-                      <td style="display:flex;gap:6px;">
-                        <button type="button" class="mn-sa-btn-view" (click)="decideBonus(b, 'Approved')">Approve</button>
-                        <button type="button" class="mn-sa-btn-suspend" (click)="decideBonus(b, 'Rejected')">Reject</button>
-                      </td>
-                    }
-                  </tr>
-                } @empty {
-                  <tr><td colspan="6" class="mn-hw-empty">No pending bonus approvals.</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          @if (!isOwnerRole()) {
-            <h4 style="margin: 22px 0 10px;">Configure Hospital Payroll Rules &amp; Permissions</h4>
-            <form class="mn-hw-form" (ngSubmit)="savePayrollRules()">
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.workingDaysPerMonth" name="prWd" placeholder="Working Days/Month" />
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultPfPercent" name="prPf" placeholder="Default PF %" />
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultProfessionalTax" name="prPt" placeholder="Default Professional Tax (₹)" />
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.overtimeHourlyRate" name="prOt" placeholder="Overtime Hourly Rate (₹)" />
-              <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
-                <input type="checkbox" [(ngModel)]="payrollRulesForm.allowAccountantRecordPayment" name="prPayPerm" />
-                Allow Accountant to Record Salary Payments
-              </label>
-              <button type="submit" class="mn-sa-save-btn">Save Payroll Rules</button>
-            </form>
-          }
         </div>
       }
 
@@ -1199,93 +1199,6 @@ export type HealthcareTab =
               </tbody>
             </table>
           </div>
-        </div>
-      }
-
-      @if (activeTab === 'payroll') {
-        <div class="mn-sa-card">
-          <div class="mn-sa-card-head">
-            <div>
-              <h3>Employee Payroll Approvals ({{ (payrollData?.payrolls || []).length }})</h3>
-              <p>Hospital Admin final approval authority for salary runs, bonuses, adjustments, and payroll rules.</p>
-            </div>
-            <div class="mn-sa-controls">
-              <button type="button" class="mn-sa-btn-view" (click)="loadTabData('payroll')">Refresh</button>
-            </div>
-          </div>
-
-          <div class="mn-sa-table-wrap">
-            <table class="mn-sa-table">
-              <thead>
-                <tr><th>Payroll #</th><th>Employee</th><th>Month</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Admin Actions</th></tr>
-              </thead>
-              <tbody>
-                @for (p of payrollData?.payrolls || []; track p.id) {
-                  <tr>
-                    <td><code>{{ p.payrollNo }}</code></td>
-                    <td><strong>{{ p.employeeName }}</strong><div style="font-size:11.5px;color:#64748b;">{{ p.roleName }} &bull; {{ p.department }}</div></td>
-                    <td>{{ p.month }}</td>
-                    <td>₹{{ p.grossSalary }}</td>
-                    <td>₹{{ p.deductionsTotal }}</td>
-                    <td><strong>₹{{ p.netSalary }}</strong></td>
-                    <td>
-                      <span class="mn-sa-cat-badge">{{ p.status }}</span>
-                      @if (p.rejectionReason) { <div style="font-size:11px;color:#dc2626;">{{ p.rejectionReason }}</div> }
-                    </td>
-                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                      @if (!isOwnerRole() && p.status === 'Pending Approval') {
-                        <button type="button" class="mn-sa-btn-view" (click)="decidePayroll(p, 'Approved')">Approve</button>
-                        <button type="button" class="mn-sa-btn-suspend" (click)="decidePayroll(p, 'Rejected')">Reject</button>
-                      }
-                      @if (!isOwnerRole() && (p.status === 'Approved' || p.status === 'Payment Pending')) {
-                        <button type="button" class="mn-sa-btn-view" (click)="adjustPayroll(p)">Adjust</button>
-                      }
-                    </td>
-                  </tr>
-                } @empty {
-                  <tr><td colspan="8" class="mn-hw-empty">No payroll submissions waiting for approval.</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <h4 style="margin: 22px 0 10px;">Pending Bonus &amp; Incentive Approvals ({{ pendingBonuses().length }})</h4>
-          <div class="mn-sa-table-wrap">
-            <table class="mn-sa-table">
-              <thead><tr><th>Employee</th><th>Month</th><th>Category</th><th>Amount</th><th>Description</th><th>Action</th></tr></thead>
-              <tbody>
-                @for (b of pendingBonuses(); track b.id) {
-                  <tr>
-                    <td><strong>{{ b.employeeName }}</strong></td><td>{{ b.month }}</td><td>{{ b.category }}</td>
-                    <td><strong>₹{{ b.amount }}</strong></td><td>{{ b.description || '—' }}</td>
-                    @if (!isOwnerRole()) {
-                      <td style="display:flex;gap:6px;">
-                        <button type="button" class="mn-sa-btn-view" (click)="decideBonus(b, 'Approved')">Approve</button>
-                        <button type="button" class="mn-sa-btn-suspend" (click)="decideBonus(b, 'Rejected')">Reject</button>
-                      </td>
-                    }
-                  </tr>
-                } @empty {
-                  <tr><td colspan="6" class="mn-hw-empty">No pending bonus approvals.</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          @if (!isOwnerRole()) {
-            <h4 style="margin: 22px 0 10px;">Configure Hospital Payroll Rules &amp; Permissions</h4>
-            <form class="mn-hw-form" (ngSubmit)="savePayrollRules()">
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.workingDaysPerMonth" name="prWd" placeholder="Working Days/Month" />
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultPfPercent" name="prPf" placeholder="Default PF %" />
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.defaultProfessionalTax" name="prPt" placeholder="Default Professional Tax (₹)" />
-              <input type="number" class="mn-sa-input" [(ngModel)]="payrollRulesForm.overtimeHourlyRate" name="prOt" placeholder="Overtime Hourly Rate (₹)" />
-              <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
-                <input type="checkbox" [(ngModel)]="payrollRulesForm.allowAccountantRecordPayment" name="prPayPerm" />
-                Allow Accountant to Record Salary Payments
-              </label>
-              <button type="submit" class="mn-sa-save-btn">Save Payroll Rules</button>
-            </form>
-          }
         </div>
       }
 

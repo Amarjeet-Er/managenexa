@@ -622,7 +622,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
 
     this.startLocalCountdown();
     await this.initLocalMedia();
-    if (this.room.isHost) {
+    if (this.room.isHost && !this.isHospitalMode()) {
       this.startHostRecording();
     }
     void this.connectSseStream();
@@ -780,6 +780,13 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
   private async handleSseEvent(event: string, data: unknown): Promise<void> {
     if (event === 'state') {
       const state = data as RoomStatePayload;
+      if (state.status === 'ENDED' || state.status === 'CANCELLED') {
+        if (!this.isDestroyed) {
+          this.toast.info(this.isHospitalMode() ? 'The meeting was ended by the host.' : 'The live class has ended.');
+          this.closed.emit({ ended: true });
+        }
+        return;
+      }
       if (state.endsAt) this.endsAtMs = state.endsAt;
       if (state.durationMinutes) this.durationMinutes.set(state.durationMinutes);
       if (state.participants?.length) {
@@ -1114,7 +1121,7 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
   }
 
   async leaveClass(): Promise<void> {
-    if (this.room.isHost) {
+    if (this.room.isHost && !this.isHospitalMode()) {
       await this.stopAndUploadRecording();
     }
     this.closed.emit({ ended: false });
@@ -1122,14 +1129,16 @@ export class LiveClassroomModalComponent implements OnInit, OnDestroy {
 
   async endClassForAll(): Promise<void> {
     try {
-      await this.stopAndUploadRecording();
+      if (!this.isHospitalMode()) {
+        await this.stopAndUploadRecording();
+      }
       await firstValueFrom(
         this.http.patch(`${API_BASE_URL}${this.apiBasePrefix}/${this.room.roomId}/status`, { status: 'ENDED' }),
       );
-      this.toast.success('Live class ended.');
+      this.toast.success(this.isHospitalMode() ? 'Live meeting ended.' : 'Live class ended.');
       this.closed.emit({ ended: true });
     } catch {
-      this.toast.error('Failed to end live class.');
+      this.toast.error(this.isHospitalMode() ? 'Failed to end live meeting.' : 'Failed to end live class.');
     }
   }
 
