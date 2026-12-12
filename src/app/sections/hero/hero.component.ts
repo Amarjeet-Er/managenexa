@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 interface DashboardStat {
@@ -38,21 +38,27 @@ interface ActivityItem {
 
           <h1 class="mn-hero-title mn-fade mn-delay-2">
             All-in-One Platform for
-            @for (org of rotatingOrgs; track org; let i = $index) {
-              @if (i === activeOrgIndex()) {
-                <span class="mn-hero-gradient-text mn-hero-org-swap">{{ org }}.</span>
+            <span class="mn-org-slot" aria-label="All organization types">
+              @for (org of rotatingOrgs; track org; let i = $index) {
+                <span
+                  class="mn-hero-gradient-text mn-org-slot-item"
+                  [style.animation-delay]="i * 5 + 's'"
+                >{{ org }}.</span>
               }
-            }
+            </span>
           </h1>
 
           <div class="mn-hero-rotator mn-fade mn-delay-2" aria-live="polite">
             <span class="mn-rotator-dot" aria-hidden="true"></span>
             <span>Built for:</span>
-            @for (org of rotatingOrgs; track org; let i = $index) {
-              @if (i === activeOrgIndex()) {
-                <strong class="mn-rotator-word">{{ org }}</strong>
+            <span class="mn-rotator-slot">
+              @for (org of rotatingOrgs; track org; let i = $index) {
+                <strong
+                  class="mn-rotator-word mn-rotator-slot-item"
+                  [style.animation-delay]="i * 5 + 's'"
+                >{{ org }}</strong>
               }
-            }
+            </span>
           </div>
 
           <p class="mn-hero-desc mn-fade mn-delay-3">
@@ -396,7 +402,7 @@ interface ActivityItem {
     </section>
   `,
 })
-export class HeroComponent implements OnInit, OnDestroy {
+export class HeroComponent {
   readonly rotatingOrgs: string[] = [
     'Healthcare & Hospital',
     'Retail & Commerce',
@@ -405,18 +411,6 @@ export class HeroComponent implements OnInit, OnDestroy {
     'Factory',
     'Custom Organizations',
   ];
-  readonly activeOrgIndex = signal(0);
-  private rotateTimer?: ReturnType<typeof setInterval>;
-
-  ngOnInit(): void {
-    this.rotateTimer = setInterval(() => {
-      this.activeOrgIndex.update((idx) => (idx + 1) % this.rotatingOrgs.length);
-    }, 3000);
-  }
-
-  ngOnDestroy(): void {
-    if (this.rotateTimer) clearInterval(this.rotateTimer);
-  }
 
   readonly trustBadges: string[] = ['No complexity', 'One unified platform', 'Built for every organization'];
 

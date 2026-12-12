@@ -38,8 +38,8 @@
 
   app-hero {
     .mn-hero-badge {
-      background: rgba(255, 122, 0, 0.14);
-      border-color: rgba(255, 122, 0, 0.32);
+      background: rgba(255, 122, 0, 0.04);
+      border-color: rgba(255, 122, 0, 0.15);
       color: #FF9433;
     }
 
@@ -53,13 +53,14 @@
     }
 
     .mn-hero-rotator {
-      background: rgba(255, 122, 0, 0.14);
-      border-color: rgba(255, 122, 0, 0.35);
-      color: #E2E8F0;
+      background: rgba(17, 42, 99, 0.72);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      color: #94A3B8;
     }
 
     .mn-rotator-word {
-      color: #FF9433;
+      color: #FFFFFF;
     }
 
     .mn-btn-outline:hover {
