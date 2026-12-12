@@ -92,7 +92,7 @@ import { AuthService } from '../services/auth.service';
               </label>
             </div>
 
-            <button type="submit" class="mn-auth-submit" [disabled]="isRedirecting() || !rememberMe">
+            <button type="submit" class="mn-auth-submit" [disabled]="isRedirecting()">
               @if (isRedirecting()) {
                 <span class="mn-auth-spinner" aria-hidden="true"></span>
                 <span>Signing in</span>
