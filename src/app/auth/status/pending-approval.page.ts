@@ -18,15 +18,20 @@ import { AuthService } from '../services/auth.service';
           </svg>
         </div>
 
-        <span class="mn-unauth-code is-amber">Pending Approval</span>
-        <h1 class="mn-unauth-title">Awaiting Super Admin Approval</h1>
+        <span class="mn-unauth-code is-amber">Account Pending &bull; 24-Hour Review</span>
+        <h1 class="mn-unauth-title">Your Account Is Pending Approval</h1>
         <p class="mn-unauth-desc">
-          Your organization
+          Your organization account
           @if (authService.statusContext()?.organizationName; as orgName) {
-            (<strong>{{ orgName }}</strong>)
+            for <strong>{{ orgName }}</strong>
           }
-          is currently under review by the ManageZio Super Admin. Dashboard access is locked until approved.
+          is currently under verification. Review and approval are completed <strong>within 24 hours</strong>, after which dashboard access is enabled automatically.
         </p>
+
+        <div class="mn-status-meta-box">
+          <div><span>Expected Approval Time:</span> <strong>Within 24 Hours</strong></div>
+          <div><span>Current Status:</span> <strong>Pending Review</strong></div>
+        </div>
 
         <div class="mn-unauth-actions">
           <button type="button" class="mn-unauth-btn-primary" (click)="authService.logout()">Back to Login</button>

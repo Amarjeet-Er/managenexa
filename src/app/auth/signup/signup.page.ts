@@ -5,16 +5,24 @@ import { Router, RouterModule } from '@angular/router';
 
 import { InstitutionType, OrganizationType } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
+import { OtpVerifyComponent } from '../components/otp-verify/otp-verify.component';
 
 @Component({
   selector: 'app-signup-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, OtpVerifyComponent],
   template: `
     <section class="mn-auth-wrapper">
       <div class="mn-auth-bg" aria-hidden="true"></div>
 
       <div class="mn-auth-signup-wrap">
+        @if (pendingOtp(); as otpCtx) {
+          <app-otp-verify
+            [email]="otpCtx.ownerEmail"
+            [organizationName]="otpCtx.organizationName"
+            (verified)="onOtpVerified()"
+          />
+        } @else {
         <div class="mn-auth-card">
           <div class="mn-auth-header">
             <h1 class="mn-auth-title">Register Your Organization</h1>
@@ -218,6 +226,7 @@ import { AuthService } from '../services/auth.service';
             <a routerLink="/login">Login to Workspace</a>
           </div>
         </div>
+        }
       </div>
     </section>
   `,
@@ -348,6 +357,7 @@ export class SignupPage {
   ) { }
 
   async onSubmit(): Promise<void> {
+    if (this.isSubmitting() || this.pendingOtp()) return;
     this.submitted = true;
     this.errorMessage.set('');
 
@@ -394,15 +404,30 @@ export class SignupPage {
         return;
       }
 
-      void this.router.navigate(['/registration-success'], {
-        state: {
-          organizationId: result.organizationId,
-          organizationName: result.organizationName,
-          ownerEmail: result.ownerEmail,
-        },
+      this.pendingOtp.set({
+        organizationId: result.organizationId || '',
+        organizationName: result.organizationName || this.organizationName,
+        ownerEmail: result.ownerEmail || this.email,
       });
     } finally {
       this.isSubmitting.set(false);
     }
+  }
+
+  readonly pendingOtp = signal<{
+    organizationId: string;
+    organizationName: string;
+    ownerEmail: string;
+  } | null>(null);
+
+  onOtpVerified(): void {
+    const ctx = this.pendingOtp();
+    void this.router.navigate(['/registration-success'], {
+      state: {
+        organizationId: ctx?.organizationId ?? '',
+        organizationName: ctx?.organizationName ?? '',
+        ownerEmail: ctx?.ownerEmail ?? '',
+      },
+    });
   }
 }

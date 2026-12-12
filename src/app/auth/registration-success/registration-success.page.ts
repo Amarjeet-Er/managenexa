@@ -16,11 +16,11 @@ import { Router, RouterModule } from '@angular/router';
           </svg>
         </div>
 
-        <span class="mn-unauth-code is-amber">Pending Super Admin Approval</span>
-        <h1 class="mn-unauth-title">Registration Submitted</h1>
+        <span class="mn-unauth-code is-amber">Account Verification Complete &bull; Pending Review</span>
+        <h1 class="mn-unauth-title">Your Account Is Pending Approval</h1>
         <p class="mn-unauth-desc">
-          Your organization has been registered successfully. Your account is currently awaiting Super Admin approval.
-          You will be able to access your organization dashboard once your registration is approved.
+          Thank you for verifying your email address. Your organization workspace is currently pending review and
+          <strong>will be approved within 24 hours</strong>. Dashboard access will unlock automatically once approved.
         </p>
 
         @if (organizationName) {
@@ -28,6 +28,12 @@ import { Router, RouterModule } from '@angular/router';
             <div><span>Organization:</span> <strong>{{ organizationName }}</strong></div>
             <div><span>Organization ID:</span> <code>{{ organizationId }}</code></div>
             <div><span>Owner Email:</span> <strong>{{ ownerEmail }}</strong></div>
+            <div><span>Approval Timeline:</span> <strong>Within 24 Hours</strong></div>
+            <div><span>Status:</span> <strong>Pending Approval</strong></div>
+          </div>
+        } @else {
+          <div class="mn-status-meta-box">
+            <div><span>Approval Timeline:</span> <strong>Within 24 Hours</strong></div>
             <div><span>Status:</span> <strong>Pending Approval</strong></div>
           </div>
         }
