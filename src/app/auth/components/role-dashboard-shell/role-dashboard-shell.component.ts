@@ -288,13 +288,13 @@ interface ShellNotification {
                       <strong>{{ u.name }}</strong>
                       <span>{{ u.email }}</span>
                     </div>
-                    <div class="mn-app-profile-meta">
-                      <div><span>Role:</span> <strong>{{ u.roleLabel }}</strong></div>
+                    <div class="mn-app-profile-meta" style="display: flex; flex-direction: column; gap: 8px;">
+                      <div style="display: flex; justify-content: space-between; gap: 12px;"><span>Role:</span> <strong>{{ u.roleLabel }}</strong></div>
                       @if (u.role === 'super-admin') {
-                        <div><span>Scope:</span> <strong>Global Platform</strong></div>
+                        <div style="display: flex; justify-content: space-between; gap: 12px;"><span>Scope:</span> <strong>Global Platform</strong></div>
                       } @else {
-                        <div><span>Org Type:</span> <strong>{{ orgConfig.label }}</strong></div>
-                        <div><span>Branch:</span> <strong>{{ u.branchName }}</strong></div>
+                        <div style="display: flex; justify-content: space-between; gap: 12px;"><span>Org Type:</span> <strong>{{ orgConfig.label }}</strong></div>
+                        <div style="display: flex; justify-content: space-between; gap: 12px;"><span>Branch:</span> <strong>{{ u.branchName }}</strong></div>
                       }
                     </div>
                     <button type="button" class="mn-app-dropdown-logout" (click)="authService.logout()">

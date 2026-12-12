@@ -590,6 +590,17 @@ export class AuthService {
     return fallback;
   }
 
+  updateCurrentUserName(fullName: string): void {
+    const clean = fullName.trim();
+    const current = this.currentUserSignal();
+    if (!clean || !current) return;
+    const next: AuthUser = { ...current, name: clean };
+    this.currentUserSignal.set(next);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
+    }
+  }
+
   private saveStatusContext(ctx: StatusContext): void {
     this.statusContextSignal.set(ctx);
     if (typeof localStorage !== 'undefined') {

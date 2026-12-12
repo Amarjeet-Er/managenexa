@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 interface DashboardStat {
@@ -37,14 +37,22 @@ interface ActivityItem {
           </div>
 
           <h1 class="mn-hero-title mn-fade mn-delay-2">
-            ManageZio &mdash; All-in-One
-            <span class="mn-hero-gradient-text">Management Platform.</span>
+            All-in-One Platform for
+            @for (org of rotatingOrgs; track org; let i = $index) {
+              @if (i === activeOrgIndex()) {
+                <span class="mn-hero-gradient-text mn-hero-org-swap">{{ org }}.</span>
+              }
+            }
           </h1>
 
           <div class="mn-hero-rotator mn-fade mn-delay-2" aria-live="polite">
             <span class="mn-rotator-dot" aria-hidden="true"></span>
             <span>Built for:</span>
-            <strong class="mn-rotator-word">{{ rotatingOrgs[activeOrgIndex] }}</strong>
+            @for (org of rotatingOrgs; track org; let i = $index) {
+              @if (i === activeOrgIndex()) {
+                <strong class="mn-rotator-word">{{ org }}</strong>
+              }
+            }
           </div>
 
           <p class="mn-hero-desc mn-fade mn-delay-3">
@@ -112,64 +120,38 @@ interface ActivityItem {
 
                   <div class="mn-dash-nav">
                     <div class="mn-dash-nav-item is-active">
-                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4" />
-                        <rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4" />
-                        <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4" />
-                        <rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4" />
-                      </svg>
+                      <span class="mn-nav-dot" style="width: 6px; height: 6px; border-radius: 50%; background: #FF7A00; flex-shrink: 0;"></span>
                       <span>Dashboard</span>
                     </div>
 
                     <div class="mn-dash-nav-item">
-                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <circle cx="6" cy="5.2" r="2.2" stroke="currentColor" stroke-width="1.4" />
-                        <path
-                          d="M2 13C2 10.8 3.8 9.5 6 9.5C8.2 9.5 10 10.8 10 13"
-                          stroke="currentColor"
-                          stroke-width="1.4"
-                          stroke-linecap="round"
-                        />
-                        <circle cx="11.5" cy="5.8" r="1.6" stroke="currentColor" stroke-width="1.3" />
-                        <path
-                          d="M11 9.8C12.7 10 14 11.1 14 12.8"
-                          stroke="currentColor"
-                          stroke-width="1.3"
-                          stroke-linecap="round"
-                        />
-                      </svg>
-                      <span>Staff &amp; HR</span>
+                      <span class="mn-nav-dot" style="width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); flex-shrink: 0;"></span>
+                      <span>Organization</span>
                     </div>
 
                     <div class="mn-dash-nav-item">
-                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path
-                          d="M8 2.5L14 5.5L8 8.5L2 5.5L8 2.5Z"
-                          stroke="currentColor"
-                          stroke-width="1.4"
-                          stroke-linejoin="round"
-                        />
-                        <path
-                          d="M4.5 7V11C4.5 12.2 6.1 13.2 8 13.2C9.9 13.2 11.5 12.2 11.5 11V7"
-                          stroke="currentColor"
-                          stroke-width="1.4"
-                          stroke-linecap="round"
-                        />
-                      </svg>
-                      <span>OPD &amp; POS</span>
+                      <span class="mn-nav-dot" style="width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); flex-shrink: 0;"></span>
+                      <span>Patient Care &amp; OPD</span>
                     </div>
 
                     <div class="mn-dash-nav-item">
-                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M2.5 13.5H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                        <path
-                          d="M4.5 11V8M8 11V5M11.5 11V3.5"
-                          stroke="currentColor"
-                          stroke-width="1.6"
-                          stroke-linecap="round"
-                        />
-                      </svg>
-                      <span>Reports</span>
+                      <span class="mn-nav-dot" style="width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); flex-shrink: 0;"></span>
+                      <span>IPD &amp; Surgery</span>
+                    </div>
+
+                    <div class="mn-dash-nav-item">
+                      <span class="mn-nav-dot" style="width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); flex-shrink: 0;"></span>
+                      <span>Pharmacy &amp; Lab</span>
+                    </div>
+
+                    <div class="mn-dash-nav-item">
+                      <span class="mn-nav-dot" style="width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); flex-shrink: 0;"></span>
+                      <span>Billing &amp; Finance</span>
+                    </div>
+
+                    <div class="mn-dash-nav-item">
+                      <span class="mn-nav-dot" style="width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); flex-shrink: 0;"></span>
+                      <span>Administration</span>
                     </div>
                   </div>
 
@@ -183,9 +165,12 @@ interface ActivityItem {
                 <div class="mn-dash-main">
                   <!-- Top Bar -->
                   <div class="mn-dash-topbar">
-                    <div>
-                      <div class="mn-dash-heading">Organization Workspace</div>
-                      <div class="mn-dash-sub">Healthcare • Retail • Education • Corporate</div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="display: inline-flex; padding: 3px 9px; border-radius: 999px; background: #0B1F4B; color: #FFFFFF; font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em;">OWNER</span>
+                      <div>
+                        <div class="mn-dash-heading">Health Care &bull; Main Branch</div>
+                        <div class="mn-dash-sub">Hospital &amp; Multi-Org Workspace</div>
+                      </div>
                     </div>
 
                     <div class="mn-dash-tools">
@@ -418,15 +403,15 @@ export class HeroComponent implements OnInit, OnDestroy {
     'Education',
     'Company',
     'Factory',
-    'Other Organizations',
+    'Custom Organizations',
   ];
-  activeOrgIndex = 0;
+  readonly activeOrgIndex = signal(0);
   private rotateTimer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
     this.rotateTimer = setInterval(() => {
-      this.activeOrgIndex = (this.activeOrgIndex + 1) % this.rotatingOrgs.length;
-    }, 2400);
+      this.activeOrgIndex.update((idx) => (idx + 1) % this.rotatingOrgs.length);
+    }, 3000);
   }
 
   ngOnDestroy(): void {
@@ -439,39 +424,39 @@ export class HeroComponent implements OnInit, OnDestroy {
 
   readonly stats: DashboardStat[] = [
     {
-      label: 'Staff & Portals',
-      value: '2,847',
-      trend: '+12.5%',
+      label: 'Registered Patients',
+      value: '1,248',
+      trend: 'MRN directory',
       trendType: 'up',
-      iconBg: 'rgba(37, 99, 235, 0.1)',
-      iconColor: '#0077FF',
+      iconBg: 'rgba(11, 31, 75, 0.08)',
+      iconColor: '#0B1F4B',
       icon: 'people',
     },
     {
-      label: 'Active Branches',
-      value: '6+',
-      trend: 'All synced',
+      label: 'Today Appointments',
+      value: '42',
+      trend: 'OPD & tokens',
       trendType: 'up',
-      iconBg: 'rgba(139, 92, 246, 0.12)',
-      iconColor: '#8B5CF6',
+      iconBg: 'rgba(255, 122, 0, 0.12)',
+      iconColor: '#FF7A00',
       icon: 'cap',
     },
     {
-      label: 'Revenue',
+      label: 'Total Revenue',
       value: '₹2,84,500',
-      trend: '+15.2%',
+      trend: '+15.2% billing',
       trendType: 'up',
       iconBg: 'rgba(16, 185, 129, 0.12)',
       iconColor: '#10B981',
       icon: 'dollar',
     },
     {
-      label: 'Attendance',
-      value: '94.2%',
-      trend: 'Live rate',
+      label: 'Bed Occupancy',
+      value: '84%',
+      trend: 'IPD & ICU live',
       trendType: 'info',
-      iconBg: 'rgba(59, 130, 246, 0.12)',
-      iconColor: '#0077FF',
+      iconBg: 'rgba(11, 31, 75, 0.08)',
+      iconColor: '#0B1F4B',
       icon: 'chart',
     },
   ];

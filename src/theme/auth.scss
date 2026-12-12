@@ -881,7 +881,7 @@ app-role-dashboard-shell {
     color: var(--mn-text-body, #334155);
     transition: background-color 0.15s ease, color 0.15s ease;
 
-    > span:last-child {
+    >span:last-child {
       transition: transform 0.16s ease;
     }
 
@@ -895,7 +895,7 @@ app-role-dashboard-shell {
       background: var(--mn-surface-muted, #f1f5f9);
       color: var(--mn-text-heading, #0f172a);
 
-      > span:last-child {
+      >span:last-child {
         transform: translateX(4px);
       }
     }
@@ -934,7 +934,7 @@ app-role-dashboard-shell {
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
-    > span:first-child {
+    >span:first-child {
       transition: transform 0.16s ease;
     }
 
@@ -942,7 +942,7 @@ app-role-dashboard-shell {
       background: var(--mn-surface-muted, #f1f5f9);
       color: var(--mn-text-heading, #0f172a);
 
-      > span:first-child {
+      >span:first-child {
         transform: translateX(4px);
       }
     }
@@ -1557,10 +1557,21 @@ app-role-dashboard-shell {
     gap: 4px;
     border-top: var(--mn-bw-3) solid var(--mn-blue);
 
-    &.tone-green { border-top-color: var(--mn-green); }
-    &.tone-purple { border-top-color: var(--mn-purple); }
-    &.tone-orange { border-top-color: var(--mn-orange); }
-    &.tone-cyan { border-top-color: var(--mn-cyan); }
+    &.tone-green {
+      border-top-color: var(--mn-green);
+    }
+
+    &.tone-purple {
+      border-top-color: var(--mn-purple);
+    }
+
+    &.tone-orange {
+      border-top-color: var(--mn-orange);
+    }
+
+    &.tone-cyan {
+      border-top-color: var(--mn-cyan);
+    }
   }
 
   .mn-org-stat-label {
@@ -1802,4 +1813,3 @@ app-role-dashboard-shell {
     }
   }
 }
-

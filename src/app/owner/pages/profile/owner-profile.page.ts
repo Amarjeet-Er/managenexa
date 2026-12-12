@@ -18,7 +18,7 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
           <div class="mn-sa-card">
             <div class="mn-sa-card-head">
               <div>
-                <h3>Organization Details</h3>
+                <h3>Owner &amp; Organization Profile</h3>
                 @if (platformData.currentOrgProfile(); as org) {
                   <p>Organization ID: <code>{{ org.id }}</code> &bull; Status: <strong>{{ org.status }}</strong></p>
                 }
@@ -27,6 +27,30 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
 
             <form class="mn-sa-form" (ngSubmit)="save()">
               <div class="mn-sa-form-grid">
+                <div class="mn-sa-field">
+                  <label for="op-owner-name">Your Full Name (Owner)</label>
+                  <input
+                    id="op-owner-name"
+                    name="ownerName"
+                    type="text"
+                    required
+                    [(ngModel)]="ownerName"
+                    placeholder="Enter your full name"
+                    class="mn-sa-input"
+                  />
+                </div>
+                <div class="mn-sa-field">
+                  <label for="op-owner-email">Owner Email</label>
+                  <input
+                    id="op-owner-email"
+                    name="ownerEmail"
+                    type="email"
+                    [ngModel]="owner.email"
+                    disabled
+                    readonly
+                    class="mn-sa-input"
+                  />
+                </div>
                 <div class="mn-sa-field">
                   <label for="op-name">Organization Name</label>
                   <input
@@ -84,7 +108,7 @@ import { OWNER_SIDEBAR_LINKS } from '../../owner.routes';
               </div>
 
               <div class="mn-sa-settings-foot">
-                <button type="submit" class="mn-sa-save-btn" [disabled]="isSaving()">
+                <button type="submit" class="btn-primary mn-sa-save-btn" [disabled]="isSaving() || !ownerName.trim()">
                   {{ isSaving() ? 'Saving...' : 'Save Profile' }}
                 </button>
               </div>
@@ -99,6 +123,7 @@ export class OwnerProfilePage implements OnInit {
   readonly sidebarLinks = OWNER_SIDEBAR_LINKS;
   readonly isSaving = signal(false);
 
+  ownerName = '';
   name = '';
   orgTypeDisplay = '';
   subTypeDisplay = '';
@@ -115,6 +140,7 @@ export class OwnerProfilePage implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
+    this.ownerName = this.authService.currentUser()?.name ?? '';
     const org = await this.platformData.loadOwnerProfileApi();
     if (org) {
       this.orgNameDisplay = org.name;
@@ -136,14 +162,20 @@ export class OwnerProfilePage implements OnInit {
   }
 
   async save(): Promise<void> {
+    const cleanOwnerName = this.ownerName.trim();
+    if (!cleanOwnerName) return;
     this.isSaving.set(true);
     try {
-      await this.platformData.updateOwnerProfileApi({
+      const ok = await this.platformData.updateOwnerProfileApi({
+        ownerName: cleanOwnerName,
         country: this.country,
         state: this.state,
         city: this.city,
         address: this.address,
       });
+      if (ok) {
+        this.authService.updateCurrentUserName(cleanOwnerName);
+      }
     } finally {
       this.isSaving.set(false);
     }
