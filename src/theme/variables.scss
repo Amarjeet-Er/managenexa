@@ -17,22 +17,24 @@ $mn-bp-2xl: 1400px;
 :root {
   color-scheme: light dark;
 
-  /* ── 1. Brand & Accent Colors (ManageZio Blue • Violet • Orange Spark) ── */
+  /* ── 1. Brand & Accent Colors (ManageZio Logo: Deep Navy • Vibrant Orange) ── */
   --mn-navy: #071649;
-  --mn-navy-light: #102670;
+  --mn-navy-light: #102B72;
   --mn-navy-dark: #040E33;
-  --mn-blue: #0077FF;
-  --mn-blue-light: #00A3FF;
-  --mn-blue-dark: #0055CC;
-  --mn-royal: #6D28D9;
-  --mn-indigo: #7C3AED;
+  --mn-blue: #0E3A8A;
+  --mn-blue-light: #1D4ED8;
+  --mn-blue-dark: #071649;
+  --mn-royal: #0E3A8A;
+  --mn-indigo: #FF6B00;
 
   --mn-green: #10B981;
   --mn-emerald: #059669;
-  --mn-orange: #F97316;
+  --mn-orange: #FF6B00;
+  --mn-orange-light: #FF8A2B;
+  --mn-orange-dark: #EA580C;
   --mn-red: #EF4444;
-  --mn-purple: #7C3AED;
-  --mn-cyan: #00A3FF;
+  --mn-purple: #0E3A8A;
+  --mn-cyan: #FF8A2B;
   --mn-pink: #EC4899;
 
   /* ── 2. Static Neutral Scale ── */
@@ -64,12 +66,12 @@ $mn-bp-2xl: 1400px;
   --mn-header-bg: rgba(255, 255, 255, 0.9);
   --mn-header-bg-scrolled: rgba(255, 255, 255, 0.97);
 
-  /* ── 4. Gradients ── */
-  --mn-gradient-primary: linear-gradient(135deg, #071649 0%, #0077FF 52%, #6D28D9 100%);
-  --mn-gradient-blue: linear-gradient(135deg, #0077FF 0%, #7C3AED 100%);
-  --mn-gradient-hero: linear-gradient(155deg, #FFFFFF 0%, #F5F8FF 48%, #EDE9FE 100%);
-  --mn-gradient-cta: linear-gradient(135deg, #071649 0%, #0055CC 48%, #6D28D9 100%);
-  --mn-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(109, 40, 217, 0.04) 100%);
+  /* ── 4. Gradients (Logo Navy + Orange) ── */
+  --mn-gradient-primary: linear-gradient(135deg, #071649 0%, #0E3A8A 55%, #FF6B00 100%);
+  --mn-gradient-blue: linear-gradient(135deg, #071649 0%, #FF6B00 100%);
+  --mn-gradient-hero: linear-gradient(155deg, #FFFFFF 0%, #F4F7FC 52%, #FFF3EA 100%);
+  --mn-gradient-cta: linear-gradient(135deg, #071649 0%, #0E3A8A 58%, #FF6B00 100%);
+  --mn-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 107, 0, 0.04) 100%);
 
   /* ── 5. Typography: Font Family, Size, Weight, Line Height, Letter Spacing ── */
   --mn-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -181,7 +183,7 @@ $mn-bp-2xl: 1400px;
 
   --mn-border: var(--mn-bw-1) solid var(--mn-border-color);
   --mn-border-strong: var(--mn-bw-1) solid var(--mn-border-strong-color);
-  --mn-border-accent: var(--mn-bw-2) solid var(--mn-blue);
+  --mn-border-accent: var(--mn-bw-2) solid var(--mn-orange);
 
   --mn-radius-none: 0px;
   --mn-radius-xs: 4px;
@@ -203,8 +205,8 @@ $mn-bp-2xl: 1400px;
   --mn-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   --mn-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   --mn-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 24px rgba(0, 0, 0, 0.05);
-  --mn-shadow-btn: 0 4px 14px rgba(37, 99, 235, 0.28);
-  --mn-shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  --mn-shadow-btn: 0 4px 14px rgba(7, 22, 73, 0.25);
+  --mn-shadow-focus: 0 0 0 3px rgba(255, 107, 0, 0.18);
 
   /* ── 10. Z-Index Layers ── */
   --mn-z-base: 1;
@@ -243,24 +245,24 @@ $mn-bp-2xl: 1400px;
 
 /* ── Dark Mode Semantic Token Overrides ── */
 @mixin dark-tokens {
-  --mn-bg: #0B1120;
-  --mn-bg-subtle: #0F172A;
-  --mn-surface: #131C31;
-  --mn-surface-elevated: #19243D;
-  --mn-surface-muted: #1E293B;
+  --mn-bg: #050D24;
+  --mn-bg-subtle: #081333;
+  --mn-surface: #0C1B44;
+  --mn-surface-elevated: #112456;
+  --mn-surface-muted: #162C66;
   --mn-text-heading: #F8FAFC;
   --mn-text-body: #E2E8F0;
   --mn-text-secondary: #CBD5E1;
   --mn-text-muted: #94A3B8;
-  --mn-border-color: #1E293B;
-  --mn-border-strong-color: #334155;
+  --mn-border-color: #1A2F63;
+  --mn-border-strong-color: #264282;
   --mn-border: var(--mn-bw-1) solid var(--mn-border-color);
   --mn-border-strong: var(--mn-bw-1) solid var(--mn-border-strong-color);
-  --mn-header-bg: rgba(11, 17, 32, 0.86);
-  --mn-header-bg-scrolled: rgba(11, 17, 32, 0.96);
-  --mn-gradient-hero: linear-gradient(155deg, #0B1120 0%, #0F172A 50%, #131E3A 100%);
+  --mn-header-bg: rgba(5, 13, 36, 0.88);
+  --mn-header-bg-scrolled: rgba(5, 13, 36, 0.96);
+  --mn-gradient-hero: linear-gradient(155deg, #050D24 0%, #071649 55%, #0F235C 100%);
   --mn-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 32px rgba(0, 0, 0, 0.3);
-  --mn-shadow-btn: 0 4px 16px rgba(37, 99, 235, 0.36);
+  --mn-shadow-btn: 0 4px 16px rgba(255, 107, 0, 0.28);
 }
 
 :root[data-theme='dark'] {

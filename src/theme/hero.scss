@@ -25,7 +25,7 @@ app-hero {
     height: 460px;
     top: -140px;
     right: -80px;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, rgba(37, 99, 235, 0) 70%);
+    background: radial-gradient(circle, rgba(7, 22, 73, 0.16) 0%, rgba(7, 22, 73, 0) 70%);
   }
 
   .mn-orb-2 {
@@ -33,7 +33,7 @@ app-hero {
     height: 380px;
     bottom: -140px;
     left: -100px;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.14) 0%, rgba(139, 92, 246, 0) 70%);
+    background: radial-gradient(circle, rgba(255, 107, 0, 0.16) 0%, rgba(255, 107, 0, 0) 70%);
   }
 
   .mn-hero-container {
@@ -59,10 +59,10 @@ app-hero {
     align-items: center;
     gap: var(--mn-space-2);
     padding: 7px var(--mn-space-4);
-    background: rgba(37, 99, 235, 0.08);
-    border: var(--mn-bw-1) solid rgba(37, 99, 235, 0.18);
+    background: rgba(255, 107, 0, 0.08);
+    border: var(--mn-bw-1) solid rgba(255, 107, 0, 0.25);
     border-radius: var(--mn-radius-full);
-    color: var(--mn-blue);
+    color: var(--mn-navy);
     font-size: var(--mn-text-sm);
     font-weight: var(--mn-fw-semibold);
     letter-spacing: 0.01em;
@@ -70,7 +70,7 @@ app-hero {
   }
 
   .mn-badge-star {
-    color: var(--mn-blue-light);
+    color: var(--mn-orange);
     font-size: var(--mn-text-md);
     line-height: var(--mn-lh-none);
   }
@@ -86,7 +86,7 @@ app-hero {
 
   .mn-hero-gradient-text {
     display: inline-block;
-    background: linear-gradient(90deg, #0077FF 0%, #6D28D9 45%, #F97316 75%, #0077FF 100%);
+    background: linear-gradient(90deg, #071649 0%, #0E3A8A 38%, #FF6B00 72%, #071649 100%);
     background-size: 220% auto;
     -webkit-background-clip: text;
     background-clip: text;

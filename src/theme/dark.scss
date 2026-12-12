@@ -20,31 +20,31 @@
 
     .mn-nav-link:hover,
     .mn-nav-link.is-active {
-      color: #38bdf8;
-      background: rgba(124, 58, 237, 0.16);
+      color: #FF8A2B;
+      background: rgba(255, 107, 0, 0.14);
     }
 
     .mn-theme-toggle:hover,
     .mn-menu-toggle:hover {
-      background: #273449;
+      background: #162C66;
     }
 
     .mn-mobile-link:hover,
     .mn-mobile-link.is-active {
-      background: rgba(124, 58, 237, 0.16);
-      color: #38bdf8;
+      background: rgba(255, 107, 0, 0.14);
+      color: #FF8A2B;
     }
   }
 
   app-hero {
     .mn-hero-badge {
-      background: rgba(124, 58, 237, 0.16);
-      border-color: rgba(124, 58, 237, 0.35);
-      color: #a78bfa;
+      background: rgba(255, 107, 0, 0.14);
+      border-color: rgba(255, 107, 0, 0.32);
+      color: #FF8A2B;
     }
 
     .mn-btn-outline:hover {
-      color: #38bdf8;
+      color: #FF8A2B;
     }
   }
 
@@ -59,16 +59,16 @@
     .mn-section-badge,
     .hiw-badge,
     .wc-badge {
-      background: rgba(59, 130, 246, 0.14);
-      border-color: rgba(59, 130, 246, 0.25);
-      color: #60a5fa;
+      background: rgba(255, 107, 0, 0.12);
+      border-color: rgba(255, 107, 0, 0.28);
+      color: #FF8A2B;
     }
   }
 
   app-faq {
     .faq-item.active {
-      background: rgba(37, 99, 235, 0.12);
-      border-color: rgba(59, 130, 246, 0.4);
+      background: rgba(255, 107, 0, 0.12);
+      border-color: rgba(255, 107, 0, 0.4);
     }
   }
 }
