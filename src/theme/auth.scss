@@ -379,8 +379,8 @@ app-forgot-password-page {
     justify-content: center;
     gap: var(--mn-space-2);
     border-radius: var(--mn-radius);
-    background: var(--mn-gradient-blue);
-    color: var(--mn-white);
+    background: var(--mn-btn-bg);
+    color: var(--mn-btn-color);
     font-size: var(--mn-text-base);
     font-weight: var(--mn-fw-semibold);
     box-shadow: var(--mn-shadow-btn);
@@ -687,8 +687,8 @@ app-suspended-page {
   .mn-unauth-btn-primary {
     padding: var(--mn-space-3) var(--mn-space-6);
     border-radius: var(--mn-radius);
-    background: var(--mn-gradient-blue);
-    color: var(--mn-white);
+    background: var(--mn-btn-bg);
+    color: var(--mn-btn-color);
     font-size: var(--mn-text-md);
     font-weight: var(--mn-fw-semibold);
     box-shadow: var(--mn-shadow-btn);

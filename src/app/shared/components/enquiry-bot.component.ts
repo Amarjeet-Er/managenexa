@@ -173,17 +173,18 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
         justify-content: center;
         border: 1px solid rgba(255, 255, 255, 0.28);
         border-radius: 50%;
-        background: linear-gradient(135deg, #071649 0%, #0055cc 55%, #0077ff 100%);
+        background: var(--mn-btn-bg, #0B1F4B);
         color: #ffffff;
         cursor: pointer;
-        box-shadow: 0 14px 32px rgba(7, 22, 73, 0.38);
+        box-shadow: 0 14px 32px rgba(11, 31, 75, 0.36);
         animation: mnBotFloat 3.2s ease-in-out infinite;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
       }
 
       .mn-bot-launcher:hover {
         transform: translateY(-3px) scale(1.06);
-        box-shadow: 0 18px 40px rgba(0, 102, 255, 0.48);
+        background: var(--mn-btn-hover, #16377A);
+        box-shadow: 0 18px 40px rgba(11, 31, 75, 0.44);
       }
 
       .mn-bot-launcher svg {
@@ -214,7 +215,7 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
         position: absolute;
         inset: -4px;
         border-radius: 999px;
-        border: 2px solid rgba(0, 119, 255, 0.48);
+        border: 2px solid rgba(255, 122, 0, 0.52);
         animation: mnBotPulse 2.5s ease-out infinite;
         pointer-events: none;
       }
@@ -246,7 +247,8 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
         align-items: center;
         justify-content: space-between;
         padding: 13px 14px;
-        background: linear-gradient(135deg, #071649 0%, #004bb5 60%, #0066ff 100%);
+        background: #0B1F4B;
+        border-bottom: 2px solid #FF7A00;
         color: #ffffff;
       }
 
@@ -377,7 +379,7 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
         width: 24px;
         height: 24px;
         border-radius: 8px;
-        background: linear-gradient(135deg, #071649, #0066ff);
+        background: #0B1F4B;
         color: #ffffff;
         font-size: 9.5px;
         font-weight: 800;
@@ -403,10 +405,10 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
       }
 
       .mn-bot-msg.is-user .mn-bot-bubble {
-        background: linear-gradient(135deg, #0066ff 0%, #0052cc 100%);
+        background: #0B1F4B;
         color: #ffffff;
         border-bottom-right-radius: 4px;
-        box-shadow: 0 4px 12px rgba(0, 102, 255, 0.22);
+        box-shadow: 0 4px 12px rgba(11, 31, 75, 0.22);
       }
 
       .mn-bot-typing {
@@ -420,7 +422,7 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #0066ff;
+        background: #FF7A00;
         opacity: 0.4;
         animation: mnTypingBounce 1.1s infinite ease-in-out;
       }
@@ -467,15 +469,15 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
       }
 
       .mn-bot-chips button:hover {
-        border-color: #0066ff;
-        background: rgba(0, 102, 255, 0.08);
+        border-color: #FF7A00;
+        background: rgba(255, 122, 0, 0.08);
         transform: translateY(-1px);
       }
 
       .mn-bot-chips button.is-accent {
-        border-color: #0066ff;
-        background: rgba(0, 102, 255, 0.1);
-        color: #0055cc;
+        border-color: #FF7A00;
+        background: rgba(255, 122, 0, 0.1);
+        color: #E06800;
       }
 
       .mn-bot-input-row {
@@ -501,7 +503,7 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
       }
 
       .mn-bot-input-row input:focus {
-        border-color: #0066ff;
+        border-color: #0B1F4B;
         background: #ffffff;
       }
 
@@ -510,17 +512,18 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
         height: 38px;
         border: none;
         border-radius: 50%;
-        background: linear-gradient(135deg, #0066ff 0%, #0052cc 100%);
+        background: var(--mn-btn-bg, #0B1F4B);
         color: #ffffff;
         display: grid;
         place-items: center;
         cursor: pointer;
         flex-shrink: 0;
-        transition: transform 0.16s ease, opacity 0.16s ease;
+        transition: transform 0.16s ease, opacity 0.16s ease, background-color 0.16s ease;
       }
 
       .mn-bot-send-btn:hover:not(:disabled) {
         transform: scale(1.06);
+        background: var(--mn-btn-hover, #16377A);
       }
 
       .mn-bot-send-btn:disabled {
@@ -529,37 +532,37 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
       }
 
       :host-context([data-theme='dark']) .mn-bot-panel {
-        background: #0f172a;
+        background: #0B1F4B;
         color: #f8fafc;
-        border-color: #1e293b;
+        border-color: #1A3778;
       }
 
       :host-context([data-theme='dark']) .mn-bot-messages {
-        background: #0b1220;
+        background: #071433;
       }
 
       :host-context([data-theme='dark']) .mn-bot-msg.is-bot .mn-bot-bubble {
-        background: #1e293b;
+        background: #112A63;
         color: #f8fafc;
-        border-color: #334155;
+        border-color: #264A99;
       }
 
       :host-context([data-theme='dark']) .mn-bot-chips,
       :host-context([data-theme='dark']) .mn-bot-input-row {
-        background: #0f172a;
-        border-top-color: #1e293b;
+        background: #0B1F4B;
+        border-top-color: #1A3778;
       }
 
       :host-context([data-theme='dark']) .mn-bot-chips button {
-        background: #1e293b;
+        background: #112A63;
         color: #e2e8f0;
-        border-color: #334155;
+        border-color: #264A99;
       }
 
       :host-context([data-theme='dark']) .mn-bot-input-row input {
-        background: #1e293b;
+        background: #112A63;
         color: #f8fafc;
-        border-color: #334155;
+        border-color: #264A99;
       }
 
       @keyframes mnBotSlideUp {
