@@ -9,7 +9,7 @@ app-cta {
     overflow: hidden;
     max-width: var(--mn-container);
     margin: 0 auto;
-    background: linear-gradient(135deg, #071649 0%, #0066e0 55%, #6d28d9 100%);
+    background: var(--mn-gradient-cta);
     border-radius: 24px;
     padding: clamp(44px, 5.5vw, 68px) var(--mn-space-6);
     text-align: center;
