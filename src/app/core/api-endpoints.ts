@@ -7,8 +7,6 @@ export const API_ENDPOINTS = {
     login: `${API_BASE_URL}/auth/login`,
     refresh: `${API_BASE_URL}/auth/refresh`,
     ownerSignup: `${API_BASE_URL}/auth/owner-signup`,
-    sendOtp: `${API_BASE_URL}/auth/send-otp`,
-    verifyOtp: `${API_BASE_URL}/auth/verify-otp`,
     forgotPassword: `${API_BASE_URL}/auth/forgot-password`,
     logout: `${API_BASE_URL}/auth/logout`,
   },
