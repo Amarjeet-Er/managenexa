@@ -63,7 +63,8 @@ interface ActivityItem {
 
           <p class="mn-hero-desc mn-fade mn-delay-3">
             ManageZio brings your entire organization together across Healthcare &amp; Hospital, Retail &amp; Commerce,
-            Education, Company, Factory, and Other organizations &mdash; all from one intelligent platform.
+            Education, Company, Factory, and Custom Organizations &mdash; all from one intelligent platform.
+            Streamline operations, empower every role with real-time dashboards, and scale seamlessly with enterprise-grade security and automated workflows.
           </p>
 
           <div class="mn-hero-actions mn-fade mn-delay-4">
