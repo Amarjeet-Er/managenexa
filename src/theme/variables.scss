@@ -17,24 +17,27 @@ $mn-bp-2xl: 1400px;
 :root {
   color-scheme: light dark;
 
-  /* ── 1. Brand & Accent Colors (ManageZio Logo: Deep Navy • Vibrant Orange) ── */
-  --mn-navy: #071649;
-  --mn-navy-light: #102B72;
-  --mn-navy-dark: #040E33;
-  --mn-blue: #0E3A8A;
-  --mn-blue-light: #1D4ED8;
-  --mn-blue-dark: #071649;
-  --mn-royal: #0E3A8A;
-  --mn-indigo: #FF6B00;
+  /* ── 1. Brand & Accent Colors (ManageZio Logo: Navy Blue #0B1F4B • Vibrant Orange #FF7A00) ── */
+  --mn-navy: #0B1F4B;
+  --mn-navy-light: #143273;
+  --mn-navy-dark: #071433;
+  --mn-blue: #0B1F4B;
+  --mn-blue-light: #143273;
+  --mn-blue-dark: #071433;
+  --mn-royal: #0B1F4B;
+  --mn-indigo: #FF7A00;
 
   --mn-green: #10B981;
   --mn-emerald: #059669;
-  --mn-orange: #FF6B00;
-  --mn-orange-light: #FF8A2B;
-  --mn-orange-dark: #EA580C;
+  --mn-orange: #FF7A00;
+  --mn-orange-light: #FF9433;
+  --mn-orange-dark: #E06800;
+  --mn-btn-bg: #0B1F4B;
+  --mn-btn-hover: #16377A;
+  --mn-btn-color: #FFFFFF;
   --mn-red: #EF4444;
-  --mn-purple: #0E3A8A;
-  --mn-cyan: #FF8A2B;
+  --mn-purple: #0B1F4B;
+  --mn-cyan: #FF7A00;
   --mn-pink: #EC4899;
 
   /* ── 2. Static Neutral Scale ── */
@@ -57,7 +60,7 @@ $mn-bp-2xl: 1400px;
   --mn-surface: #FFFFFF;
   --mn-surface-elevated: #FFFFFF;
   --mn-surface-muted: #F1F5F9;
-  --mn-text-heading: #071649;
+  --mn-text-heading: #0B1F4B;
   --mn-text-body: #1E293B;
   --mn-text-secondary: #475569;
   --mn-text-muted: #64748B;
@@ -66,12 +69,12 @@ $mn-bp-2xl: 1400px;
   --mn-header-bg: rgba(255, 255, 255, 0.9);
   --mn-header-bg-scrolled: rgba(255, 255, 255, 0.97);
 
-  /* ── 4. Gradients (Logo Navy + Orange) ── */
-  --mn-gradient-primary: linear-gradient(135deg, #071649 0%, #0E3A8A 55%, #FF6B00 100%);
-  --mn-gradient-blue: linear-gradient(135deg, #071649 0%, #FF6B00 100%);
-  --mn-gradient-hero: linear-gradient(155deg, #FFFFFF 0%, #F4F7FC 52%, #FFF3EA 100%);
-  --mn-gradient-cta: linear-gradient(135deg, #071649 0%, #0E3A8A 58%, #FF6B00 100%);
-  --mn-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 107, 0, 0.04) 100%);
+  /* ── 4. Gradients (Logo Navy #0B1F4B + Vibrant Orange #FF7A00) ── */
+  --mn-gradient-primary: linear-gradient(135deg, #0B1F4B 0%, #143273 55%, #FF7A00 100%);
+  --mn-gradient-blue: linear-gradient(135deg, #0B1F4B 0%, #FF7A00 100%);
+  --mn-gradient-hero: linear-gradient(155deg, #FFFFFF 0%, #F4F7FC 52%, #FFF5EB 100%);
+  --mn-gradient-cta: linear-gradient(135deg, #0B1F4B 0%, #143273 58%, #FF7A00 100%);
+  --mn-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 122, 0, 0.04) 100%);
 
   /* ── 5. Typography: Font Family, Size, Weight, Line Height, Letter Spacing ── */
   --mn-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -205,8 +208,8 @@ $mn-bp-2xl: 1400px;
   --mn-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   --mn-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   --mn-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 24px rgba(0, 0, 0, 0.05);
-  --mn-shadow-btn: 0 4px 14px rgba(7, 22, 73, 0.25);
-  --mn-shadow-focus: 0 0 0 3px rgba(255, 107, 0, 0.18);
+  --mn-shadow-btn: 0 4px 14px rgba(11, 31, 75, 0.25);
+  --mn-shadow-focus: 0 0 0 3px rgba(255, 122, 0, 0.2);
 
   /* ── 10. Z-Index Layers ── */
   --mn-z-base: 1;
@@ -245,24 +248,27 @@ $mn-bp-2xl: 1400px;
 
 /* ── Dark Mode Semantic Token Overrides ── */
 @mixin dark-tokens {
-  --mn-bg: #050D24;
-  --mn-bg-subtle: #081333;
-  --mn-surface: #0C1B44;
-  --mn-surface-elevated: #112456;
-  --mn-surface-muted: #162C66;
+  --mn-bg: #071433;
+  --mn-bg-subtle: #091A40;
+  --mn-surface: #0B1F4B;
+  --mn-surface-elevated: #112A63;
+  --mn-surface-muted: #163375;
   --mn-text-heading: #F8FAFC;
   --mn-text-body: #E2E8F0;
   --mn-text-secondary: #CBD5E1;
   --mn-text-muted: #94A3B8;
-  --mn-border-color: #1A2F63;
-  --mn-border-strong-color: #264282;
+  --mn-border-color: #1A3778;
+  --mn-border-strong-color: #264A99;
   --mn-border: var(--mn-bw-1) solid var(--mn-border-color);
   --mn-border-strong: var(--mn-bw-1) solid var(--mn-border-strong-color);
-  --mn-header-bg: rgba(5, 13, 36, 0.88);
-  --mn-header-bg-scrolled: rgba(5, 13, 36, 0.96);
-  --mn-gradient-hero: linear-gradient(155deg, #050D24 0%, #071649 55%, #0F235C 100%);
+  --mn-header-bg: rgba(7, 20, 51, 0.88);
+  --mn-header-bg-scrolled: rgba(7, 20, 51, 0.96);
+  --mn-gradient-hero: linear-gradient(155deg, #071433 0%, #0B1F4B 55%, #143273 100%);
   --mn-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 32px rgba(0, 0, 0, 0.3);
-  --mn-shadow-btn: 0 4px 16px rgba(255, 107, 0, 0.28);
+  --mn-shadow-btn: 0 4px 16px rgba(255, 122, 0, 0.3);
+  --mn-btn-bg: #143273;
+  --mn-btn-hover: #1D4396;
+  --mn-btn-color: #FFFFFF;
 }
 
 :root[data-theme='dark'] {

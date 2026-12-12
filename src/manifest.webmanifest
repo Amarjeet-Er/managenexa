@@ -4,8 +4,8 @@
   "description": "ManageZio is an all-in-one management platform for hospitals, schools, colleges, coaching institutes, retail shops, factories, and companies.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#071649",
-  "theme_color": "#071649",
+  "background_color": "#0B1F4B",
+  "theme_color": "#0B1F4B",
   "icons": [
     {
       "src": "assets/icon/managezio-favicon.svg",
