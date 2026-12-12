@@ -16,11 +16,11 @@ import { Router, RouterModule } from '@angular/router';
           </svg>
         </div>
 
-        <span class="mn-unauth-code is-amber">Account Verification Complete &bull; Pending Review</span>
+        <span class="mn-unauth-code is-amber">Account Pending Approval</span>
         <h1 class="mn-unauth-title">Your Account Is Pending Approval</h1>
         <p class="mn-unauth-desc">
-          Thank you for verifying your email address. Your organization workspace is currently pending review and
-          <strong>will be approved within 24 hours</strong>. Dashboard access will unlock automatically once approved.
+          Your organization workspace has been registered and is currently pending review. It
+          <strong>will be approved within 24 hours</strong>, and dashboard access will unlock automatically once approved.
         </p>
 
         @if (organizationName) {

@@ -69,7 +69,7 @@ export type AuthUser = Omit<MockUser, 'password'>;
 export interface LoginResult {
   success: boolean;
   message: string;
-  blockedReason?: 'pending' | 'rejected' | 'suspended' | 'inactive' | 'email-unverified';
+  blockedReason?: 'pending' | 'rejected' | 'suspended' | 'inactive';
   rejectionReason?: string;
   organizationName?: string;
   user?: AuthUser;
