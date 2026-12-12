@@ -559,6 +559,12 @@ const ORG_TYPE_OPTIONS = ['Education', 'Company', 'Business', 'Factory', 'Hospit
         border-color: #264A99;
       }
 
+      :host-context([data-theme='dark']) .mn-bot-chips button.is-accent {
+        background: rgba(255, 122, 0, 0.16);
+        color: #FF9433;
+        border-color: #FF7A00;
+      }
+
       :host-context([data-theme='dark']) .mn-bot-input-row input {
         background: #112A63;
         color: #f8fafc;

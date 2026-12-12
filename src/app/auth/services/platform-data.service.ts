@@ -648,7 +648,9 @@ export class PlatformDataService {
   }
 
   async updateOwnerProfileApi(
-    updates: Pick<OrganizationRecord, 'country' | 'state' | 'city' | 'address'>,
+    updates: Pick<OrganizationRecord, 'country' | 'state' | 'city' | 'address'> & {
+      ownerName?: string;
+    },
   ): Promise<boolean> {
     try {
       const item = await firstValueFrom(
@@ -657,10 +659,10 @@ export class PlatformDataService {
         }),
       );
       this.currentOrgProfileSignal.set(this.mapOrganization(item));
-      this.toast.success('Organization profile updated in PostgreSQL.', 'Profile Saved');
+      this.toast.success('Profile updated successfully.', 'Profile Saved');
       return true;
     } catch (err) {
-      this.toast.error(this.extractErr(err, 'Failed to update organization profile.'));
+      this.toast.error(this.extractErr(err, 'Failed to update profile.'));
       return false;
     }
   }

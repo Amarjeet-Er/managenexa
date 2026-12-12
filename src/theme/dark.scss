@@ -43,6 +43,25 @@
       color: #FF9433;
     }
 
+    .mn-hero-gradient-text {
+      background-image: linear-gradient(90deg, #FFFFFF 0%, #FFB066 42%, #FF7A00 75%, #FFFFFF 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .mn-hero-rotator {
+      background: rgba(255, 122, 0, 0.14);
+      border-color: rgba(255, 122, 0, 0.35);
+      color: #E2E8F0;
+    }
+
+    .mn-rotator-word {
+      color: #FF9433;
+    }
+
     .mn-btn-outline:hover {
       color: #FF9433;
     }
