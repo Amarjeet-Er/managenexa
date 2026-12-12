@@ -76,6 +76,9 @@ interface BackendLoginResponse {
 }
 
 interface BackendSignupResponse {
+  otpRequired?: boolean;
+  emailSent?: boolean;
+  approvalTimeline?: string;
   message: string;
   organization: {
     id: string;
@@ -345,7 +348,9 @@ export class AuthService {
       };
     } catch (err) {
       const result = this.handleLoginError(err, email.trim());
-      if (result.blockedReason === 'pending' || result.blockedReason === 'inactive') {
+      if (result.blockedReason === 'email-unverified') {
+        this.toast.info(result.message, 'Verification Required');
+      } else if (result.blockedReason === 'pending' || result.blockedReason === 'inactive') {
         this.toast.warning(result.message, 'Account Notice');
       } else {
         this.toast.error(result.message, 'Login Failed');
@@ -357,6 +362,7 @@ export class AuthService {
   async registerOwnerAsync(payload: OwnerRegistrationPayload): Promise<{
     success: boolean;
     message: string;
+    otpRequired?: boolean;
     organizationId?: string;
     organizationName?: string;
     ownerEmail?: string;
@@ -391,6 +397,7 @@ export class AuthService {
       return {
         success: true,
         message: res.message,
+        otpRequired: Boolean(res.otpRequired),
         organizationId: res.organization.orgCode || res.organization.id,
         organizationName: res.organization.name,
         ownerEmail: res.owner.email,
@@ -398,6 +405,37 @@ export class AuthService {
     } catch (err) {
       const msg = this.extractErrorMessage(err, 'Registration failed. Please check your details.');
       this.toast.error(msg, 'Registration Failed');
+      return { success: false, message: msg };
+    }
+  }
+
+  async sendOtpAsync(email: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ message: string }>(`${API_BASE_URL}/auth/send-otp`, { email: email.trim() }),
+      );
+      this.toast.success(res.message, 'OTP Sent');
+      return { success: true, message: res.message };
+    } catch (err) {
+      const msg = this.extractErrorMessage(err, 'Unable to send OTP.');
+      this.toast.error(msg, 'OTP Error');
+      return { success: false, message: msg };
+    }
+  }
+
+  async verifyOtpAsync(email: string, otp: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ verified: boolean; message: string }>(`${API_BASE_URL}/auth/verify-otp`, {
+          email: email.trim(),
+          otp: otp.trim(),
+        }),
+      );
+      this.toast.success(res.message, 'Email Verified');
+      return { success: true, message: res.message };
+    } catch (err) {
+      const msg = this.extractErrorMessage(err, 'Invalid or expired OTP.');
+      this.toast.error(msg, 'Verification Failed');
       return { success: false, message: msg };
     }
   }
@@ -556,6 +594,9 @@ export class AuthService {
     const lower = message.toLowerCase();
 
     if (err instanceof HttpErrorResponse && err.status === 403) {
+      if (err.error?.code === 'EMAIL_NOT_VERIFIED') {
+        return { success: false, blockedReason: 'email-unverified', message };
+      }
       if (lower.includes('awaiting super admin approval') || lower.includes('pending')) {
         this.saveStatusContext({ organizationName: 'Your Organization', email });
         return { success: false, blockedReason: 'pending', message };

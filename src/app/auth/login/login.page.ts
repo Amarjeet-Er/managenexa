@@ -4,16 +4,25 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
+import { OtpVerifyComponent } from '../components/otp-verify/otp-verify.component';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, OtpVerifyComponent],
   template: `
     <section class="mn-auth-wrapper">
       <div class="mn-auth-bg" aria-hidden="true"></div>
 
       <div class="mn-auth-single">
+        @if (pendingOtpEmail()) {
+          <app-otp-verify
+            [email]="pendingOtpEmail()"
+            [showBackButton]="true"
+            (verified)="onLoginOtpVerified()"
+            (cancelled)="pendingOtpEmail.set('')"
+          />
+        } @else {
         <div class="mn-auth-card">
           <div class="mn-auth-header">
             <h1 class="mn-auth-title">Welcome back</h1>
@@ -107,6 +116,7 @@ import { AuthService } from '../services/auth.service';
             <a routerLink="/signup">Register Organization</a>
           </div>
         </div>
+        }
       </div>
     </section>
   `,
@@ -135,6 +145,7 @@ export class LoginPage implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
+    if (this.isRedirecting() || this.pendingOtpEmail()) return;
     this.submitted = true;
     this.errorMessage.set('');
     this.successMessage.set('');
@@ -151,6 +162,11 @@ export class LoginPage implements OnInit {
       if (!result.success) {
         this.isRedirecting.set(false);
         this.errorMessage.set(result.message);
+        if (result.blockedReason === 'email-unverified') {
+          this.errorMessage.set('');
+          this.pendingOtpEmail.set(this.email.trim());
+          return;
+        }
         if (result.blockedReason === 'pending') {
           setTimeout(() => void this.router.navigate(['/pending-approval']), 650);
         } else if (result.blockedReason === 'rejected') {
@@ -175,5 +191,12 @@ export class LoginPage implements OnInit {
     } finally {
       this.isRedirecting.set(false);
     }
+  }
+
+  readonly pendingOtpEmail = signal('');
+
+  async onLoginOtpVerified(): Promise<void> {
+    this.pendingOtpEmail.set('');
+    await this.onSubmit();
   }
 }
